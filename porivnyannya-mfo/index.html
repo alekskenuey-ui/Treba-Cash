@@ -1054,7 +1054,7 @@ div.top3-row-logo{background:var(--bg,#f4f9f6);}
     </div>
 
     <div class="top3-section" id="top3-section-top">
-      <div class="top3-section-title">🏆 ТОП-3 за схваленнями</div>
+      <div class="top3-section-title">🏆 ТОП-3 сьогодні</div>
       <div class="top3-section-note">За даними партнерської мережі, оновлюємо щодня</div>
       <div class="top3-list" id="top3-list-top"></div>
     </div>
@@ -1240,9 +1240,9 @@ window.tcAdFilter = function (list) {
       </div>`;
     };
 
-    // ТОП-3 — три офери з найвищим загальним CR мережі PDL серед тих,
+    // ТОП-3 — три офери з найвищим загальним EPC мережі PDL серед тих,
     // що підходять під запит (сума/строк); однаковий для всіх відвідувачів
-    const topThree = window.topByCr(pool, 3);
+    const topThree = window.topByEpc(pool, 3);
     const usedNames = new Set(topThree.map(m => m.name));
 
     // Рекомендації клієнтів — з-поміж топ TREBACASH (той самий рейтинг EPC, що й
@@ -1366,10 +1366,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
-  <!-- ===== Нижня панель «ТОП-3 за схваленнями сьогодні» ===== -->
-  <div class="top3-dock" id="top3-dock" aria-label="ТОП-3 за схваленнями сьогодні">
+  <!-- ===== Нижня панель «ТОП-3 сьогодні» ===== -->
+  <div class="top3-dock" id="top3-dock" aria-label="ТОП-3 сьогодні">
     <div class="t3d-head">
-      <span class="t3d-titles"><span class="t3d-title">🔥 ТОП-3 за схваленнями сьогодні</span><span class="t3d-sub">За даними партнерської мережі, оновлюємо щодня</span></span>
+      <span class="t3d-titles"><span class="t3d-title">🔥 ТОП-3 сьогодні</span><span class="t3d-sub">За даними партнерської мережі, оновлюємо щодня</span></span>
       <button class="t3d-close" id="t3d-close" type="button" aria-label="Закрити">×</button>
     </div>
     <div class="t3d-grid" id="t3d-grid"></div>
@@ -1398,10 +1398,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </label>
       <button class="sort-btn" data-sort="sum-desc">За сумою ↓</button>
       <button class="sort-btn" data-sort="rate-asc">За ставкою ↑</button>
-      <button class="sort-btn active" data-sort="date-new">🔝🔥 Новіші спочатку</button>
+      <button class="sort-btn" data-sort="date-new">🔝🔥 Новіші спочатку</button>
       <button class="sort-btn" data-sort="date-old">💯💳 Перевірені часом</button>
       <button class="sort-btn" data-sort="cr-desc">💬 Рекомендовано клієнтами</button>
-      <button class="sort-btn" data-sort="epc-desc">💳 ТОП від TREBACASH</button>
+      <button class="sort-btn active" data-sort="epc-desc">💳 ТОП від TREBACASH</button>
       <button class="sort-btn" id="reset-calc-filter" style="display:none;background:#fdecea;border-color:#e74c3c;color:#e74c3c;">✕ Скинути фільтр калькулятора</button>
     </div>
 
@@ -1635,6 +1635,39 @@ window.crRankVal = function (m) {
 window.topByCr = function (arr, n) {
   return [...(arr || [])].sort((a, b) => window.crRankVal(b) - window.crRankVal(a)).slice(0, n);
 };
+/* Рейтинг за загальним EPC мережі PDL: epcNet (epc_general з фіду, щодня),
+   якщо його немає — таблиця MFO_EPC (оголошена нижче, читається під час виклику). */
+window.epcRankVal = function (m) {
+  const n = Number(m && m.epcNet);
+  if (Number.isFinite(n) && n > 0) return n;
+  const t = (typeof MFO_EPC === 'object' && MFO_EPC) ? Number(MFO_EPC[m && m.name]) : NaN;
+  return Number.isFinite(t) ? t : -Infinity;
+};
+/* ТОП-3 у всіх блоках (нижня панель, попап, TG-віджет) — за EPC мережі PDL
+   (рішення власника 29.11.2026). */
+window.topByEpc = function (arr, n) {
+  return [...(arr || [])].sort((a, b) => (window.epcRankVal(b) - window.epcRankVal(a)) || (window.crRankVal(b) - window.crRankVal(a))).slice(0, n);
+};
+/* «Шахматка» (рішення власника 29.11.2026): непарні місця — найкращий ще не показаний
+   офер за загальним CR мережі PDL, парні — за загальним EPC мережі. */
+window.checkerOrder = function (list) {
+  const cr = window.crRankVal, epc = window.epcRankVal;
+  const byCr = [...list].sort((a, b) => (cr(b) - cr(a)) || (epc(b) - epc(a)));
+  const byEpc = [...list].sort((a, b) => (epc(b) - epc(a)) || (cr(b) - cr(a)));
+  const used = new Set();
+  const out = [];
+  let iCr = 0, iEpc = 0;
+  while (out.length < list.length) {
+    const fromCr = out.length % 2 === 0;
+    const src = fromCr ? byCr : byEpc;
+    let i = fromCr ? iCr : iEpc;
+    while (i < src.length && used.has(src[i])) i++;
+    if (i < src.length) { used.add(src[i]); out.push(src[i]); i++; }
+    if (fromCr) iCr = i; else iEpc = i;
+    if (iCr >= byCr.length && iEpc >= byEpc.length) break;
+  }
+  return out;
+};
 
 const MFO_EPC = {
   "Bizpozyka": 75.96,
@@ -1688,7 +1721,7 @@ function initPage() {
 let state = {
   sum: 15000,
   term: 60,
-  sort: 'date-new',
+  sort: 'epc-desc', // за умовчанням — «шахматка» CR/EPC мережі PDL (рішення власника 29.11.2026)
   visible: 12,
   onlyPromo: false,
 };
@@ -1939,20 +1972,12 @@ function sortData(data) {
     case 'sum-desc': return arr.sort((a, b) => b.sum - a.sum);
     case 'rate-asc': return arr.sort((a, b) => rateVal(a) - rateVal(b));
     case 'date-new': {
-      // «Розумний» топ; якщо PDL не віддав статистику — рейтинг за CR
-      // (мережевий crNet з живого фіду, інакше таблиця MFO_CR).
-      const smart = smartTopSort(arr, seniorityVal);
-      if (smart) return smart;
-      const crFallback = (m) => {
-        const n = Number(m.crNet);
-        if (Number.isFinite(n) && n > 0) return n;
-        return crVal(m);
-      };
-      return arr.sort((a, b) => crFallback(b) - crFallback(a));
+      // Як до 26.11: ручний ранг MFO_SENIORITY (більший = новіший = вище).
+      return arr.sort((a, b) => seniorityVal(b) - seniorityVal(a));
     }
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
     case 'cr-desc': return arr.sort((a, b) => crVal(b) - crVal(a));
-    case 'epc-desc': return arr.sort((a, b) => epcVal(b) - epcVal(a));
+    case 'epc-desc': return window.checkerOrder(arr); // «шахматка»: 1-й за CR, 2-й за EPC, 3-й за CR…
     default: return arr;
   }
 }
@@ -2148,15 +2173,15 @@ grid.addEventListener('click', (e) => {
 
 
 /* ====== НИЖНЯ ПАНЕЛЬ «ТОП-3 ПРОПОЗИЦІЇ СЬОГОДНІ» ======
-   Три офери з найвищим загальним CR по мережі PDL (crNet = cr_general з фіду,
-   оновлюється щодня; якщо його немає — таблиця MFO_CR). Дані (лого, сума,
+   Три офери з найвищим загальним EPC по мережі PDL (epcNet = epc_general з фіду,
+   оновлюється щодня; якщо його немає — таблиця MFO_EPC). Дані (лого, сума,
    строк, посилання) беруться з MFO_DATA, тож оновлюються разом з фідом. Панель з'являється після прокрутки першого екрана,
    ховається біля футера, при відкритому меню / попапі топ-3 і після закриття (на сесію). */
 function renderDock() {
   const DOCK_LABELS = ['👑 #1 Лідер', '#2 Онлайн', '#3 Онлайн'];
   const box = document.getElementById('t3d-grid');
   if (!box) return;
-  const items = window.topByCr(MFO_DATA, 3);
+  const items = window.topByEpc(MFO_DATA, 3);
   if (!items.length) { box.innerHTML = ''; return; }
   box.innerHTML = items.map((m, i) => {
     const logo = m.logo && m.logo.startsWith('http') ? m.logo : '/mfo-logos/' + m.logo;
@@ -2328,7 +2353,7 @@ if (requisitesGrid) {
       </div>
 
       <div class="tgw-top3">
-        <div class="tgw-top3-head"><span class="tgw-top3-title">ТОП-3 за схваленнями сьогодні</span></div>
+        <div class="tgw-top3-head"><span class="tgw-top3-title">ТОП-3 сьогодні</span></div>
         <div class="tgw-top3-list" id="tgw-top3-list"></div>
       </div>
     </div>
@@ -2407,9 +2432,9 @@ if (requisitesGrid) {
     if (!list) return;
     if (pool9.length < 3) return; // дані ще не підвантажились — просто не показуємо блок цього разу
 
-    // ТОП-3 — три офери з найвищим загальним CR мережі PDL (як і нижня панель)
+    // ТОП-3 — три офери з найвищим загальним EPC мережі PDL (як і нижня панель)
     const allOffers = (typeof MFO_DATA !== 'undefined' && Array.isArray(MFO_DATA)) ? MFO_DATA : pool9;
-    const picked = window.topByCr(allOffers, 3);
+    const picked = window.topByEpc(allOffers, 3);
     if (picked.length < 3) return;
     lastTop3Names = picked.map(p => p.name);
 
