@@ -940,13 +940,13 @@ div.top3-row-logo{background:var(--bg,#f4f9f6);}
     const seniorSorted = (typeof window.demoteLowEpc === 'function') ? window.demoteLowEpc(seniorSortedRaw) : seniorSortedRaw;
     const lowEpc = (m) => { const v = Number(m.epc); return m.epc != null && Number.isFinite(v) && v < 1; };
     const okForTop = seniorSorted.filter(m => !lowEpc(m));
-    // ТОП-3 = перші 3 «шахматки» CR/EPC серед оферів під суму/строк (рішення власника 29.11.2026).
-    // Офери з EPC < 1 ₴ сюди не потрапляють, якщо без них є хоч один кандидат.
+    // ТОП-3 = 3 найкращі за загальним EPC мережі PDL серед оферів під суму/строк
+    // (рішення власника 29.11.2026). Офери з EPC < 1 ₴ сюди не потрапляють,
+    // якщо без них є хоч один кандидат.
     const goodPool = pool.filter(m => !lowEpc(m));
-    const checkerPool = (typeof window.checkerOrder === 'function')
-      ? window.checkerOrder(goodPool.length ? goodPool : pool) : null;
-    const topThree = checkerPool ? checkerPool.slice(0, 3)
-      : pickRandom(okForTop.length >= 3 ? okForTop : seniorSorted, 3);
+    const topThree = [...(goodPool.length ? goodPool : pool)]
+      .sort((a, b) => epcVal(b) - epcVal(a))
+      .slice(0, 3);
     const usedNames = new Set(topThree.map(m => m.name));
 
     // Рекомендації клієнтів — з-поміж топ TREBACASH (той самий рейтинг EPC, що й
