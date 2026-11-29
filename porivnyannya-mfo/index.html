@@ -1888,7 +1888,9 @@ promoCheckbox?.addEventListener('change', () => {
   if (hash === 'promo') {
     state.onlyPromo = true;
     if (promoCheckbox) promoCheckbox.checked = true;
-  } else if (HASH_TO_SORT[hash]) {
+  } else if (HASH_TO_SORT[hash] && !(hash === 'trust-new' && /[?&]utm_source=google/.test(window.location.search))) {
+    // Оголошення Google Ads ведуть на #trust-new — для них лишаємо «шахматку» за умовчанням
+    // (рішення власника 29.11.2026); вручну обраний #trust-new працює як раніше.
     state.sort = HASH_TO_SORT[hash];
     document.querySelectorAll('.sort-btn[data-sort]').forEach(b => {
       b.classList.toggle('active', b.dataset.sort === state.sort);
