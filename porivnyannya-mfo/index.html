@@ -1398,10 +1398,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </label>
       <button class="sort-btn" data-sort="sum-desc">За сумою ↓</button>
       <button class="sort-btn" data-sort="rate-asc">За ставкою ↑</button>
-      <button class="sort-btn active" data-sort="date-new">🔝🔥 Новіші спочатку</button>
+      <button class="sort-btn" data-sort="date-new">🔝🔥 Новіші спочатку</button>
       <button class="sort-btn" data-sort="date-old">💯💳 Перевірені часом</button>
       <button class="sort-btn" data-sort="cr-desc">💬 Рекомендовано клієнтами</button>
-      <button class="sort-btn" data-sort="epc-desc">💳 ТОП від TREBACASH</button>
+      <button class="sort-btn active" data-sort="epc-desc">💳 ТОП від TREBACASH</button>
       <button class="sort-btn" id="reset-calc-filter" style="display:none;background:#fdecea;border-color:#e74c3c;color:#e74c3c;">✕ Скинути фільтр калькулятора</button>
     </div>
 
@@ -1635,6 +1635,38 @@ window.crRankVal = function (m) {
 window.topByCr = function (arr, n) {
   return [...(arr || [])].sort((a, b) => window.crRankVal(b) - window.crRankVal(a)).slice(0, n);
 };
+/* Рейтинг за загальним EPC мережі PDL: epcNet (epc_general з фіду, щодня),
+   якщо його немає — таблиця MFO_EPC (оголошена нижче, читається під час виклику). */
+window.epcRankVal = function (m) {
+  const n = Number(m && m.epcNet);
+  if (Number.isFinite(n) && n > 0) return n;
+  const t = (typeof MFO_EPC === 'object' && MFO_EPC) ? Number(MFO_EPC[m && m.name]) : NaN;
+  return Number.isFinite(t) ? t : -Infinity;
+};
+/* ТОП-3 за EPC мережі PDL (зараз не використовується: ТОП-3 — за CR, рішення власника 29.11.2026). */
+window.topByEpc = function (arr, n) {
+  return [...(arr || [])].sort((a, b) => (window.epcRankVal(b) - window.epcRankVal(a)) || (window.crRankVal(b) - window.crRankVal(a))).slice(0, n);
+};
+/* «Шахматка» (рішення власника 29.11.2026): непарні місця — найкращий ще не показаний
+   офер за загальним CR мережі PDL, парні — за загальним EPC мережі. */
+window.checkerOrder = function (list) {
+  const cr = window.crRankVal, epc = window.epcRankVal;
+  const byCr = [...list].sort((a, b) => (cr(b) - cr(a)) || (epc(b) - epc(a)));
+  const byEpc = [...list].sort((a, b) => (epc(b) - epc(a)) || (cr(b) - cr(a)));
+  const used = new Set();
+  const out = [];
+  let iCr = 0, iEpc = 0;
+  while (out.length < list.length) {
+    const fromCr = out.length % 2 === 0;
+    const src = fromCr ? byCr : byEpc;
+    let i = fromCr ? iCr : iEpc;
+    while (i < src.length && used.has(src[i])) i++;
+    if (i < src.length) { used.add(src[i]); out.push(src[i]); i++; }
+    if (fromCr) iCr = i; else iEpc = i;
+    if (iCr >= byCr.length && iEpc >= byEpc.length) break;
+  }
+  return out;
+};
 
 const MFO_EPC = {
   "Bizpozyka": 75.96,
@@ -1688,7 +1720,7 @@ function initPage() {
 let state = {
   sum: 15000,
   term: 60,
-  sort: 'date-new',
+  sort: 'epc-desc', // за умовчанням — «шахматка» CR/EPC мережі PDL (рішення власника 29.11.2026)
   visible: 12,
   onlyPromo: false,
 };
@@ -1855,7 +1887,9 @@ promoCheckbox?.addEventListener('change', () => {
   if (hash === 'promo') {
     state.onlyPromo = true;
     if (promoCheckbox) promoCheckbox.checked = true;
-  } else if (HASH_TO_SORT[hash]) {
+  } else if (HASH_TO_SORT[hash] && !(hash === 'trust-new' && /[?&]utm_source=google/.test(window.location.search))) {
+    // Оголошення Google Ads ведуть на #trust-new — для них лишаємо «шахматку» за умовчанням
+    // (рішення власника 29.11.2026); вручну обраний #trust-new працює як раніше.
     state.sort = HASH_TO_SORT[hash];
     document.querySelectorAll('.sort-btn[data-sort]').forEach(b => {
       b.classList.toggle('active', b.dataset.sort === state.sort);
@@ -1939,20 +1973,12 @@ function sortData(data) {
     case 'sum-desc': return arr.sort((a, b) => b.sum - a.sum);
     case 'rate-asc': return arr.sort((a, b) => rateVal(a) - rateVal(b));
     case 'date-new': {
-      // «Розумний» топ; якщо PDL не віддав статистику — рейтинг за CR
-      // (мережевий crNet з живого фіду, інакше таблиця MFO_CR).
-      const smart = smartTopSort(arr, seniorityVal);
-      if (smart) return smart;
-      const crFallback = (m) => {
-        const n = Number(m.crNet);
-        if (Number.isFinite(n) && n > 0) return n;
-        return crVal(m);
-      };
-      return arr.sort((a, b) => crFallback(b) - crFallback(a));
+      // Як до 26.11: ручний ранг MFO_SENIORITY (більший = новіший = вище).
+      return arr.sort((a, b) => seniorityVal(b) - seniorityVal(a));
     }
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
     case 'cr-desc': return arr.sort((a, b) => crVal(b) - crVal(a));
-    case 'epc-desc': return arr.sort((a, b) => epcVal(b) - epcVal(a));
+    case 'epc-desc': return window.checkerOrder(arr); // «шахматка»: 1-й за CR, 2-й за EPC, 3-й за CR…
     default: return arr;
   }
 }
