@@ -1042,8 +1042,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="range-wrap"><input type="range" id="calc-sum" min="10000" max="400000" step="5000" value="100000"></div>
           </div>
           <div class="calc-field">
-            <label>Срок <span class="val" id="calc-term-val">60 дн.</span></label>
-            <div class="range-wrap"><input type="range" id="calc-term" min="1" max="365" step="1" value="60"></div>
+            <label>Срок <span class="val" id="calc-term-val">5 дн.</span></label>
+            <div class="range-wrap"><input type="range" id="calc-term" min="1" max="365" step="1" value="5"></div>
           </div>
           <button class="calc-btn" id="calc-submit">Подобрать предложения →</button>
         </div>
@@ -1283,7 +1283,7 @@ function initPage() {
 /* ====== STATE ====== */
 let state = {
   sum: 15000,
-  term: 60,
+  term: 5, // строк за умовчанням — 5 днів, щоб калькулятор не відсікав 30-денні офери (рішення власника 29.11.2026)
   sort: 'epc-desc', // за умовчанням — «шахматка» CR/EPC (рішення власника 29.11.2026)
   visible: 12,
   onlyPromo: false,
