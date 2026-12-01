@@ -1076,9 +1076,11 @@ div.top3-row-logo{background:var(--bg,#f4f9f6);}
 </div>
 
 <script>
-/* Офери, яких не показуємо на рекламному лендингу: їхні правила PDL забороняють
-   будь-яку контекстну рекламу (Mybiz, offerid 2230 — перевірено 18.11.2026). */
-window.TC_AD_HIDDEN = { ids: [2230], names: ['mybiz'] };
+/* Офери, яких не показуємо на лендингу:
+   - Mybiz (2230): правила PDL забороняють будь-яку контекстну рекламу (перевірено 18.11.2026);
+   - Minibank (3967) і Bizpozyka (2236): порада менеджера PDL 01.12.2026 — зняти
+     (Minibank 0 апрувів із ~230 уніків у листопаді; Bizpozyka без статусів). */
+window.TC_AD_HIDDEN = { ids: [2230, 3967, 2236], names: ['mybiz', 'minibank', 'bizpozyka'] };
 window.tcAdFilter = function (list) {
   var h = window.TC_AD_HIDDEN;
   return (list || []).filter(function (o) {
