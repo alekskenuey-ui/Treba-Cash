@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T19:02:10.156434+00:00",
+  "generatedAt": "2026-12-02T08:15:34.603587+00:00",
   "count": 44,
   "statsDays": 60,
   "recentDays": 5,
@@ -26,13 +26,13 @@
       "crNet": 2.68,
       "stats60": {
         "uniqs": 31,
-        "approved": 0,
-        "payout": 0.0
+        "approved": 1,
+        "payout": 1300.0
       },
       "stats5": {
-        "uniqs": 4,
-        "approved": 0,
-        "payout": 0.0
+        "uniqs": 3,
+        "approved": 1,
+        "payout": 1300.0
       }
     },
     {
@@ -123,7 +123,7 @@
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 2,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -273,12 +273,12 @@
       "epcNet": 70.2,
       "crNet": 3.29,
       "stats60": {
-        "uniqs": 110,
+        "uniqs": 117,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 6,
+        "uniqs": 9,
         "approved": 0,
         "payout": 0.0
       }
@@ -402,7 +402,7 @@
         "payout": 2000.0
       },
       "stats5": {
-        "uniqs": 2,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -464,7 +464,7 @@
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -495,7 +495,7 @@
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -557,7 +557,7 @@
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 2,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -583,12 +583,12 @@
       "epcNet": 74.34,
       "crNet": 3.01,
       "stats60": {
-        "uniqs": 21,
+        "uniqs": 22,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 0,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -614,12 +614,12 @@
       "epcNet": 14.09,
       "crNet": 1.66,
       "stats60": {
-        "uniqs": 112,
+        "uniqs": 114,
         "approved": 1,
         "payout": 850.0
       },
       "stats5": {
-        "uniqs": 3,
+        "uniqs": 4,
         "approved": 0,
         "payout": 0.0
       }
@@ -738,7 +738,7 @@
       "epcNet": 8.07,
       "crNet": 0.73,
       "stats60": {
-        "uniqs": 51,
+        "uniqs": 52,
         "approved": 2,
         "payout": 1580.0
       },
@@ -836,7 +836,7 @@
         "payout": 790.0
       },
       "stats5": {
-        "uniqs": 3,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -862,12 +862,12 @@
       "epcNet": 24.05,
       "crNet": 2.26,
       "stats60": {
-        "uniqs": 21,
+        "uniqs": 22,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 2,
         "approved": 0,
         "payout": 0.0
       }
@@ -924,12 +924,12 @@
       "epcNet": 31.75,
       "crNet": 3.61,
       "stats60": {
-        "uniqs": 39,
+        "uniqs": 40,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 3,
+        "uniqs": 2,
         "approved": 0,
         "payout": 0.0
       }
@@ -955,7 +955,7 @@
       "epcNet": 6.34,
       "crNet": 0.93,
       "stats60": {
-        "uniqs": 21,
+        "uniqs": 22,
         "approved": 1,
         "payout": 680.0
       },
@@ -991,7 +991,7 @@
         "payout": 1575.0
       },
       "stats5": {
-        "uniqs": 3,
+        "uniqs": 4,
         "approved": 0,
         "payout": 0.0
       }
@@ -1016,8 +1016,13 @@
       "email": null,
       "epcNet": 39.51,
       "crNet": 8.17,
+      "stats60": {
+        "uniqs": 3,
+        "approved": 0,
+        "payout": 0.0
+      },
       "stats5": {
-        "uniqs": 0,
+        "uniqs": 3,
         "approved": 0,
         "payout": 0.0
       }
@@ -1079,7 +1084,7 @@
         "payout": 1270.0
       },
       "stats5": {
-        "uniqs": 6,
+        "uniqs": 5,
         "approved": 0,
         "payout": 0.0
       }
@@ -1136,7 +1141,7 @@
       "epcNet": 12.8,
       "crNet": 5.21,
       "stats60": {
-        "uniqs": 168,
+        "uniqs": 169,
         "approved": 10,
         "payout": 2350.0
       },
@@ -1172,7 +1177,7 @@
         "payout": 1500.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -1265,7 +1270,7 @@
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -1296,7 +1301,7 @@
         "payout": 6320.0
       },
       "stats5": {
-        "uniqs": 14,
+        "uniqs": 8,
         "approved": 0,
         "payout": 0.0
       }
@@ -1327,7 +1332,7 @@
         "payout": 1050.0
       },
       "stats5": {
-        "uniqs": 8,
+        "uniqs": 4,
         "approved": 0,
         "payout": 0.0
       }
@@ -1358,7 +1363,7 @@
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 6,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
