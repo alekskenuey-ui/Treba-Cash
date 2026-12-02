@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T08:11:00.987326+00:00",
-  "count": 14,
+  "generatedAt": "2026-12-02T08:05:16.839768+00:00",
+  "count": 13,
   "offers": [
     {
       "id": 1159,
@@ -22,8 +22,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%",
-      "epc": 5.11,
-      "cr": 2.06
+      "epc": 5.35,
+      "cr": 2.16
     },
     {
       "id": 1456,
@@ -45,8 +45,8 @@
       "phone": null,
       "email": "support@kviku.kz",
       "apiTitle": "Мгновенный микрокредит на карту",
-      "epc": 34.59,
-      "cr": 2.17
+      "epc": 34.34,
+      "cr": 2.16
     },
     {
       "id": 1723,
@@ -68,8 +68,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%!",
-      "epc": 14.3,
-      "cr": 9.09
+      "epc": 12.63,
+      "cr": 8.0
     },
     {
       "id": 1834,
@@ -91,8 +91,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%!",
-      "epc": 49.63,
-      "cr": 6.31
+      "epc": 52.06,
+      "cr": 6.61
     },
     {
       "id": 1916,
@@ -114,8 +114,8 @@
       "phone": "+7 (778) 096 96 96",
       "email": "help@tengeda.kz",
       "apiTitle": "Деньги под рукой!",
-      "epc": 0.29,
-      "cr": 0.12
+      "epc": 0.83,
+      "cr": 0.35
     },
     {
       "id": 2454,
@@ -137,8 +137,8 @@
       "phone": "+7 (771) 933 33 33",
       "email": "info@creditbar.kz",
       "apiTitle": "Новый сервис!",
-      "epc": 1.47,
-      "cr": 0.93
+      "epc": 1.59,
+      "cr": 1.01
     },
     {
       "id": 2552,
@@ -160,8 +160,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Новый сервис!",
-      "epc": 9.6,
-      "cr": 1.22
+      "epc": 11.16,
+      "cr": 1.42
     },
     {
       "id": 2600,
@@ -183,31 +183,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Быстрое одобрение",
-      "epc": 16.36,
-      "cr": 1.91
-    },
-    {
-      "id": 3380,
-      "name": "Microcash",
-      "logo": "https://pdl-profit.com/uploads/2025-10-10/file_68e8bacb5c887.jpg",
-      "ref": "https://tds.pdl-profit.com?offerid=3380&affid=62311",
-      "sum": 165000,
-      "term": 15,
-      "rateMin": 105.8,
-      "rateMax": 438.0,
-      "badge": "До 165 000 ₸ на карту",
-      "badgeColor": "blue",
-      "hasZeroBadge": true,
-      "goldBadgeText": "Первый займ под 0.29%*",
-      "legal": "ТОО «Микрофинансовая организация «Microcash»",
-      "bin": null,
-      "license": "№ 02.25.0003.М от 26.02.2025 г. (выдана Управлением региональных представителей в г. Алматы Агентства РК по регулированию и развитию финансовых рынков)",
-      "address": "050070, Республика Казахстан, г. Алматы, Наурызбайский район, мкр. Рахат, ул. Култобе, д. 4",
-      "phone": "+7 700 888 00 28",
-      "email": "info@microcash.kz",
-      "apiTitle": "Без справок",
-      "epc": 104.74,
-      "cr": 11.11
+      "epc": 15.44,
+      "cr": 1.83
     },
     {
       "id": 3615,
@@ -229,8 +206,8 @@
       "phone": "8 (800) 004-01-34",
       "email": "info@limecredit.kz",
       "apiTitle": "Промокод LIME70",
-      "epc": 8.74,
-      "cr": 0.89
+      "epc": 7.56,
+      "cr": 0.77
     },
     {
       "id": 3923,
@@ -252,8 +229,8 @@
       "phone": "8 (800) 004-08-49",
       "email": "info@megazaim.com",
       "apiTitle": "Без документов и поручителей",
-      "epc": 7.83,
-      "cr": 0.8
+      "epc": 6.89,
+      "cr": 0.7
     },
     {
       "id": 3979,
@@ -298,8 +275,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Решение за 5 минут!",
-      "epc": 20.2,
-      "cr": 1.14
+      "epc": 20.57,
+      "cr": 1.17
     },
     {
       "id": 4045,
@@ -321,8 +298,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Новый оффер!",
-      "epc": 9.94,
-      "cr": 3.94
+      "epc": 9.67,
+      "cr": 3.83
     }
   ]
 }
