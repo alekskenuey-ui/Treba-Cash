@@ -1244,8 +1244,7 @@ window.tcAdFilter = function (list) {
 
     // ТОП-3 — три офери з найвищим загальним CR мережі PDL серед тих,
     // що підходять під запит (сума/строк); однаковий для всіх відвідувачів
-    const searchPool = window.searchTopSet(pool);
-    const topThree = window.topByCr(searchPool.length >= 3 ? searchPool : pool, 3);
+    const topThree = window.topByCr(pool, 3);
     const usedNames = new Set(topThree.map(m => m.name));
 
     // Рекомендації клієнтів — з-поміж топ TREBACASH (той самий рейтинг EPC, що й
@@ -1741,10 +1740,10 @@ let state = {
   sum: 15000,
   term: 60,
   sort: 'epc-desc', // за умовчанням — «шахматка» CR/EPC мережі PDL (рішення власника 29.11.2026)
-  visible: 10, // = BATCH: перші 10 — пошуковий топ
+  visible: 12,
   onlyPromo: false,
 };
-const BATCH = 10; // перші 10 — пошуковий топ; решта — за кнопкою «Показати ще МФО»
+const BATCH = 12;
 
 /* ====== HEADER SCROLL ====== */
 window.addEventListener('scroll', () => {
@@ -1971,6 +1970,9 @@ function smartTopSort(arr, seniorityVal) {
   return [...top, ...rest].map(x => x.m);
 }
 
+/* Ручний порядок перших карток вітрини (рішення власника 03.12.2026). Офери, яких немає у фіді, пропускаються. */
+const VITRYNA_PINNED = ['Ranok', 'FinClick', 'Starfin', 'Clickcredit', 'LoviLave', 'Turbogroshi', 'FreshCash', 'Finstep.Space', 'Amigo', 'Loanplus'];
+
 function sortData(data) {
   const arr = [...data];
   const seniorityVal = (m) => {
@@ -1999,10 +2001,24 @@ function sortData(data) {
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
     case 'cr-desc': return arr.sort((a, b) => crVal(b) - crVal(a));
     case 'epc-desc': {
-      // Спершу 10 оферів із пошукового топу менеджера, далі решта; усередині — «шахматка» CR/EPC
-      const top = window.searchTopSet(arr);
-      const inTop = new Set(top);
-      return [...window.checkerOrder(top), ...window.checkerOrder(arr.filter(m => !inTop.has(m)))];
+      // Рішення власника 03.12.2026: спершу ручний список (VITRYNA_PINNED), далі всі інші —
+      // за нашим EPC (виплата / уніки за 60 днів, stats60), без нашої статистики — за EPC мережі PDL.
+      const ourEpc = (m) => {
+        const st = m && m.stats60;
+        const u = Number(st && st.uniqs) || 0, a = Number(st && st.approved) || 0, p = Number(st && st.payout) || 0;
+        return a > 0 && u > 0 ? p / u : 0;
+      };
+      const key = (n) => String(n || '').toLowerCase().replace(/\s+/g, '');
+      const byName = new Map(arr.map(m => [key(m.name), m]));
+      const pinned = [];
+      for (const n of VITRYNA_PINNED) {
+        const m = byName.get(key(n));
+        if (m && pinned.indexOf(m) === -1) pinned.push(m);
+      }
+      const used = new Set(pinned);
+      const rest = arr.filter(m => !used.has(m))
+        .sort((a, b) => (ourEpc(b) - ourEpc(a)) || (window.epcRankVal(b) - window.epcRankVal(a)));
+      return [...pinned, ...rest];
     }
     default: return arr;
   }
@@ -2109,7 +2125,7 @@ function declOfNum(n) {
 }
 
 loadMoreBtn.addEventListener('click', () => {
-  state.visible = Infinity; // «Показати ще» — одразу всі інші офери
+  state.visible += BATCH;
   renderGrid();
 });
 
@@ -2207,8 +2223,7 @@ function renderDock() {
   const DOCK_LABELS = ['👑 #1 Лідер', '#2 Онлайн', '#3 Онлайн'];
   const box = document.getElementById('t3d-grid');
   if (!box) return;
-  const searchTop = window.searchTopSet(MFO_DATA);
-  const items = window.topByCr(searchTop.length >= 3 ? searchTop : MFO_DATA, 3);
+  const items = window.topByCr(MFO_DATA, 3);
   if (!items.length) { box.innerHTML = ''; return; }
   box.innerHTML = items.map((m, i) => {
     const logo = m.logo && m.logo.startsWith('http') ? m.logo : '/mfo-logos/' + m.logo;
@@ -2461,8 +2476,7 @@ if (requisitesGrid) {
 
     // ТОП-3 — три офери з найвищим загальним CR мережі PDL (як і нижня панель)
     const allOffers = (typeof MFO_DATA !== 'undefined' && Array.isArray(MFO_DATA)) ? MFO_DATA : pool9;
-    const searchTop = window.searchTopSet(allOffers);
-    const picked = window.topByCr(searchTop.length >= 3 ? searchTop : allOffers, 3);
+    const picked = window.topByCr(allOffers, 3);
     if (picked.length < 3) return;
     lastTop3Names = picked.map(p => p.name);
 
