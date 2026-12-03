@@ -1970,6 +1970,9 @@ function smartTopSort(arr, seniorityVal) {
   return [...top, ...rest].map(x => x.m);
 }
 
+/* Ручний порядок перших карток вітрини (рішення власника 03.12.2026). Офери, яких немає у фіді, пропускаються. */
+const VITRYNA_PINNED = ['Ranok', 'FinClick', 'Starfin', 'Clickcredit', 'LoviLave', 'Turbogroshi', 'FreshCash', 'Finstep.Space', 'Amigo', 'Loanplus'];
+
 function sortData(data) {
   const arr = [...data];
   const seniorityVal = (m) => {
@@ -1998,33 +2001,24 @@ function sortData(data) {
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
     case 'cr-desc': return arr.sort((a, b) => crVal(b) - crVal(a));
     case 'epc-desc': {
-      // Рішення власника 03.12.2026:
-      // 1–5: офери, що давали апрули на НАШОМУ трафіку (stats60), 5 найновіших МФО
-      //      (ранг MFO_SENIORITY; невідомий ранг = щойно підключений = найновіший),
-      //      усередині — за нашим EPC (виплата / уніки за 60 днів);
-      // 6–10: решта — 5 найкращих за загальним CR мережі PDL;
-      // далі — усі інші за загальним EPC мережі PDL.
+      // Рішення власника 03.12.2026: спершу ручний список (VITRYNA_PINNED), далі всі інші —
+      // за нашим EPC (виплата / уніки за 60 днів, stats60), без нашої статистики — за EPC мережі PDL.
       const ourEpc = (m) => {
         const st = m && m.stats60;
         const u = Number(st && st.uniqs) || 0, a = Number(st && st.approved) || 0, p = Number(st && st.payout) || 0;
         return a > 0 && u > 0 ? p / u : 0;
       };
-      const newness = (m) => {
-        const r = MFO_SENIORITY[m.name];
-        return Number.isFinite(r) ? r : Infinity;
-      };
-      const converters = arr.filter(m => ourEpc(m) > 0);
-      if (!converters.length) return window.checkerOrder(arr); // немає статистики PDL — «шахматка»
-      const top5 = [...converters].sort((a, b) => newness(b) - newness(a)).slice(0, 5)
-        .sort((a, b) => ourEpc(b) - ourEpc(a));
-      const used = new Set(top5);
-      const cr5 = arr.filter(m => !used.has(m))
-        .sort((a, b) => (window.crRankVal(b) - window.crRankVal(a)) || (window.epcRankVal(b) - window.epcRankVal(a)))
-        .slice(0, 5);
-      cr5.forEach(m => used.add(m));
+      const key = (n) => String(n || '').toLowerCase().replace(/\s+/g, '');
+      const byName = new Map(arr.map(m => [key(m.name), m]));
+      const pinned = [];
+      for (const n of VITRYNA_PINNED) {
+        const m = byName.get(key(n));
+        if (m && pinned.indexOf(m) === -1) pinned.push(m);
+      }
+      const used = new Set(pinned);
       const rest = arr.filter(m => !used.has(m))
-        .sort((a, b) => (window.epcRankVal(b) - window.epcRankVal(a)) || (window.crRankVal(b) - window.crRankVal(a)));
-      return [...top5, ...cr5, ...rest];
+        .sort((a, b) => (ourEpc(b) - ourEpc(a)) || (window.epcRankVal(b) - window.epcRankVal(a)));
+      return [...pinned, ...rest];
     }
     default: return arr;
   }
