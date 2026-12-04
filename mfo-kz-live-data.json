@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T08:05:16.839768+00:00",
+  "generatedAt": "2026-12-04T06:37:47.784464+00:00",
   "count": 13,
   "offers": [
     {
@@ -22,8 +22,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%",
-      "epc": 5.35,
-      "cr": 2.16
+      "epc": 4.97,
+      "cr": 2.0
     },
     {
       "id": 1456,
@@ -45,8 +45,8 @@
       "phone": null,
       "email": "support@kviku.kz",
       "apiTitle": "Мгновенный микрокредит на карту",
-      "epc": 34.34,
-      "cr": 2.16
+      "epc": 36.45,
+      "cr": 2.28
     },
     {
       "id": 1723,
@@ -68,8 +68,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%!",
-      "epc": 12.63,
-      "cr": 8.0
+      "epc": 17.63,
+      "cr": 11.11
     },
     {
       "id": 1834,
@@ -91,8 +91,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%!",
-      "epc": 52.06,
-      "cr": 6.61
+      "epc": 39.49,
+      "cr": 5.0
     },
     {
       "id": 1916,
@@ -114,8 +114,8 @@
       "phone": "+7 (778) 096 96 96",
       "email": "help@tengeda.kz",
       "apiTitle": "Деньги под рукой!",
-      "epc": 0.83,
-      "cr": 0.35
+      "epc": 0.91,
+      "cr": 0.38
     },
     {
       "id": 2454,
@@ -137,8 +137,8 @@
       "phone": "+7 (771) 933 33 33",
       "email": "info@creditbar.kz",
       "apiTitle": "Новый сервис!",
-      "epc": 1.59,
-      "cr": 1.01
+      "epc": 1.66,
+      "cr": 1.05
     },
     {
       "id": 2552,
@@ -160,8 +160,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Новый сервис!",
-      "epc": 11.16,
-      "cr": 1.42
+      "epc": 9.93,
+      "cr": 1.26
     },
     {
       "id": 2600,
@@ -183,13 +183,13 @@
       "phone": null,
       "email": null,
       "apiTitle": "Быстрое одобрение",
-      "epc": 15.44,
-      "cr": 1.83
+      "epc": 11.17,
+      "cr": 1.36
     },
     {
       "id": 3615,
-      "name": "Limecredit",
-      "logo": "https://pdl-profit.com/uploads/2026-01-14/file_6967803507552.png",
+      "name": "SenimCredit",
+      "logo": "https://pdl-profit.com/uploads/2026-12-03/file_6b113314089e6.png",
       "ref": "https://tds.pdl-profit.com?offerid=3615&affid=62311",
       "sum": 200000,
       "term": 30,
@@ -199,15 +199,15 @@
       "badgeColor": "blue",
       "hasZeroBadge": true,
       "goldBadgeText": "Первый займ под 0.1%*",
-      "legal": "ТОО «LOMBARD 333 ТМ»",
-      "bin": "191240009093",
+      "legal": "<p> </p>\n<p class=\"p1\">Товарищество с ограниченной ответственностью \"LOMBARD 333 TM\"</p>",
+      "bin": null,
       "license": null,
-      "address": "Павлодарская область, г. Павлодар, ул. Едіге би, дом 76, нежилое помещение 63",
-      "phone": "8 (800) 004-01-34",
-      "email": "info@limecredit.kz",
+      "address": null,
+      "phone": null,
+      "email": null,
       "apiTitle": "Промокод LIME70",
-      "epc": 7.56,
-      "cr": 0.77
+      "epc": 7.46,
+      "cr": 0.76
     },
     {
       "id": 3923,
@@ -229,8 +229,8 @@
       "phone": "8 (800) 004-08-49",
       "email": "info@megazaim.com",
       "apiTitle": "Без документов и поручителей",
-      "epc": 6.89,
-      "cr": 0.7
+      "epc": 8.63,
+      "cr": 0.87
     },
     {
       "id": 3979,
@@ -275,8 +275,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Решение за 5 минут!",
-      "epc": 20.57,
-      "cr": 1.17
+      "epc": 18.95,
+      "cr": 1.1
     },
     {
       "id": 4045,
@@ -298,8 +298,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Новый оффер!",
-      "epc": 9.67,
-      "cr": 3.83
+      "epc": 9.43,
+      "cr": 3.73
     }
   ]
 }
