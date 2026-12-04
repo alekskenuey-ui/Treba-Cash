@@ -480,7 +480,6 @@ VITRINE_JS = r'''<script>
       c.style.display=ok?'':'none'; if(ok) n++; grid.appendChild(c);
     });
     out.textContent=n;
-    try{(window.dataLayer=window.dataLayer||[]).push({event:'seo_vitrine_filter',sum:s,term:state.term,promo:promo.checked,sort:state.sort,results:n});}catch(e){}
   }
   function group(attr){
     [].forEach.call(document.querySelectorAll('[data-'+attr+']'),function(btn){
