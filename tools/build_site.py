@@ -589,8 +589,7 @@ def vitrine_page(offers, generated):
       </div>
       <p class="calc-hint">Розрахунок орієнтовний: сума × денна ставка × дні. Точні умови — у паспорті споживчого кредиту. <a href="#stroky-vartist">Строки та вартість кредиту →</a></p>
     </section>
-    <div class="notice disclaimer-box" role="note"><strong>Важливо:</strong> TREBA CASH є інформаційним агрегатором і не є кредитором. Ми не гарантуємо схвалення заявки — рішення про видачу кредиту, суму, строк і ставку ухвалює виключно обрана МФО за результатами власної перевірки. Матеріал не є фінансовою консультацією.</div>
-    <section class="offers-section">
+    <section id="pidbir" class="offers-section" style="scroll-margin-top:90px">
       <h2 class="offers-title">Підбір кредиту онлайн</h2>
       <p class="offers-sub">Дані оновлюються щодня автоматично · оновлено {esc(generated[:10])}</p>
       <div class="v-filters" role="group" aria-label="Фільтри">
@@ -655,7 +654,13 @@ def vitrine_page(offers, generated):
                f'Порівняння {len(offers)} МФО: кредит онлайн на картку до {fmt(max_sum)} ₴, фільтри за сумою і строком, калькулятор вартості та ставки в межах закону. Оновлюється щодня.',
                'Кредит онлайн на картку: порівняння всіх МФО', 'Фільтри, калькулятор і таблиця умов — дані оновлюються щодня.',
                [('Головна', '/'), ('Кредит онлайн', None)], body, faqs, label='Порівняння')
-    return out.replace('</head>', VITRINE_CSS + '\n</head>', 1).replace('</body>', VITRINE_JS + '\n</body>', 1)
+    box = ('<div class="disclaimer-box" role="note" style="border:2px solid #27ae60;border-radius:16px;padding:16px 20px;margin:24px 0 12px;background:#f4fbf6">'
+           '<strong>Важливо:</strong> TREBA CASH є інформаційним агрегатором і не є кредитором. Ми не гарантуємо схвалення заявки — рішення про видачу кредиту, суму, строк і ставку ухвалює виключно обрана МФО за результатами власної перевірки. Матеріал не є фінансовою консультацією.</div>\n    ')
+    out = out.replace('<p class="disclaimer-small">', box + '<p class="disclaimer-small">', 1)
+    jump = ('<script>(function(){if(location.hash)return;try{history.scrollRestoration="manual"}catch(e){}'
+            'var go=function(){var el=document.getElementById("pidbir");if(el&&window.scrollY<10)el.scrollIntoView({block:"start"})};'
+            'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>')
+    return out.replace('</head>', VITRINE_CSS + '\n</head>', 1).replace('</body>', VITRINE_JS + '\n' + jump + '\n</body>', 1)
 
 
 # ------------------------------------------------------------------ sitemap
