@@ -654,9 +654,9 @@ def vitrine_page(offers, generated):
                f'Порівняння {len(offers)} МФО: кредит онлайн на картку до {fmt(max_sum)} ₴, фільтри за сумою і строком, калькулятор вартості та ставки в межах закону. Оновлюється щодня.',
                'Кредит онлайн на картку: порівняння всіх МФО', 'Фільтри, калькулятор і таблиця умов — дані оновлюються щодня.',
                [('Головна', '/'), ('Кредит онлайн', None)], body, faqs, label='Порівняння')
-    box = ('<div class="disclaimer-box" role="note" style="border:2px solid #27ae60;border-radius:16px;padding:16px 20px;margin:24px 0 12px;background:#f4fbf6">'
+    box = ('<div class="disclaimer-box" role="note" style="border:2px solid #27ae60;border-radius:16px;padding:16px 20px;margin:0 0 24px;background:#f4fbf6">'
            '<strong>Важливо:</strong> TREBA CASH є інформаційним агрегатором і не є кредитором. Ми не гарантуємо схвалення заявки — рішення про видачу кредиту, суму, строк і ставку ухвалює виключно обрана МФО за результатами власної перевірки. Матеріал не є фінансовою консультацією.</div>\n    ')
-    out = out.replace('<p class="disclaimer-small">', box + '<p class="disclaimer-small">', 1)
+    out = out.replace('    <section id="pidbir"', box + '<section id="pidbir"', 1)
     jump = ('<script>(function(){if(location.hash)return;try{history.scrollRestoration="manual"}catch(e){}'
             'var go=function(){var el=document.getElementById("pidbir");if(el&&window.scrollY<10)el.scrollIntoView({block:"start"})};'
             'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>')
