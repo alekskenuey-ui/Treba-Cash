@@ -520,6 +520,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     });
   });
   var h=(location.hash||'').slice(1);
+  // Якщо рекламна система дописала мітки після якоря (#novi?utm_…), переносимо їх у query до запуску utm.js
+  var q=h.search(/[?&]/);
+  if(q>-1){
+    var extra=h.slice(q+1); h=h.slice(0,q);
+    try{history.replaceState(null,'',location.pathname+(location.search?location.search+'&':'?')+extra+'#'+h);}catch(e){}
+  }
   if(h && show(h)){
     var go=function(){var el=document.getElementById('pidbir'); if(el) el.scrollIntoView({block:'start'});};
     go(); window.addEventListener('load',go);
