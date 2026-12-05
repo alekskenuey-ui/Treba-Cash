@@ -463,7 +463,7 @@ def vitrine_tops(offers):
         st = o.get('stats60') or {}
         return (float(st.get('payout') or 0) + 25 * float(o.get('epcNet') or 0)) / (float(st.get('uniqs') or 0) + 25)
     rec = sorted(pool, key=lambda o: -score(o))[:VITRINE_TOP_N]
-    return [('rec', 'Рекомендовані', rec), ('pop', 'Популярні', pop), ('new', 'Нові на ринку', new)]
+    return [('rekomendovani', 'Рекомендовані', rec), ('populyarni', 'Популярні', pop), ('novi', 'Нові на ринку', new)]
 
 
 def vitrine_card(o, pos):
@@ -485,12 +485,22 @@ VITRINE_JS = r'''<script>
   var grids=[].slice.call(document.querySelectorAll('.v-grid'));
   function fmt(n){return new Intl.NumberFormat('uk-UA').format(Math.round(n));}
   function pct(r){var v=((r.value-r.min)/(r.max-r.min))*100; r.style.setProperty('--pct',v+'%');}
+  function show(k){
+    var btn=null; tabs.forEach(function(b){if(b.dataset.tab===k) btn=b;}); if(!btn) return false;
+    tabs.forEach(function(b){var on=b===btn; b.classList.toggle('active',on); b.setAttribute('aria-selected',on?'true':'false');});
+    grids.forEach(function(g){g.hidden=g.id!=='grid-'+k;}); return true;
+  }
   tabs.forEach(function(btn){
     btn.addEventListener('click',function(){
-      tabs.forEach(function(b){var on=b===btn; b.classList.toggle('active',on); b.setAttribute('aria-selected',on?'true':'false');});
-      grids.forEach(function(g){g.hidden=g.id!=='grid-'+btn.dataset.tab;});
+      show(btn.dataset.tab);
+      try{history.replaceState(null,'',location.pathname+location.search+'#'+btn.dataset.tab);}catch(e){}
     });
   });
+  var h=(location.hash||'').slice(1);
+  if(h && show(h)){
+    var go=function(){var el=document.getElementById('pidbir'); if(el) el.scrollIntoView({block:'start'});};
+    go(); window.addEventListener('load',go);
+  }
   var seen={}, cards=[].slice.call(document.querySelectorAll('.v-card')).filter(function(c){var k=c.dataset.name; if(seen[k]) return false; seen[k]=1; return true;});
   var ca=document.getElementById('c-sum'), cd=document.getElementById('c-days');
   function calc(){
