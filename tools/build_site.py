@@ -446,10 +446,30 @@ def requisites_page(offers, generated):
 VITRINE_PATH = '/kredyt-onlayn/'
 
 
+VITRINE_TOP_N = 5
+VITRINE_HIDDEN = {2230, 3967, 2236}  # Mybiz, Minibank, Bizpozyka — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
+# «Нові на ринку» — порядок від найновіших (як MFO_SENIORITY на /porivnyannya-mfo/, рішення власника)
+VITRINE_NEW_ORDER = ['Finstep.Space', 'FreshCash', 'Ranok', 'Pango', 'Ariba', 'Freestyle Credit', 'Rocketmoney', 'Amigo',
+                     'Lehko', 'Aerocash', 'FinClick', 'Funnymoney', 'Turbogroshi', 'Firstcredit', 'Treba', 'SelfieCredit']
+
+
+def vitrine_tops(offers):
+    pool = [o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN]
+    by_name = {o['name']: o for o in pool}
+    new = [by_name[n] for n in VITRINE_NEW_ORDER if n in by_name][:VITRINE_TOP_N]
+    pop = sorted(pool, key=lambda o: -float(o.get('crNet') or 0))[:VITRINE_TOP_N]
+
+    def score(o):  # наш EPC за 60 днів, згладжений мережевим (як «розумний» топ PR #15)
+        st = o.get('stats60') or {}
+        return (float(st.get('payout') or 0) + 25 * float(o.get('epcNet') or 0)) / (float(st.get('uniqs') or 0) + 25)
+    rec = sorted(pool, key=lambda o: -score(o))[:VITRINE_TOP_N]
+    return [('rec', 'Рекомендовані', rec), ('pop', 'Популярні', pop), ('new', 'Нові на ринку', new)]
+
+
 def vitrine_card(o, pos):
     promo = str(o.get('hasZeroBadge')).lower() == 'true'
     return (f'<div class="offer-card v-card" data-sum="{o["sum"]}" data-term="{o["term"]}" data-promo="{1 if promo else 0}" '
-            f'data-rate="{o["dmin"]}" data-pos="{pos}">'
+            f'data-rate="{o["dmin"]}" data-pos="{pos}" data-name="{esc(o["name"])}">'
             f'<div class="offer-logo-wrap"><img src="{esc(o["logo"])}" alt="{esc(o["name"])}" loading="lazy" width="120" height="48" onerror="this.style.display=\'none\'"></div>'
             f'<div class="offer-badge">{esc(badge(o))}</div>'
             f'<div class="offer-stats"><div class="row">Макс. сума <b>до {fmt(o["sum"])} ₴</b></div>'
@@ -461,37 +481,17 @@ def vitrine_card(o, pos):
 
 VITRINE_JS = r'''<script>
 (function(){
-  var grid=document.getElementById('offers-grid'); if(!grid) return;
-  var cards=[].slice.call(grid.querySelectorAll('.v-card'));
-  var state={term:0, sort:'pos'};
-  var sum=document.getElementById('f-sum'), promo=document.getElementById('f-promo');
-  var out=document.getElementById('f-count'), sumOut=document.getElementById('f-sum-out');
+  var tabs=[].slice.call(document.querySelectorAll('[data-tab]'));
+  var grids=[].slice.call(document.querySelectorAll('.v-grid'));
   function fmt(n){return new Intl.NumberFormat('uk-UA').format(Math.round(n));}
   function pct(r){var v=((r.value-r.min)/(r.max-r.min))*100; r.style.setProperty('--pct',v+'%');}
-  function apply(){
-    var s=+sum.value, n=0; pct(sum); sumOut.textContent=fmt(s)+' ₴';
-    cards.sort(function(a,b){
-      if(state.sort==='sum') return b.dataset.sum-a.dataset.sum;
-      if(state.sort==='term') return b.dataset.term-a.dataset.term;
-      if(state.sort==='rate') return a.dataset.rate-b.dataset.rate;
-      return a.dataset.pos-b.dataset.pos;
-    }).forEach(function(c){
-      var ok=(+c.dataset.sum>=s)&&(+c.dataset.term>=state.term)&&(!promo.checked||c.dataset.promo==='1');
-      c.style.display=ok?'':'none'; if(ok) n++; grid.appendChild(c);
+  tabs.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      tabs.forEach(function(b){var on=b===btn; b.classList.toggle('active',on); b.setAttribute('aria-selected',on?'true':'false');});
+      grids.forEach(function(g){g.hidden=g.id!=='grid-'+btn.dataset.tab;});
     });
-    out.textContent=n;
-  }
-  function group(attr){
-    [].forEach.call(document.querySelectorAll('[data-'+attr+']'),function(btn){
-      btn.addEventListener('click',function(){
-        [].forEach.call(document.querySelectorAll('[data-'+attr+']'),function(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');});
-        btn.classList.add('active'); btn.setAttribute('aria-pressed','true');
-        state[attr]=attr==='term'?+btn.dataset[attr]:btn.dataset[attr]; apply();
-      });
-    });
-  }
-  group('term'); group('sort');
-  sum.addEventListener('input',apply); promo.addEventListener('change',apply); apply();
+  });
+  var seen={}, cards=[].slice.call(document.querySelectorAll('.v-card')).filter(function(c){var k=c.dataset.name; if(seen[k]) return false; seen[k]=1; return true;});
   var ca=document.getElementById('c-sum'), cd=document.getElementById('c-days');
   function calc(){
     var a=+ca.value||0, d=+cd.value||0; pct(ca); pct(cd);
@@ -510,6 +510,9 @@ VITRINE_JS = r'''<script>
 # Стиль — як на рекламній вітрині /porivnyannya-mfo/: Unbounded для заголовків і чисел,
 # скляна картка калькулятора, слайдери з білою кнопкою, фільтри-«пігулки» замість випадаючих списків.
 VITRINE_CSS = '''<style>
+.v-grid[hidden]{display:none!important}
+.v-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+@media(max-width:640px){.v-tabs{display:grid;grid-template-columns:1fr 1fr 1fr}.v-tabs .sort-btn{justify-content:center;padding:9px 6px;font-size:12px}}
 .hero h1{font-family:'Unbounded',sans-serif;font-weight:900;letter-spacing:-0.03em;line-height:1.08}
 .offers-title,.article h2,.v-section-title{font-family:'Unbounded',sans-serif;font-weight:900;letter-spacing:-.02em}
 .calc-card{position:relative;background:rgba(255,255,255,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.7);border-radius:32px;padding:36px 40px 40px;box-shadow:0 30px 80px rgba(13,21,18,.12),0 10px 30px rgba(39,174,96,.1);margin:0 0 26px}
@@ -547,8 +550,17 @@ VITRINE_CSS = '''<style>
 
 
 def vitrine_page(offers, generated):
-    cards = '\n        '.join(vitrine_card(o, i + 1) for i, o in enumerate(offers))
-    promo_n = sum(1 for o in offers if str(o.get('hasZeroBadge')).lower() == 'true')
+    tops = vitrine_tops(offers)
+    shown = []
+    for _, _, lst in tops:
+        for o in lst:
+            if o not in shown:
+                shown.append(o)
+    tab_btns = ''.join(f'<button type="button" class="sort-btn{" active" if i == 0 else ""}" role="tab" data-tab="{k}" '
+                       f'aria-selected="{"true" if i == 0 else "false"}" aria-controls="grid-{k}">{t}</button>' for i, (k, t, _) in enumerate(tops))
+    grids = ''.join(f'<div class="offers-grid v-grid" id="grid-{k}" role="tabpanel"{"" if i == 0 else " hidden"}>'
+                    + ''.join(vitrine_card(o, f'{k}{j + 1}') for j, o in enumerate(lst)) + '</div>' for i, (k, _, lst) in enumerate(tops))
+    offers = shown
     max_sum = max(o['sum'] for o in offers)
     max_term = max(o['term'] for o in offers)
     rows = ''.join(f'<tr><td>{esc(o["name"])}</td><td>до {fmt(o["sum"])} ₴</td><td>до {o["term"]} дн.</td>'
@@ -564,7 +576,7 @@ def vitrine_page(offers, generated):
              '<a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">Реєстр НБУ</a>.</p></section>')
     body = f'''  <div class="container">
     <div class="intro-wide">
-      <p class="lead">{len(offers)} пропозицій МФО в одному місці: до {fmt(max_sum)} ₴ на строк до {max_term} днів, {promo_n} компаній дають першу позику під акційну ставку. Відфільтруй за сумою і строком, порівняй вартість у калькуляторі та подай заявку в 2–3 МФО — так шанс на схвалення вищий.</p>
+      <p class="lead">Топ-5 МФО у трьох добірках: рекомендовані TREBA CASH, найпопулярніші в мережі партнерів і нові на ринку. Суми до {fmt(max_sum)} ₴ на строк до {max_term} днів, перша позика в багатьох компаніях — під акційну ставку. Порівняй вартість у калькуляторі та подай заявку в 2–3 МФО.</p>
     </div>
     <p class="trust-line" style="margin:0 0 14px;font-weight:600;color:#1e8449">✓ Тільки МФО з чинною ліцензією Національного банку України · ✓ Актуальні умови кредитування · ✓ Безкоштовний підбір</p>
     <section id="stroky-vartist" class="terms-box" aria-labelledby="terms-title" style="border:2px solid #27ae60;border-radius:16px;padding:18px 22px;margin:0 0 24px;background:#f4fbf6;font-weight:700">
@@ -584,33 +596,16 @@ def vitrine_page(offers, generated):
         <div class="calc-result"><b id="c-promo"></b><span>до повернення за акцією 0,01%/день</span></div>
         <div class="calc-result"><b id="c-max"></b><span>до повернення за 1%/день (максимум за законом)</span></div>
         <div class="calc-result"><b id="c-max-int"></b><span>відсотки за 1%/день</span></div>
-        <div class="calc-result gold"><b id="c-match"></b><span>МФО з такою сумою і строком</span></div>
+        <div class="calc-result gold"><b id="c-match"></b><span>МФО з топу з такою сумою і строком</span></div>
       </div>
       <p class="calc-hint">Розрахунок орієнтовний: сума × денна ставка × дні. Точні умови — у паспорті споживчого кредиту. <a href="#stroky-vartist">Строки та вартість кредиту →</a></p>
     </section>
     <section id="pidbir" class="offers-section" style="scroll-margin-top:90px">
       <h2 class="offers-title">Підбір кредиту онлайн</h2>
       <p class="offers-sub">Дані оновлюються щодня автоматично · оновлено {esc(generated[:10])}</p>
-      <div class="v-filters" role="group" aria-label="Фільтри">
-        <div class="filter-row"><span class="filter-label">Сума від <b id="f-sum-out">1 000 ₴</b></span></div>
-        <div class="calc-card" style="padding:18px 24px;margin:0 0 16px;border-radius:20px"><input id="f-sum" type="range" min="1000" max="{max_sum}" step="1000" value="1000" aria-label="Мінімальна сума"></div>
-        <div class="filter-row"><span class="filter-label">Строк:</span>
-          <button type="button" class="sort-btn active" data-term="0" aria-pressed="true">будь-який</button>
-          <button type="button" class="sort-btn" data-term="30" aria-pressed="false">30+ днів</button>
-          <button type="button" class="sort-btn" data-term="90" aria-pressed="false">90+ днів</button>
-          <button type="button" class="sort-btn" data-term="180" aria-pressed="false">180+ днів</button>
-          <button type="button" class="sort-btn" data-term="360" aria-pressed="false">рік</button></div>
-        <div class="filter-row"><span class="filter-label">Сортувати:</span>
-          <button type="button" class="sort-btn active" data-sort="pos" aria-pressed="true">рекомендовані</button>
-          <button type="button" class="sort-btn" data-sort="rate" aria-pressed="false">мінімальна ставка</button>
-          <button type="button" class="sort-btn" data-sort="sum" aria-pressed="false">більша сума</button>
-          <button type="button" class="sort-btn" data-sort="term" aria-pressed="false">довший строк</button>
-          <label class="promo-filter-label"><input id="f-promo" type="checkbox"> лише з акцією для нових клієнтів</label></div>
-      </div>
-      <p class="v-count">Знайдено пропозицій: <b id="f-count">{len(offers)}</b></p>
-      <div class="offers-grid" id="offers-grid" data-ssr="1">
-        {cards}
-      </div>
+      <div class="filter-row v-tabs" role="tablist" aria-label="Добірки МФО">{tab_btns}</div>
+      <p class="v-count" style="font-size:13px;color:#5a6b64">Рекомендовані — за оцінкою TREBA CASH з урахуванням умов і партнерської співпраці; популярні — за статистикою мережі партнерів; нові — компанії, що нещодавно з'явилися на ринку.</p>
+      {grids}
     </section>
   </div>
   <div class="article-wrap"><article class="article">
@@ -621,7 +616,7 @@ def vitrine_page(offers, generated):
       <li><strong>Перевір кредитора в реєстрі НБУ</strong> за кодом ЄДРПОУ — реквізити всіх МФО є на сторінці <a href="/rekvizyty-partneriv/">реквізити партнерів</a>.</li>
       <li><strong>Подай 2–3 заявки, а не 10.</strong> У кожної МФО свій скоринг, але десятки запитів за день знижують шанси.</li>
     </ol>
-    <h2>Порівняльна таблиця всіх МФО</h2>
+    <h2>Умови МФО з топ-добірок</h2>
     <div class="table-wrap"><table class="mfo-table"><thead><tr><th>МФО</th><th>Сума</th><th>Строк</th><th>Ставка на день</th><th>Акція</th><th>Кредитор</th></tr></thead><tbody>{rows}</tbody></table></div>
     <p>Денна ставка показана за даними партнерської мережі й не вище граничних 1% на день. Точні умови, реальну річну процентну ставку і графік дивись у паспорті споживчого кредиту до підписання. Як ми відбираємо пропозиції — у <a href="/reytynhy/metodolohiya-reytyngiv-treba-cash/">методології</a>.</p>
     {facts}
@@ -649,9 +644,9 @@ def vitrine_page(offers, generated):
             ('Чи отримує TREBA CASH винагороду від партнерів?', 'Так. У разі переходу на сайт партнера та виконання певних дій TREBA CASH може отримувати партнерську винагороду. Це не впливає на вартість кредиту для користувача та не змінює умов, запропонованих фінансовою компанією.'),
             ('Що таке РРПС?', 'РРПС (реальна річна процентна ставка) — це орієнтовний показник повної вартості кредиту за рік у відсотках, який враховує не лише денну ставку, а й усі супутні платежі. Вона завжди вказується у діапазоні «від – до», бо залежить від конкретної суми, строку та результатів оцінки вашої кредитоспроможності конкретною МФО. Точне значення РРПС для вашої заявки завжди зазначається в паспорті споживчого кредиту до підписання договору.'),
             ('Чи всі МФО на сторінці мають ліцензію НБУ?', 'Так, усі представлені компанії є зареєстрованими фінансовими установами з чинною ліцензією Національного банку України на надання коштів у кредит.')]
-    out = page(VITRINE_PATH, f'Кредит онлайн на картку: усі МФО України {TODAY.year} | TREBA CASH',
-               f'Порівняння {len(offers)} МФО: кредит онлайн на картку до {fmt(max_sum)} ₴, фільтри за сумою і строком, калькулятор вартості та ставки в межах закону. Оновлюється щодня.',
-               'Кредит онлайн на картку: порівняння всіх МФО', 'Фільтри, калькулятор і таблиця умов — дані оновлюються щодня.',
+    out = page(VITRINE_PATH, f'Кредит онлайн на картку: топ-5 МФО України {TODAY.year} | TREBA CASH',
+               f'Топ-5 МФО: рекомендовані, популярні та нові на ринку. Кредит онлайн на картку до {fmt(max_sum)} ₴, калькулятор вартості та ставки в межах закону. Оновлюється щодня.',
+               'Кредит онлайн на картку: топ-5 МФО', 'Три добірки, калькулятор і таблиця умов — дані оновлюються щодня.',
                [('Головна', '/'), ('Кредит онлайн', None)], body, faqs, label='Порівняння')
     box = ('<div class="disclaimer-box" role="note" style="border:2px solid #27ae60;border-radius:16px;padding:16px 20px;margin:0 0 24px;background:#f4fbf6">'
            '<strong>Важливо:</strong> TREBA CASH є інформаційним агрегатором і не є кредитором. Ми не гарантуємо схвалення заявки — рішення про видачу кредиту, суму, строк і ставку ухвалює виключно обрана МФО за результатами власної перевірки. Матеріал не є фінансовою консультацією.</div>\n    ')
