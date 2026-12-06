@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T15:23:02.765220+00:00",
+  "generatedAt": "2026-12-06T15:25:29.480650+00:00",
   "count": 45,
   "statsDays": 60,
   "recentDays": 5,
@@ -22,10 +22,10 @@
       "address": "м. Київ, вул. Дніпровська наб., 25, п. 318",
       "phone": null,
       "email": null,
-      "epcNet": 46.63,
-      "crNet": 2.68,
+      "epcNet": 46.78,
+      "crNet": 2.72,
       "stats60": {
-        "uniqs": 32,
+        "uniqs": 33,
         "approved": 1,
         "payout": 1300.0
       },
@@ -53,12 +53,12 @@
       "address": "м. Київ, вул. Багговутівська, 17-21",
       "phone": null,
       "email": null,
-      "epcNet": 28.42,
-      "crNet": 2.11,
+      "epcNet": 29.21,
+      "crNet": 2.14,
       "stats60": {
         "uniqs": 6,
-        "approved": 1,
-        "payout": 2380.0
+        "approved": 0,
+        "payout": 0.0
       },
       "stats5": {
         "uniqs": 1,
@@ -84,15 +84,15 @@
       "address": "01010, м. Київ, пл. Арсенальна, 1-Б",
       "phone": null,
       "email": null,
-      "epcNet": 48.08,
-      "crNet": 3.7,
+      "epcNet": 45.32,
+      "crNet": 3.68,
       "stats60": {
         "uniqs": 43,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 3,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -115,15 +115,15 @@
       "address": "03062, м. Київ, пр-т Перемоги, 90-А",
       "phone": null,
       "email": null,
-      "epcNet": 37.29,
-      "crNet": 3.94,
+      "epcNet": 40.9,
+      "crNet": 4.27,
       "stats60": {
         "uniqs": 12,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -146,8 +146,8 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 41.29,
-      "crNet": 3.06,
+      "epcNet": 41.15,
+      "crNet": 3.03,
       "stats60": {
         "uniqs": 13,
         "approved": 0,
@@ -177,15 +177,15 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 38.45,
-      "crNet": 2.66,
+      "epcNet": 40.49,
+      "crNet": 2.8,
       "stats60": {
-        "uniqs": 11,
+        "uniqs": 12,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 0,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -208,15 +208,15 @@
       "address": "01133, м. Київ, бул. Лесі Українки, 26, оф. 407",
       "phone": null,
       "email": null,
-      "epcNet": 47.93,
-      "crNet": 2.88,
+      "epcNet": 48.23,
+      "crNet": 2.97,
       "stats60": {
         "uniqs": 51,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 6,
+        "uniqs": 2,
         "approved": 0,
         "payout": 0.0
       }
@@ -239,15 +239,15 @@
       "address": "49057, м. Дніпро, пр. Б. Хмельницького, 180, оф. 211",
       "phone": null,
       "email": null,
-      "epcNet": 25.55,
-      "crNet": 1.21,
+      "epcNet": 26.44,
+      "crNet": 1.27,
       "stats60": {
-        "uniqs": 34,
+        "uniqs": 33,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -270,8 +270,8 @@
       "address": "04107, м. Київ, пр. Перемоги, 90-А",
       "phone": null,
       "email": null,
-      "epcNet": 47.52,
-      "crNet": 2.22,
+      "epcNet": 47.28,
+      "crNet": 2.2,
       "stats60": {
         "uniqs": 119,
         "approved": 0,
@@ -301,15 +301,15 @@
       "address": "01032, м. Київ, вул. Саксаганського, 133-А",
       "phone": null,
       "email": null,
-      "epcNet": 38.14,
-      "crNet": 2.58,
+      "epcNet": 43.69,
+      "crNet": 2.97,
       "stats60": {
-        "uniqs": 44,
+        "uniqs": 43,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 2,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -332,8 +332,8 @@
       "address": "м. Київ, вул. Багговутівська, 17-21",
       "phone": null,
       "email": null,
-      "epcNet": 23.1,
-      "crNet": 2.29,
+      "epcNet": 24.35,
+      "crNet": 2.33,
       "stats60": {
         "uniqs": 10,
         "approved": 0,
@@ -363,10 +363,10 @@
       "address": "02002, м. Київ, вул. Митрополита Андрея Шептицького, 4А",
       "phone": null,
       "email": null,
-      "epcNet": 22.9,
-      "crNet": 3.01,
+      "epcNet": 26.52,
+      "crNet": 3.35,
       "stats60": {
-        "uniqs": 26,
+        "uniqs": 24,
         "approved": 0,
         "payout": 0.0
       },
@@ -394,8 +394,8 @@
       "address": "м. Київ, вул. Жилянська, 101, оф. 601",
       "phone": "0 800 30 30 32",
       "email": "office@cashpoint.ua",
-      "epcNet": 7.69,
-      "crNet": 0.77,
+      "epcNet": 8.52,
+      "crNet": 0.85,
       "stats60": {
         "uniqs": 60,
         "approved": 2,
@@ -425,8 +425,8 @@
       "address": "04071, м. Київ, вул. Ярославська, 5/2В",
       "phone": "(044) 498 68 98",
       "email": "info@aviracredit.com.ua",
-      "epcNet": 11.68,
-      "crNet": 1.42,
+      "epcNet": 11.35,
+      "crNet": 1.38,
       "stats60": {
         "uniqs": 8,
         "approved": 0,
@@ -456,8 +456,8 @@
       "address": "04071, м. Київ, вул. Ярославська, 5/2В",
       "phone": "(044) 390 03 32",
       "email": "info@cly.com.ua",
-      "epcNet": 6.43,
-      "crNet": 0.74,
+      "epcNet": 6.58,
+      "crNet": 0.72,
       "stats60": {
         "uniqs": 15,
         "approved": 0,
@@ -487,15 +487,15 @@
       "address": "04070, м. Київ, вул. Сковороди Григорія, 1",
       "phone": null,
       "email": null,
-      "epcNet": 75.39,
-      "crNet": 3.44,
+      "epcNet": 72.05,
+      "crNet": 3.33,
       "stats60": {
-        "uniqs": 6,
+        "uniqs": 7,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 0,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -518,10 +518,10 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 23.01,
-      "crNet": 3.37,
+      "epcNet": 15.98,
+      "crNet": 2.73,
       "stats60": {
-        "uniqs": 118,
+        "uniqs": 116,
         "approved": 1,
         "payout": 468.0
       },
@@ -580,8 +580,8 @@
       "address": "м. Київ, вул. Ген. Алмазова, 13, оф. 524",
       "phone": "0800 211 503",
       "email": "office@tpozyka.com",
-      "epcNet": 73.78,
-      "crNet": 2.93,
+      "epcNet": 75.56,
+      "crNet": 3.0,
       "stats60": {
         "uniqs": 18,
         "approved": 0,
@@ -611,15 +611,15 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 13.18,
-      "crNet": 1.55,
+      "epcNet": 7.14,
+      "crNet": 0.84,
       "stats60": {
-        "uniqs": 108,
+        "uniqs": 106,
         "approved": 1,
         "payout": 850.0
       },
       "stats5": {
-        "uniqs": 4,
+        "uniqs": 3,
         "approved": 0,
         "payout": 0.0
       }
@@ -642,10 +642,10 @@
       "address": "79018, м. Львів, вул. Смаль-Стоцького, 1, корп. 28",
       "phone": null,
       "email": null,
-      "epcNet": 22.86,
-      "crNet": 3.01,
+      "epcNet": 22.03,
+      "crNet": 2.88,
       "stats60": {
-        "uniqs": 27,
+        "uniqs": 26,
         "approved": 1,
         "payout": 710.0
       },
@@ -673,15 +673,15 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 50.42,
-      "crNet": 2.87,
+      "epcNet": 52.65,
+      "crNet": 2.97,
       "stats60": {
-        "uniqs": 17,
+        "uniqs": 22,
         "approved": 2,
         "payout": 2890.0
       },
       "stats5": {
-        "uniqs": 0,
+        "uniqs": 5,
         "approved": 0,
         "payout": 0.0
       }
@@ -704,10 +704,10 @@
       "address": "61072, м. Харків, вул. Отакара Яроша, 24Б",
       "phone": "+380 67 561-38-04",
       "email": "hello@lovilave.com.ua",
-      "epcNet": 13.72,
-      "crNet": 1.58,
+      "epcNet": 13.18,
+      "crNet": 1.52,
       "stats60": {
-        "uniqs": 14,
+        "uniqs": 13,
         "approved": 1,
         "payout": 1700.0
       },
@@ -735,17 +735,17 @@
       "address": "01054, м. Київ, вул. Франка Івана, 40б, оф. 206",
       "phone": "0 800 33-34-34",
       "email": "info@prostocredit.com.ua",
-      "epcNet": 10.0,
-      "crNet": 0.86,
+      "epcNet": 9.59,
+      "crNet": 0.84,
       "stats60": {
-        "uniqs": 50,
-        "approved": 2,
-        "payout": 1580.0
+        "uniqs": 51,
+        "approved": 3,
+        "payout": 2370.0
       },
       "stats5": {
-        "uniqs": 1,
-        "approved": 0,
-        "payout": 0.0
+        "uniqs": 2,
+        "approved": 1,
+        "payout": 790.0
       }
     },
     {
@@ -766,15 +766,15 @@
       "address": "03150, м. Київ, вул. Велика Васильківська, 72",
       "phone": "0 800 202 233",
       "email": "info@starfin.com.ua",
-      "epcNet": 35.17,
-      "crNet": 1.77,
+      "epcNet": 32.79,
+      "crNet": 1.65,
       "stats60": {
-        "uniqs": 6,
-        "approved": 2,
-        "payout": 3950.0
+        "uniqs": 7,
+        "approved": 1,
+        "payout": 1975.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 2,
         "approved": 0,
         "payout": 0.0
       }
@@ -797,8 +797,8 @@
       "address": "01135, м. Київ, вул. Жилянська, 101, оф. 3",
       "phone": "+38 044 337 03 37",
       "email": "info@pango.com.ua",
-      "epcNet": 43.01,
-      "crNet": 2.15,
+      "epcNet": 29.92,
+      "crNet": 1.57,
       "stats60": {
         "uniqs": 17,
         "approved": 0,
@@ -828,10 +828,10 @@
       "address": "04107, м. Київ, вул. Багговутівська, 17-21",
       "phone": "+380443370033",
       "email": "info@amigo.com.ua",
-      "epcNet": 4.19,
-      "crNet": 0.5,
+      "epcNet": 3.81,
+      "crNet": 0.45,
       "stats60": {
-        "uniqs": 69,
+        "uniqs": 67,
         "approved": 1,
         "payout": 790.0
       },
@@ -859,10 +859,10 @@
       "address": "м. Київ, вул. Костянтинівська, 75, прим. 601А",
       "phone": null,
       "email": null,
-      "epcNet": 29.65,
-      "crNet": 4.11,
+      "epcNet": 27.35,
+      "crNet": 4.03,
       "stats60": {
-        "uniqs": 9,
+        "uniqs": 8,
         "approved": 0,
         "payout": 0.0
       },
@@ -890,15 +890,15 @@
       "address": "03150, м. Київ, вул. Казимира Малевича, 86Е",
       "phone": "0 800 310-422",
       "email": "info@treba.credit",
-      "epcNet": 25.93,
-      "crNet": 2.4,
+      "epcNet": 24.58,
+      "crNet": 2.44,
       "stats60": {
-        "uniqs": 23,
+        "uniqs": 22,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 4,
+        "uniqs": 3,
         "approved": 0,
         "payout": 0.0
       }
@@ -921,8 +921,8 @@
       "address": "01015, м. Київ, вул. Лейпцизька, 15-Б, пов. 4",
       "phone": "0800 351 341",
       "email": "support@limon-credit.com.ua",
-      "epcNet": 21.93,
-      "crNet": 4.42,
+      "epcNet": 22.18,
+      "crNet": 4.38,
       "stats60": {
         "uniqs": 3,
         "approved": 0,
@@ -952,15 +952,15 @@
       "address": "03150, м. Київ, вул. Казимира Малевича, 86Е",
       "phone": "0800310433",
       "email": "info@lehko.credit",
-      "epcNet": 46.32,
-      "crNet": 4.85,
+      "epcNet": 29.34,
+      "crNet": 3.11,
       "stats60": {
         "uniqs": 40,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 2,
+        "uniqs": 3,
         "approved": 0,
         "payout": 0.0
       }
@@ -983,8 +983,8 @@
       "address": "03150, м. Київ, вул. Фізкультури, 30В",
       "phone": "0800 202 262",
       "email": "info@suncredit.com.ua",
-      "epcNet": 3.63,
-      "crNet": 0.53,
+      "epcNet": 3.41,
+      "crNet": 0.5,
       "stats60": {
         "uniqs": 22,
         "approved": 1,
@@ -1014,10 +1014,10 @@
       "address": "01001, м. Київ, вул. Ірининська, 5/24, оф. 97а",
       "phone": "0 800 400004",
       "email": "info@turbogroshi.com.ua",
-      "epcNet": 18.1,
-      "crNet": 3.85,
+      "epcNet": 16.15,
+      "crNet": 3.44,
       "stats60": {
-        "uniqs": 144,
+        "uniqs": 140,
         "approved": 4,
         "payout": 1260.0
       },
@@ -1045,15 +1045,15 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 28.08,
-      "crNet": 5.84,
+      "epcNet": 23.25,
+      "crNet": 5.09,
       "stats60": {
-        "uniqs": 6,
+        "uniqs": 8,
         "approved": 1,
         "payout": 235.0
       },
       "stats5": {
-        "uniqs": 6,
+        "uniqs": 8,
         "approved": 1,
         "payout": 235.0
       }
@@ -1076,15 +1076,15 @@
       "address": "04071, м. Київ, вул. Верхній Вал, 4-В, під'їзд 1, пов. 2",
       "phone": "0 800 205 020",
       "email": "support@rocketmoney.com.ua",
-      "epcNet": 29.76,
-      "crNet": 2.42,
+      "epcNet": 45.8,
+      "crNet": 3.45,
       "stats60": {
         "uniqs": 20,
         "approved": 0,
         "payout": 0.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 0,
         "approved": 0,
         "payout": 0.0
       }
@@ -1107,15 +1107,15 @@
       "address": "49041, м. Дніпро, вул. Стартова, 7, оф. 403",
       "phone": "0 800 302 042",
       "email": "fk.finmarket@gmail.com",
-      "epcNet": 1.93,
-      "crNet": 0.3,
+      "epcNet": 1.49,
+      "crNet": 0.23,
       "stats60": {
-        "uniqs": 41,
+        "uniqs": 40,
         "approved": 2,
         "payout": 1270.0
       },
       "stats5": {
-        "uniqs": 0,
+        "uniqs": 1,
         "approved": 0,
         "payout": 0.0
       }
@@ -1138,10 +1138,10 @@
       "address": "04071, м. Київ, вул. Верхній Вал, 4-В, під'їзд 1, пов. 2",
       "phone": "0 800 206 020",
       "email": "support@rocketmoney.com.ua",
-      "epcNet": 21.05,
-      "crNet": 1.64,
+      "epcNet": 23.31,
+      "crNet": 1.8,
       "stats60": {
-        "uniqs": 38,
+        "uniqs": 37,
         "approved": 0,
         "payout": 0.0
       },
@@ -1169,15 +1169,15 @@
       "address": "01133, м. Київ, вул. Ген. Алмазова, 13, оф. 301",
       "phone": "0 800 20 35 35",
       "email": "info@ranok.ua",
-      "epcNet": 7.11,
-      "crNet": 2.9,
+      "epcNet": 6.61,
+      "crNet": 2.7,
       "stats60": {
-        "uniqs": 167,
+        "uniqs": 163,
         "approved": 8,
         "payout": 1880.0
       },
       "stats5": {
-        "uniqs": 9,
+        "uniqs": 6,
         "approved": 0,
         "payout": 0.0
       }
@@ -1200,8 +1200,8 @@
       "address": "04071, м. Київ, вул. Верхній Вал, 4-В, під'їзд 1, пов. 2, оф. 9-14",
       "phone": "0 800 205 353",
       "email": "support@finclick.com.ua",
-      "epcNet": 11.21,
-      "crNet": 0.89,
+      "epcNet": 13.61,
+      "crNet": 1.05,
       "stats60": {
         "uniqs": 29,
         "approved": 1,
@@ -1231,8 +1231,8 @@
       "address": "01133, м. Київ, вул. Ген. Алмазова, 13, оф. 301",
       "phone": "0 800 20 35 35",
       "email": "info@ranok.ua",
-      "epcNet": 33.73,
-      "crNet": 2.11,
+      "epcNet": 37.44,
+      "crNet": 2.34,
       "stats60": {
         "uniqs": 19,
         "approved": 0,
@@ -1262,8 +1262,8 @@
       "address": "04071, м. Київ, вул. Верхній Вал, 4-В, під'їзд 1, пов. 2, оф. 9-14",
       "phone": "0 800 205 353",
       "email": "support@finclick.com.ua",
-      "epcNet": 35.91,
-      "crNet": 2.33,
+      "epcNet": 39.1,
+      "crNet": 2.54,
       "stats60": {
         "uniqs": 33,
         "approved": 1,
@@ -1293,8 +1293,8 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 2.66,
-      "crNet": 0.42,
+      "epcNet": 2.71,
+      "crNet": 0.43,
       "stats60": {
         "uniqs": 4,
         "approved": 0,
@@ -1324,15 +1324,15 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 8.74,
-      "crNet": 0.32,
+      "epcNet": 9.23,
+      "crNet": 0.33,
       "stats60": {
-        "uniqs": 505,
+        "uniqs": 486,
         "approved": 4,
         "payout": 6320.0
       },
       "stats5": {
-        "uniqs": 1,
+        "uniqs": 2,
         "approved": 0,
         "payout": 0.0
       }
@@ -1355,15 +1355,15 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 13.93,
-      "crNet": 1.43,
+      "epcNet": 10.4,
+      "crNet": 1.09,
       "stats60": {
-        "uniqs": 238,
+        "uniqs": 240,
         "approved": 2,
         "payout": 1050.0
       },
       "stats5": {
-        "uniqs": 5,
+        "uniqs": 7,
         "approved": 0,
         "payout": 0.0
       }
@@ -1386,8 +1386,8 @@
       "address": null,
       "phone": null,
       "email": null,
-      "epcNet": 12.95,
-      "crNet": 1.35,
+      "epcNet": 13.71,
+      "crNet": 1.4,
       "stats60": {
         "uniqs": 35,
         "approved": 0,
