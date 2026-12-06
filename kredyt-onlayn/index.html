@@ -527,8 +527,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     var extra=h.slice(q+1); h=h.slice(0,q);
     try{history.replaceState(null,'',location.pathname+(location.search?location.search+'&':'?')+extra+'#'+h);}catch(e){}
   }
-  if(h && show(h)){
-    var go=function(){var el=document.getElementById('pidbir'); if(el) el.scrollIntoView({block:'start'});};
+  // Рекламні адреси без «#»: ?tab=novi|populyarni|rekomendovani, ?go=calc — щоб мітки й gclid завжди були в query
+  var qp; try{qp=new URLSearchParams(location.search);}catch(e){qp=null;}
+  var qt=qp&&qp.get('tab'), qg=qp&&qp.get('go');
+  var target=null;
+  if(qt && show(qt)) target='pidbir';
+  else if(h && show(h)) target='pidbir';
+  if(qg==='calc') target='calc-title';
+  if(target){
+    var go=function(){var el=document.getElementById(target); if(el) el.scrollIntoView({block:'start'});};
     go(); window.addEventListener('load',go);
   }
   var seen={}, cards=[].slice.call(document.querySelectorAll('.v-card')).filter(function(c){var k=c.dataset.name; if(seen[k]) return false; seen[k]=1; return true;});
@@ -546,6 +553,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   ca.addEventListener('input',calc); cd.addEventListener('input',calc); calc();
 })();
 </script>
-<script>(function(){if(location.hash)return;try{history.scrollRestoration="manual"}catch(e){}var go=function(){var el=document.getElementById("pidbir");if(el&&window.scrollY<10)el.scrollIntoView({block:"start"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>
+<script>(function(){if(location.hash||/[?&]go=/.test(location.search))return;try{history.scrollRestoration="manual"}catch(e){}var go=function(){var el=document.getElementById("pidbir");if(el&&window.scrollY<10)el.scrollIntoView({block:"start"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>
 </body>
 </html>
