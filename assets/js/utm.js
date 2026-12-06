@@ -73,7 +73,10 @@
     var u;
     try { u = new URL(a.href, location.href); } catch (e) { return; }
     if (!PARTNER.test(u.hostname)) return;
-    function put(k, v) { if (v && !u.searchParams.has(k)) u.searchParams.set(k, v); }
+    // TDS PDL віддає 404 на невідомі параметри (перевірено 06.12.2026: utm_matchtype → 404, клік не рахується).
+    // Тому в посилання на PDL пишемо лише параметри з білого списку PDL.
+    var ALLOWED = /^(subid([2-9]|10)?|utm_(source|medium|campaign|term|creative|adgroup|device|adposition)|gclid)$/;
+    function put(k, v) { if (v && ALLOWED.test(k) && !u.searchParams.has(k)) u.searchParams.set(k, v); }
     // PDL-Profit приймає лише: subid…subid10, utm_source, utm_medium, utm_campaign, utm_term,
     // utm_creative, utm_adgroup, utm_device, utm_adposition, gclid. utm_content він не зберігає,
     // тому сторінки та позицію передаємо в subid (subid3 і utm_device вже ставить GTM — їх не чіпаємо).
@@ -89,6 +92,8 @@
     var ex = attr.extra || {};
     for (var k in ex) put(k, ex[k]);
     u.searchParams.delete('utm_content');
+    // прибрати сторонні параметри, які могли потрапити в href раніше (крім службових offerid/affid/uaip)
+    Array.from(u.searchParams.keys()).forEach(function (k) { if (!ALLOWED.test(k) && !/^(offerid|affid|uaip|aff_id|offer_id)$/i.test(k)) u.searchParams.delete(k); });
     a.href = u.toString();
   }
 
