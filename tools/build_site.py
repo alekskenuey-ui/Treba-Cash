@@ -670,6 +670,9 @@ def vitrine_page(offers, generated):
     jump = ('<script>(function(){if(location.hash)return;try{history.scrollRestoration="manual"}catch(e){}'
             'var go=function(){var el=document.getElementById("pidbir");if(el&&window.scrollY<10)el.scrollIntoView({block:"start"})};'
             'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>')
+    # Реклама на /kredyt-onlayn/ іде з KZ-кабінету Google Ads → теги як на /porivnyannya-mfo-kz/ (GTM-WVVDCSG7 + PDL GA4.js з G-F44NSFNG50, ресурс «TrebaCash Сравнение МФО КЗ» в акаунті TrebaCash UA2)
+    out = out.replace('GTM-KMBC47TS', 'GTM-WVVDCSG7')
+    out = out.replace('<!-- End Google Tag Manager -->\n', '<!-- End Google Tag Manager -->\n<script src="https://pdl-profit.com/static/js/tools/GA4.js" data-ga-measure-id="G-F44NSFNG50"></script>\n', 1)
     return out.replace('</head>', VITRINE_CSS + '\n</head>', 1).replace('</body>', VITRINE_JS + '\n' + jump + '\n</body>', 1)
 
 
