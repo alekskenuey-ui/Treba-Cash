@@ -2,6 +2,20 @@
 <html lang="uk">
 <head>
 <!-- Google Tag Manager -->
+<script>
+/* Google/інші системи інколи дописують ?gclid=… ПІСЛЯ #якоря (…#top?gclid=…) — тоді мітка не потрапляє в query і губиться.
+   Переносимо її в query до запуску GTM/utm.js. Рішення власника 10.12.2026. */
+(function () {
+  try {
+    var h = location.hash, i = h.indexOf('?');
+    if (i < 0) return;
+    var extra = h.slice(i + 1), anchor = h.slice(0, i);
+    if (!/(^|&)(gclid|gbraid|wbraid|utm_[a-z]+|subid\d*)=/.test(extra)) return;
+    var q = location.search ? location.search + '&' + extra : '?' + extra;
+    history.replaceState(null, '', location.pathname + q + anchor);
+  } catch (e) {}
+})();
+</script>
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -1917,13 +1931,18 @@ promoCheckbox?.addEventListener('change', () => {
 
 /* ====== ЗАСТОСУВАННЯ СТАНУ З ANCHOR-ПОСИЛАННЯ ПРИ ЗАВАНТАЖЕННІ ====== */
 (function applyHashOnLoad() {
-  const hash = window.location.hash.replace('#', '');
+  // Для реклами: /porivnyannya-mfo/?tab=top | recommendations | new (рішення власника 10.12.2026):
+  // параметр у query не губить gclid, на відміну від #якоря. Хеш (#top, #trust-new…) працює як раніше.
+  const TAB_ALIAS = { top: 'top', recommendations: 'recommendations', new: 'trust-new', 'trust-new': 'trust-new' };
+  const tabParam = new URLSearchParams(window.location.search).get('tab');
+  const hash = (tabParam && TAB_ALIAS[tabParam]) || window.location.hash.replace('#', '');
   if (hash === 'promo') {
     state.onlyPromo = true;
     if (promoCheckbox) promoCheckbox.checked = true;
-  } else if (HASH_TO_SORT[hash] && !(hash === 'trust-new' && /[?&]utm_source=google/.test(window.location.search))) {
-    // Оголошення Google Ads ведуть на #trust-new — для них лишаємо «шахматку» за умовчанням
-    // (рішення власника 29.11.2026); вручну обраний #trust-new працює як раніше.
+  } else if (HASH_TO_SORT[hash]) {
+    // Групи оголошень Google Ads ведуть на свої сортування (рішення власника 10.12.2026):
+    // «Мікс» → #top (ТОП від TREBACASH, EPC), «Мікрозайм» → #recommendations (Рекомендовано, CR),
+    // «Нові МФО» → #trust-new (Новіші спочатку). Раніше #trust-new для google ігнорувався (29.11).
     state.sort = HASH_TO_SORT[hash];
     document.querySelectorAll('.sort-btn[data-sort]').forEach(b => {
       b.classList.toggle('active', b.dataset.sort === state.sort);
@@ -2023,9 +2042,10 @@ function sortData(data) {
     case 'sum-desc': return arr.sort((a, b) => b.sum - a.sum);
     case 'rate-asc': return arr.sort((a, b) => rateVal(a) - rateVal(b));
     case 'date-new': {
-      // Рішення власника 10.12.2026: спершу офери з підвищеною ставкою, далі решта ТОП-20, далі всі інші;
-      // усередині кожної групи — за новизною на ринку (MFO_SENIORITY, більший = новіший).
-      const grp = (m) => window.isRaisedOffer(m) ? 0 : (top20Val(m, 0) !== null ? 1 : 2);
+      // Рішення власника 10.12.2026: новизна на ринку — головний критерій (MFO_SENIORITY, більший = новіший).
+      // Ranok — завжди першим (добре конвертив раніше); далі ТОП-20 менеджера + офери з підвищеною ставкою
+      // (відзнака ⭐ лишається, але вгору примусово не ставимо); далі всі інші — теж за новизною.
+      const grp = (m) => m.name === 'Ranok' ? 0 : ((window.isRaisedOffer(m) || top20Val(m, 0) !== null) ? 1 : 2);
       return arr.sort((a, b) => (grp(a) - grp(b)) || (seniorityVal(b) - seniorityVal(a)));
     }
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
