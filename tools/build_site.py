@@ -304,7 +304,7 @@ def page(path, title, desc, h1, sub, crumbs, main_html, faqs=(), robots='index, 
                  '.law-facts li{margin:0 0 12px}.law-src{font-size:13.5px;opacity:.85}</style>')
     assets = assets if '/assets/css/premium.css' in assets else assets + PREMIUM_TAGS
     out = (head_top + meta + style + '\n' + extra_css + assets + LOADER_HELPER + '\n' + CARD_CSS + '\n</head>\n'
-           + body_top + main + '\n' + footer + '\n' + script + '\n</body>\n</html>\n')
+           + body_top + main + '\n' + footer + '\n' + script + '\n<script src="/assets/js/xmas.js" defer></script>\n</body>\n</html>\n')
     return out
 
 
