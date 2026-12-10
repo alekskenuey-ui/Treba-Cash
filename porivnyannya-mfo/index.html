@@ -2042,9 +2042,10 @@ function sortData(data) {
     case 'sum-desc': return arr.sort((a, b) => b.sum - a.sum);
     case 'rate-asc': return arr.sort((a, b) => rateVal(a) - rateVal(b));
     case 'date-new': {
-      // Рішення власника 10.12.2026: спершу офери з підвищеною ставкою, далі решта ТОП-20, далі всі інші;
-      // усередині кожної групи — за новизною на ринку (MFO_SENIORITY, більший = новіший).
-      const grp = (m) => window.isRaisedOffer(m) ? 0 : (top20Val(m, 0) !== null ? 1 : 2);
+      // Рішення власника 10.12.2026: новизна на ринку — головний критерій (MFO_SENIORITY, більший = новіший).
+      // Ranok — завжди першим (добре конвертив раніше); далі ТОП-20 менеджера + офери з підвищеною ставкою
+      // (відзнака ⭐ лишається, але вгору примусово не ставимо); далі всі інші — теж за новизною.
+      const grp = (m) => m.name === 'Ranok' ? 0 : ((window.isRaisedOffer(m) || top20Val(m, 0) !== null) ? 1 : 2);
       return arr.sort((a, b) => (grp(a) - grp(b)) || (seniorityVal(b) - seniorityVal(a)));
     }
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
