@@ -467,20 +467,27 @@ VITRINE_SENIORITY = {
     'Ewacash': 28, 'Prostocredit': 23, 'Credit7': 21, 'E-groshi': 17, 'SlonCredit': 16, 'Нові кредити': 14,
     'Creditplus': 12, 'AlexCredit': 11, 'CreditKasa': 10, 'ТвояПозика': 8, 'MyCredit': 5, 'Moneyveo': 3, 'ШвидкоГроші': 0,
 }
+# Підвищені поза ТОП-20: зафіксовані показники мережі PDL з фіду на 09.12.2026 (EPC, ₴; CR, %) — щоб добірки не зсувалися щодня.
+# У порядку підвищених вони йдуть після тих, що є в ТОП-20 (ті — за таблицею менеджера). Рішення власника 10.12.2026.
+VITRINE_RAISED_EXTRA = {'Loanplus': (22.44, 4.69), 'SlonCredit': (44.28, 2.08), 'Firstcredit': (23.09, 3.88),
+                        'Prostocredit': (8.78, 0.76)}
 VITRINE_TOP20_N, VITRINE_RAISED_N = 2, 3
 
 
 def vitrine_tops(offers):
-    """Рекомендовані — за EPC, Популярні — за CR, Нові — за новизною на ринку.
-    Підвищені: EPC/CR мережі з фіду; ТОП-20: EPC/CR з таблиці менеджера. Розподіл без повторів між вкладками."""
+    """Рекомендовані — за EPC, Популярні — за CR, Нові — за новизною на ринку. Без повторів між вкладками.
+    Підвищені: спершу ті, що є в ТОП-20 (EPC/CR менеджера), далі решта (VITRINE_RAISED_EXTRA). Усе статично."""
     by_name = {o['name']: o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN}
     raised = [by_name[n] for n in VITRINE_RAISED if n in by_name]
     top20 = [by_name[n] for n in VITRINE_TOP20 if n in by_name and n not in VITRINE_RAISED]
-    net = lambda o, k: float(o.get(k) or 0)
+    def rv(o, i):  # (група, показник): 0 — є в ТОП-20 менеджера, 1 — ні
+        if o['name'] in VITRINE_TOP20:
+            return 0, VITRINE_TOP20[o['name']][i]
+        return 1, VITRINE_RAISED_EXTRA.get(o['name'], (0, 0))[i]
     t20 = lambda o, i: VITRINE_TOP20[o['name']][i]
     sen = lambda o: VITRINE_SENIORITY.get(o['name'], -1)
-    keys_raised = [lambda o: (-net(o, 'epcNet'), -net(o, 'crNet')),
-                   lambda o: (-net(o, 'crNet'), -net(o, 'epcNet')),
+    keys_raised = [lambda o: (rv(o, 0)[0], -rv(o, 0)[1], -rv(o, 1)[1]),
+                   lambda o: (rv(o, 1)[0], -rv(o, 1)[1], -rv(o, 0)[1]),
                    lambda o: -sen(o)]
     keys_top20 = [lambda o: (-t20(o, 0), -t20(o, 1)),
                   lambda o: (-t20(o, 1), -t20(o, 0)),
