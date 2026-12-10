@@ -446,7 +446,7 @@ def requisites_page(offers, generated):
 VITRINE_PATH = '/kredyt-onlayn/'
 
 
-VITRINE_TOP_N = 5
+VITRINE_TOP_N = 10
 VITRINE_HIDDEN = {2230, 3967, 2236}  # Mybiz, Minibank, Bizpozyka — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
 # Добірки /kredyt-onlayn/ без повторів (рішення власника 10.12.2026):
 # у кожній вкладці спершу 2 офери з ТОП-20 менеджера PDL, далі 3 з підвищеною ставкою; кожен офер — лише в одній вкладці.
@@ -461,49 +461,30 @@ VITRINE_TOP20 = {
     'Creditplus': (0.74, 2.75), 'Funnymoney': (0.72, 1.80), 'Finbert': (0.69, 2.30), 'Rocketmoney': (0.67, 2.01),
     'Beecredit': (0.67, 2.47), 'Ewacash': (0.66, 3.09), 'AlexCredit': (0.64, 1.70), 'Нові кредити': (0.64, 2.99),
 }
-# Новизна на ринку (як MFO_SENIORITY на /porivnyannya-mfo/; більше = новіше)
-VITRINE_SENIORITY = {
-    'Ariba': 42, 'Rocketmoney': 40, 'Funnymoney': 34, 'Loanplus': 33.5, 'Firstcredit': 32, 'SelfieCredit': 30,
-    'Ewacash': 28, 'Prostocredit': 23, 'Credit7': 21, 'E-groshi': 17, 'SlonCredit': 16, 'Нові кредити': 14,
-    'Creditplus': 12, 'AlexCredit': 11, 'CreditKasa': 10, 'ТвояПозика': 8, 'MyCredit': 5, 'Moneyveo': 3, 'ШвидкоГроші': 0,
-}
+# Новизна на ринку: копія MFO_SENIORITY з /porivnyannya-mfo/ (більше = новіше)
+VITRINE_SENIORITY = {'Minibank': 48, 'Finstep.Space': 47, 'FreshCash': 46, 'Ranok': 44, 'Pango': 43, 'Ariba': 42, 'Freestyle Credit': 41, 'Rocketmoney': 40, 'Amigo': 39, 'Lehko': 38, 'Aerocash': 36, 'FinClick': 35, 'Funnymoney': 34, 'Turbogroshi': 33, 'Loanplus': 33.5, 'Firstcredit': 32, 'Treba': 31, 'SelfieCredit': 30, 'Mybiz': 29, 'Ewacash': 28, 'Starfin': 27, 'Suncredit': 26, 'Finmarket': 25, 'TOP1': 24, 'Prostocredit': 23, 'LimonCredit': 22, 'Credit7': 21, 'Aviracredit': 20, 'Finbert': 19, 'LoviLave': 18, 'E-groshi': 17, 'SlonCredit': 16, 'Microcash': 15, 'Нові кредити': 14, 'Cly': 13, 'Creditplus': 12, 'AlexCredit': 11, 'CreditKasa': 10, 'Bizpozyka': 9, 'ТвояПозика': 8, 'MILOAN': 7, 'Tengo': 6, 'MyCredit': 5, 'Clickcredit': 4, 'Moneyveo': 3, 'Credos': 2, 'Cashpoint': 1, 'ШвидкоГроші': 0}
 # Підвищені поза ТОП-20: зафіксовані показники мережі PDL з фіду на 09.12.2026 (EPC, ₴; CR, %) — щоб добірки не зсувалися щодня.
 # У порядку підвищених вони йдуть після тих, що є в ТОП-20 (ті — за таблицею менеджера). Рішення власника 10.12.2026.
 VITRINE_RAISED_EXTRA = {'Loanplus': (22.44, 4.69), 'SlonCredit': (44.28, 2.08), 'Firstcredit': (23.09, 3.88),
                         'Prostocredit': (8.78, 0.76)}
-VITRINE_TOP20_N, VITRINE_RAISED_N = 2, 3
-
-
 def vitrine_tops(offers):
-    """Рекомендовані — за EPC, Популярні — за CR, Нові — за новизною на ринку. Без повторів між вкладками.
-    Підвищені: спершу ті, що є в ТОП-20 (EPC/CR менеджера), далі решта (VITRINE_RAISED_EXTRA). Усе статично."""
-    by_name = {o['name']: o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN}
-    raised = [by_name[n] for n in VITRINE_RAISED if n in by_name]
-    top20 = [by_name[n] for n in VITRINE_TOP20 if n in by_name and n not in VITRINE_RAISED]
-    def rv(o, i):  # (група, показник): 0 — є в ТОП-20 менеджера, 1 — ні
-        if o['name'] in VITRINE_TOP20:
-            return 0, VITRINE_TOP20[o['name']][i]
-        return 1, VITRINE_RAISED_EXTRA.get(o['name'], (0, 0))[i]
-    t20 = lambda o, i: VITRINE_TOP20[o['name']][i]
-    sen = lambda o: VITRINE_SENIORITY.get(o['name'], -1)
-    keys_raised = [lambda o: (rv(o, 0)[0], -rv(o, 0)[1], -rv(o, 1)[1]),
-                   lambda o: (rv(o, 1)[0], -rv(o, 1)[1], -rv(o, 0)[1]),
-                   lambda o: -sen(o)]
-    keys_top20 = [lambda o: (-t20(o, 0), -t20(o, 1)),
-                  lambda o: (-t20(o, 1), -t20(o, 0)),
-                  lambda o: -sen(o)]
-
-    def deal(pool, keys, n):
-        used, out = set(), []
-        for key in keys:
-            pick = [o for o in sorted(pool, key=key) if o['name'] not in used][:n]
-            used.update(o['name'] for o in pick)
-            out.append(pick)
-        return out
-    r = deal(raised, keys_raised, VITRINE_RAISED_N)
-    t = deal(top20, keys_top20, VITRINE_TOP20_N)
-    rec, pop, new = (t[i] + r[i] for i in range(3))
+    """Три вкладки (рішення власника 10.12.2026), по 10 оферів серед усіх оферів партнерки (без прихованих):
+    Рекомендовані — за EPC мережі PDL, Популярні — за CR мережі, Нові на ринку — за новизною (MFO_SENIORITY).
+    Офери з ТОП-20 менеджера та з підвищеною ставкою позначаються на картці (vitrine_mark)."""
+    pool = [o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN]
+    n = VITRINE_TOP_N
+    rec = sorted(pool, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0)))[:n]
+    pop = sorted(pool, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0)))[:n]
+    new = sorted(pool, key=lambda o: -VITRINE_SENIORITY.get(o['name'], -1))[:n]
     return [('rekomendovani', 'Рекомендовані', rec), ('populyarni', 'Популярні', pop), ('novi', 'Нові на ринку', new)]
+
+
+def vitrine_mark(o):
+    if o['name'] in VITRINE_RAISED:
+        return '<div class="v-mark v-mark-gold">⭐ Вибір TREBA CASH</div>'
+    if o['name'] in VITRINE_TOP20:
+        return '<div class="v-mark v-mark-top">🏆 ТОП партнерки</div>'
+    return ''
 
 
 def vitrine_card(o, pos):
@@ -511,6 +492,7 @@ def vitrine_card(o, pos):
     return (f'<div class="offer-card v-card" data-sum="{o["sum"]}" data-term="{o["term"]}" data-promo="{1 if promo else 0}" '
             f'data-rate="{o["dmin"]}" data-pos="{pos}" data-name="{esc(o["name"])}">'
             f'<div class="offer-logo-wrap"><img src="{esc(o["logo"])}" alt="{esc(o["name"])}" loading="lazy" width="120" height="48" onerror="this.style.display=\'none\'"></div>'
+            f'{vitrine_mark(o)}'
             f'<div class="offer-badge">{esc(badge(o))}</div>'
             f'<div class="offer-stats"><div class="row">Макс. сума <b>до {fmt(o["sum"])} ₴</b></div>'
             f'<div class="row">На строк <b>до {o["term"]} дн.</b></div>'
@@ -536,13 +518,17 @@ VITRINE_JS = r'''<script>
       try{history.replaceState(null,'',location.pathname+location.search+'#'+btn.dataset.tab);}catch(e){}
     });
   });
+  var ALIAS={top:'rekomendovani',recommendations:'populyarni',new:'novi',top1:'rekomendovani',top2:'populyarni',raised:'novi'};
+  var qp=(location.search.match(/[?&]tab=([a-z0-9]+)/)||[])[1];
   var h=(location.hash||'').slice(1);
+  if(!h&&qp) h=qp;
   // Якщо рекламна система дописала мітки після якоря (#novi?utm_…), переносимо їх у query до запуску utm.js
   var q=h.search(/[?&]/);
   if(q>-1){
     var extra=h.slice(q+1); h=h.slice(0,q);
     try{history.replaceState(null,'',location.pathname+(location.search?location.search+'&':'?')+extra+'#'+h);}catch(e){}
   }
+  h=ALIAS[h]||h;
   if(h && show(h)){
     var go=function(){var el=document.getElementById('pidbir'); if(el) el.scrollIntoView({block:'start'});};
     go(); window.addEventListener('load',go);
@@ -567,6 +553,9 @@ VITRINE_JS = r'''<script>
 # скляна картка калькулятора, слайдери з білою кнопкою, фільтри-«пігулки» замість випадаючих списків.
 VITRINE_CSS = '''<style>
 .v-grid[hidden]{display:none!important}
+.v-mark{display:inline-block;margin:0 0 6px;padding:4px 10px;border-radius:999px;font:800 11px 'Manrope',sans-serif}
+.v-mark-gold{background:linear-gradient(120deg,#f5b942,#ffcf6e);color:#5c3d00}
+.v-mark-top{background:rgba(39,174,96,.12);color:#1e8449}
 .v-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 @media(max-width:640px){.v-tabs{display:grid;grid-template-columns:1fr 1fr 1fr}.v-tabs .sort-btn{justify-content:center;padding:9px 6px;font-size:12px}}
 .hero h1{font-family:'Unbounded',sans-serif;font-weight:900;letter-spacing:-0.03em;line-height:1.08}
@@ -632,7 +621,7 @@ def vitrine_page(offers, generated):
              '<a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">Реєстр НБУ</a>.</p></section>')
     body = f'''  <div class="container">
     <div class="intro-wide">
-      <p class="lead">Топ-5 МФО у трьох добірках: рекомендовані TREBA CASH, найпопулярніші в мережі партнерів і нові на ринку. Суми до {fmt(max_sum)} ₴ на строк до {max_term} днів, перша позика в багатьох компаніях — під акційну ставку. Порівняй вартість у калькуляторі та подай заявку в 2–3 МФО.</p>
+      <p class="lead">Три добірки по 10 МФО: рекомендовані (за EPC), найпопулярніші (за CR) і нові на ринку. Суми до {fmt(max_sum)} ₴ на строк до {max_term} днів, перша позика в багатьох компаніях — під акційну ставку. Порівняй вартість у калькуляторі та подай заявку в 2–3 МФО.</p>
     </div>
     <p class="trust-line" style="margin:0 0 14px;font-weight:600;color:#1e8449">✓ Тільки МФО з чинною ліцензією Національного банку України · ✓ Актуальні умови кредитування · ✓ Безкоштовний підбір</p>
     <section id="stroky-vartist" class="terms-box" aria-labelledby="terms-title" style="border:2px solid #27ae60;border-radius:16px;padding:18px 22px;margin:0 0 24px;background:#f4fbf6;font-weight:700">
@@ -700,9 +689,9 @@ def vitrine_page(offers, generated):
             ('Чи отримує TREBA CASH винагороду від партнерів?', 'Так. У разі переходу на сайт партнера та виконання певних дій TREBA CASH може отримувати партнерську винагороду. Це не впливає на вартість кредиту для користувача та не змінює умов, запропонованих фінансовою компанією.'),
             ('Що таке РРПС?', 'РРПС (реальна річна процентна ставка) — це орієнтовний показник повної вартості кредиту за рік у відсотках, який враховує не лише денну ставку, а й усі супутні платежі. Вона завжди вказується у діапазоні «від – до», бо залежить від конкретної суми, строку та результатів оцінки вашої кредитоспроможності конкретною МФО. Точне значення РРПС для вашої заявки завжди зазначається в паспорті споживчого кредиту до підписання договору.'),
             ('Чи всі МФО на сторінці мають ліцензію НБУ?', 'Так, усі представлені компанії є зареєстрованими фінансовими установами з чинною ліцензією Національного банку України на надання коштів у кредит.')]
-    out = page(VITRINE_PATH, f'Кредит онлайн на картку: топ-5 МФО України {TODAY.year} | TREBA CASH',
-               f'Топ-5 МФО: рекомендовані, популярні та нові на ринку. Кредит онлайн на картку до {fmt(max_sum)} ₴, калькулятор вартості та ставки в межах закону. Оновлюється щодня.',
-               'Кредит онлайн на картку: топ-5 МФО', 'Три добірки, калькулятор і таблиця умов — дані оновлюються щодня.',
+    out = page(VITRINE_PATH, f'Кредит онлайн на картку: топ-10 МФО України {TODAY.year} | TREBA CASH',
+               f'Топ-10 МФО: рекомендовані, популярні та нові на ринку. Кредит онлайн на картку до {fmt(max_sum)} ₴, калькулятор вартості та ставки в межах закону. Оновлюється щодня.',
+               'Кредит онлайн на картку: топ-10 МФО', 'Три добірки, калькулятор і таблиця умов — дані оновлюються щодня.',
                [('Головна', '/'), ('Кредит онлайн', None)], body, faqs, label='Порівняння')
     box = ('<div class="disclaimer-box" role="note" style="border:2px solid #27ae60;border-radius:16px;padding:16px 20px;margin:0 0 24px;background:#f4fbf6">'
            '<strong>Важливо:</strong> TREBA CASH є інформаційним агрегатором і не є кредитором. Ми не гарантуємо схвалення заявки — рішення про видачу кредиту, суму, строк і ставку ухвалює виключно обрана МФО за результатами власної перевірки. Матеріал не є фінансовою консультацією.</div>\n    ')
