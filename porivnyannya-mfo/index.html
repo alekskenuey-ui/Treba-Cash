@@ -686,6 +686,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .mfo-card .mfo-badge.color-teal{background:#e8f8f5;color:#117a65;border-color:#bfe9df;}
 .mfo-card .mfo-badge.color-new{background:#eafaf1;color:#1e8449;border-color:#b9ecc9;}
 .mfo-card .mfo-badge.color-gold{background:#fff6e0;color:#8a5a00;border-color:#f3d58f;}
+.mfo-card .mfo-badge.color-pick{background:linear-gradient(120deg,#f7c948,#f39c12);color:#4a2c00;border-color:#f0b429;font-weight:800;}
+.mfo-card.mfo-card--pick{border:2px solid #f0b429;box-shadow:0 10px 30px rgba(240,180,41,.25),0 6px 20px rgba(13,21,18,.05);}
 .mfo-card .mfo-card-top{padding:0;gap:8px;align-items:stretch;border:none;margin:0;}
 .mfo-card .mfo-logo-wrap{height:64px;background:#f7faf8;border:1px solid #e8efe9;border-radius:12px;}
 .mfo-card .mfo-logo-wrap img{max-width:80%;max-height:46px;}
@@ -1540,6 +1542,7 @@ const MFO_SENIORITY = {
   "FinClick": 35,
   "Funnymoney": 34,
   "Turbogroshi": 33,
+  "Loanplus": 33.5, /* додано 10.12.2026 (новіший за Firstcredit, старіший за Turbogroshi — за ID оферу в PDL) */
   "Firstcredit": 32,
   "Treba": 31,
   "SelfieCredit": 30,
@@ -1970,8 +1973,29 @@ function smartTopSort(arr, seniorityVal) {
   return [...top, ...rest].map(x => x.m);
 }
 
-/* Ручний порядок перших карток вітрини (рішення власника 03.12.2026). Офери, яких немає у фіді, пропускаються. */
-const VITRYNA_PINNED = ['Ranok', 'FinClick', 'Starfin', 'Clickcredit', 'LoviLave', 'Turbogroshi', 'FreshCash', 'Finstep.Space', 'Amigo', 'Loanplus'];
+/* ====== ТОП-20 ОФЕРІВ МІСЯЦЯ ВІД МЕНЕДЖЕРА PDL (грудень 2026, рішення власника 10.12.2026) ======
+   [EPC у USD, CR у %] — з таблиці менеджера. Офери, яких немає у фіді (Lightcredo, FINX 2, Crypsee,
+   Finbert, Beecredit — ми на них не підключені), пропускаються.
+   «ТОП від TREBACASH» — за цим EPC, «Рекомендовано клієнтами» — за цим CR,
+   «Новіші спочатку» — спершу офери з підвищеною ставкою (VITRYNA_RAISED), потім решта ТОП-20, обидві групи за MFO_SENIORITY.
+   Далі в кожному сортуванні — офери з підвищеною ставкою поза ТОП-20, потім усі інші. */
+const VITRYNA_TOP20 = {
+  'ТвояПозика': [1.60, 2.06], 'Lightcredo': [1.60, 1.99], 'FINX 2': [1.36, 2.78], 'SelfieCredit': [1.36, 2.27],
+  'Moneyveo': [1.12, 2.17], 'Crypsee': [1.10, 3.01], 'CreditKasa': [1.03, 1.85], 'ШвидкоГроші': [0.96, 2.43],
+  'MyCredit': [0.92, 2.71], 'Credit7': [0.92, 1.72], 'Ariba': [0.89, 2.01], 'E-groshi': [0.74, 1.21],
+  'Creditplus': [0.74, 2.75], 'Funnymoney': [0.72, 1.80], 'Finbert': [0.69, 2.30], 'Rocketmoney': [0.67, 2.01],
+  'Beecredit': [0.67, 2.47], 'Ewacash': [0.66, 3.09], 'AlexCredit': [0.64, 1.70], 'Нові кредити': [0.64, 2.99],
+};
+/* Офери, по яких PDL підняв ставку (10.12.2026: було → стало, ₴). На картці — значок «⭐ Вибір TREBA CASH». */
+const VITRYNA_RAISED = {
+  'Loanplus': 1100, 'SlonCredit': 1900, 'Firstcredit': 1200, 'Prostocredit': 1000, 'CreditKasa': 2000,
+  'ТвояПозика': 2200, 'ШвидкоГроші': 1600, 'Creditplus': 1600, 'Moneyveo': 1300,
+};
+const vKey = (n) => String(n || '').toLowerCase().replace(/[\s.]+/g, '');
+const VITRYNA_TOP20_K = new Map(Object.entries(VITRYNA_TOP20).map(([k, v]) => [vKey(k), v]));
+const VITRYNA_RAISED_K = new Set(Object.keys(VITRYNA_RAISED).map(vKey));
+window.isRaisedOffer = (m) => VITRYNA_RAISED_K.has(vKey(m && m.name));
+const top20Val = (m, i) => { const v = VITRYNA_TOP20_K.get(vKey(m && m.name)); return v ? v[i] : null; };
 
 function sortData(data) {
   const arr = [...data];
@@ -1983,42 +2007,31 @@ function sortData(data) {
     const n = Number(m.rateMin);
     return Number.isFinite(n) ? n : Infinity; // офери без ставки йдуть в кінець, а не ламають сортування
   };
-  const crVal = (m) => {
-    const n = MFO_CR[m.name];
-    return Number.isFinite(n) ? n : -Infinity; // офери без статистики йдуть в кінець
-  };
-  const epcVal = (m) => {
-    const n = MFO_EPC[m.name];
-    return Number.isFinite(n) ? n : -Infinity; // офери без статистики йдуть в кінець
-  };
   switch (state.sort) {
     case 'sum-desc': return arr.sort((a, b) => b.sum - a.sum);
     case 'rate-asc': return arr.sort((a, b) => rateVal(a) - rateVal(b));
     case 'date-new': {
-      // Як до 26.11: ручний ранг MFO_SENIORITY (більший = новіший = вище).
-      return arr.sort((a, b) => seniorityVal(b) - seniorityVal(a));
+      // Рішення власника 10.12.2026: спершу офери з підвищеною ставкою, далі решта ТОП-20, далі всі інші;
+      // усередині кожної групи — за новизною на ринку (MFO_SENIORITY, більший = новіший).
+      const grp = (m) => window.isRaisedOffer(m) ? 0 : (top20Val(m, 0) !== null ? 1 : 2);
+      return arr.sort((a, b) => (grp(a) - grp(b)) || (seniorityVal(b) - seniorityVal(a)));
     }
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
-    case 'cr-desc': return arr.sort((a, b) => crVal(b) - crVal(a));
+    case 'cr-desc':
     case 'epc-desc': {
-      // Рішення власника 03.12.2026: спершу ручний список (VITRYNA_PINNED), далі всі інші —
-      // за нашим EPC (виплата / уніки за 60 днів, stats60), без нашої статистики — за EPC мережі PDL.
-      const ourEpc = (m) => {
-        const st = m && m.stats60;
-        const u = Number(st && st.uniqs) || 0, a = Number(st && st.approved) || 0, p = Number(st && st.payout) || 0;
-        return a > 0 && u > 0 ? p / u : 0;
-      };
-      const key = (n) => String(n || '').toLowerCase().replace(/\s+/g, '');
-      const byName = new Map(arr.map(m => [key(m.name), m]));
-      const pinned = [];
-      for (const n of VITRYNA_PINNED) {
-        const m = byName.get(key(n));
-        if (m && pinned.indexOf(m) === -1) pinned.push(m);
-      }
-      const used = new Set(pinned);
-      const rest = arr.filter(m => !used.has(m))
-        .sort((a, b) => (ourEpc(b) - ourEpc(a)) || (window.epcRankVal(b) - window.epcRankVal(a)));
-      return [...pinned, ...rest];
+      // Рішення власника 10.12.2026: спершу ТОП-20 менеджера PDL — «ТОП від TREBACASH» за його EPC,
+      // «Рекомендовано клієнтами» за його CR (нічия — за іншим показником); далі офери з підвищеною
+      // ставкою поза ТОП-20, потім усі інші (обидві групи — за щоденними даними мережі з фіду).
+      const main = state.sort === 'epc-desc' ? 0 : 1, alt = 1 - main;
+      const net = main === 0 ? window.epcRankVal : window.crRankVal;
+      const netAlt = main === 0 ? window.crRankVal : window.epcRankVal;
+      const grp = (m) => top20Val(m, 0) !== null ? 0 : (window.isRaisedOffer(m) ? 1 : 2);
+      return arr.sort((a, b) => {
+        const ga = grp(a), gb = grp(b);
+        if (ga !== gb) return ga - gb;
+        if (ga === 0) return (top20Val(b, main) - top20Val(a, main)) || (top20Val(b, alt) - top20Val(a, alt));
+        return (net(b) - net(a)) || (netAlt(b) - netAlt(a));
+      });
     }
     default: return arr;
   }
@@ -2040,8 +2053,12 @@ function cardHTML(m, idx) {
   const fbColor = fallbackColor(m.name);
   const uid = `rrps-${idx}`;
   const newOffer = isNewOffer(m);
+  const raised = window.isRaisedOffer(m);
 
   let badgesHTML = '';
+  if (raised) {
+    badgesHTML += `<span class="mfo-badge color-pick">⭐ Вибір TREBA CASH</span>`;
+  }
   if (newOffer) {
     badgesHTML += `<span class="mfo-badge color-new">🆕 Новий сервіс!</span>`;
   }
@@ -2052,7 +2069,7 @@ function cardHTML(m, idx) {
 
   const applied = isApplied(m.name);
   return `
-  <div class="mfo-card${newOffer ? ' mfo-card--new' : ''}${applied ? ' is-applied' : ''}" data-mfo="${String(m.name).replace(/"/g, '&quot;')}">
+  <div class="mfo-card${newOffer ? ' mfo-card--new' : ''}${raised ? ' mfo-card--pick' : ''}${applied ? ' is-applied' : ''}" data-mfo="${String(m.name).replace(/"/g, '&quot;')}">
     <div class="mfo-card-head">
       <span class="mfo-rank">#${String(idx + 1).padStart(2, '0')}</span>
       <span class="mfo-card-badge">Ліцензія НБУ</span>

@@ -448,21 +448,33 @@ VITRINE_PATH = '/kredyt-onlayn/'
 
 VITRINE_TOP_N = 5
 VITRINE_HIDDEN = {2230, 3967, 2236}  # Mybiz, Minibank, Bizpozyka — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
-# «Нові на ринку» — порядок від найновіших (як MFO_SENIORITY на /porivnyannya-mfo/, рішення власника)
-VITRINE_NEW_ORDER = ['Finstep.Space', 'FreshCash', 'Ranok', 'Pango', 'Ariba', 'Freestyle Credit', 'Rocketmoney', 'Amigo',
-                     'Lehko', 'Aerocash', 'FinClick', 'Funnymoney', 'Turbogroshi', 'Firstcredit', 'Treba', 'SelfieCredit']
+# Офери з підвищеною ставкою PDL (рішення власника 10.12.2026) — усі три добірки будуються лише з них
+VITRINE_RAISED = ['Loanplus', 'SlonCredit', 'Firstcredit', 'Prostocredit', 'CreditKasa', 'ТвояПозика',
+                  'ШвидкоГроші', 'Creditplus', 'Moneyveo']
+# Новизна на ринку, від найновіших (як MFO_SENIORITY на /porivnyannya-mfo/)
+VITRINE_NEW_ORDER = ['Loanplus', 'Firstcredit', 'Prostocredit', 'SlonCredit', 'Creditplus', 'CreditKasa',
+                     'ТвояПозика', 'Moneyveo', 'ШвидкоГроші']
+
+
+def _checker(lst):
+    """«Шахматка»: непарні місця — найкращий ще не показаний за CR мережі, парні — за EPC мережі."""
+    by_cr = sorted(lst, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0)))
+    by_epc = sorted(lst, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0)))
+    out = []
+    while len(out) < len(lst):
+        src = by_cr if len(out) % 2 == 0 else by_epc
+        out.append(next(o for o in src if o not in out))
+    return out
 
 
 def vitrine_tops(offers):
-    pool = [o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN]
-    by_name = {o['name']: o for o in pool}
-    new = [by_name[n] for n in VITRINE_NEW_ORDER if n in by_name][:VITRINE_TOP_N]
-    pop = sorted(pool, key=lambda o: -float(o.get('crNet') or 0))[:VITRINE_TOP_N]
-
-    def score(o):  # наш EPC за 60 днів, згладжений мережевим (як «розумний» топ PR #15)
-        st = o.get('stats60') or {}
-        return (float(st.get('payout') or 0) + 25 * float(o.get('epcNet') or 0)) / (float(st.get('uniqs') or 0) + 25)
-    rec = sorted(pool, key=lambda o: -score(o))[:VITRINE_TOP_N]
+    """Рекомендовані — ТОП-5 за EPC мережі, Популярні — ТОП-5 за CR мережі,
+    Нові — 5 найновіших на ринку, розставлені «шахматкою» CR/EPC. Усе — серед VITRINE_RAISED."""
+    by_name = {o['name']: o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN}
+    pool = [by_name[n] for n in VITRINE_RAISED if n in by_name]
+    rec = sorted(pool, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0)))[:VITRINE_TOP_N]
+    pop = sorted(pool, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0)))[:VITRINE_TOP_N]
+    new = _checker([by_name[n] for n in VITRINE_NEW_ORDER if n in by_name][:VITRINE_TOP_N])
     return [('rekomendovani', 'Рекомендовані', rec), ('populyarni', 'Популярні', pop), ('novi', 'Нові на ринку', new)]
 
 
