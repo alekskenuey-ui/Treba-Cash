@@ -787,6 +787,27 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
   .tg-fab-text{transition:none !important;}
   .tg-fab-icon::after{animation:none;}
 }
+
+/* ====== НОВОРІЧНЕ ОФОРМЛЕННЯ (10.12.2026). Вмикається класом html.xmas з 1 грудня по 14 січня — див. скрипт у кінці <body> ====== */
+.xmas .hero{background:
+  radial-gradient(circle at 15% 20%, rgba(46,204,113,0.14), transparent 45%),
+  radial-gradient(circle at 85% 12%, rgba(214,48,49,0.10), transparent 40%),
+  radial-gradient(circle at 50% 90%, rgba(245,185,66,0.14), transparent 50%),
+  linear-gradient(170deg,#f4fbff 0%,#eef7fb 40%,#eefdf3 100%);}
+.xmas .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;z-index:1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 34' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q60 4 130 16 T260 14 T400 18 T540 10 T680 18 T820 12 T960 18 T1100 10 T1200 16 V34 H0Z' fill='%23f4f9f6'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;}
+.xmas .hero h1 .accent{background:linear-gradient(120deg,#c0392b 5%,#e74c3c 35%,var(--green) 65%,var(--gold) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.xmas-hat{display:inline-block;margin-left:.15em;font-size:.8em;transform:rotate(12deg) translateY(-.1em);}
+.xmas-garland{position:fixed;top:68px;left:0;right:0;height:22px;z-index:999;pointer-events:none;display:flex;justify-content:space-around;overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 22'%3E%3Cpath d='M0 2 Q28 12 56 2' fill='none' stroke='%232d4a3a' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0/56px 22px;}
+.xmas-garland i{display:block;width:9px;height:13px;margin-top:6px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;flex:0 0 auto;
+  background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:xmasTwinkle 1.6s ease-in-out infinite;}
+.xmas-garland i::before{content:"";display:block;width:5px;height:3px;margin:-3px auto 0;background:#2d4a3a;border-radius:1px;}
+@keyframes xmasTwinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.8);box-shadow:none}}
+.xmas .mfo-card::before{display:block;height:6px;background:repeating-linear-gradient(-45deg,#d63031 0 10px,#fff 10px 20px,#27ae60 20px 30px,#fff 30px 40px);}
+.xmas .sort-btn.active{background:linear-gradient(90deg,#c0392b,#e74c3c 45%,var(--green) 100%);box-shadow:0 4px 14px rgba(214,48,49,.28);}
+#xmas-snow{position:fixed;inset:0;width:100%;height:100%;z-index:998;pointer-events:none;}
+@media (prefers-reduced-motion:reduce){.xmas-garland i{animation:none;}#xmas-snow{display:none;}}
 </style>
 <script src="/assets/js/utm.js" defer></script>
 <link rel="stylesheet" href="/assets/css/site.css">
@@ -2057,7 +2078,7 @@ function cardHTML(m, idx) {
 
   let badgesHTML = '';
   if (raised) {
-    badgesHTML += `<span class="mfo-badge color-pick">⭐ Вибір TREBA CASH</span>`;
+    badgesHTML += `<span class="mfo-badge color-pick">${document.documentElement.classList.contains('xmas') ? '🎁' : '⭐'} Вибір TREBA CASH</span>`;
   }
   if (newOffer) {
     badgesHTML += `<span class="mfo-badge color-new">🆕 Новий сервіс!</span>`;
@@ -2806,5 +2827,64 @@ if (requisitesGrid) {
 })();
 </script>
 
+
+<script>
+/* ====== НОВОРІЧНЕ ОФОРМЛЕННЯ: сніг, гірлянда, шапка (з 1 грудня по 14 січня; ?xmas=0 — вимкнути) ====== */
+(function () {
+  var d = new Date(), m = d.getMonth(), day = d.getDate();
+  if (!(m === 11 || (m === 0 && day <= 14)) || /[?&]xmas=0/.test(location.search)) return;
+  var root = document.documentElement;
+  root.classList.add('xmas');
+  if (typeof renderGrid === 'function') { try { renderGrid(); } catch (e) {} } // значок 🎁 на картках
+  var badge = document.querySelector('.hero-badge');
+  if (badge) badge.innerHTML = '<span class="dot"></span> 🎄 Новорічна добірка · Ліцензовані МФО України';
+  var acc = document.querySelector('.hero h1 .accent');
+  if (acc) acc.insertAdjacentHTML('afterend', '<span class="xmas-hat" aria-hidden="true">🎅</span>');
+
+  // Гірлянда під шапкою сайту
+  var g = document.createElement('div');
+  g.className = 'xmas-garland'; g.setAttribute('aria-hidden', 'true');
+  var colors = ['#e74c3c', '#f5b942', '#2ecc71', '#3498db', '#ff7ab6'];
+  var n = Math.max(10, Math.round(window.innerWidth / 56));
+  for (var i = 0; i < n; i++) {
+    var b = document.createElement('i');
+    b.style.setProperty('--c', colors[i % colors.length]);
+    b.style.animationDelay = ((i % 4) * 0.4) + 's';
+    g.appendChild(b);
+  }
+  document.body.appendChild(g);
+
+  // Сніг (легкий canvas; вимикається при prefers-reduced-motion і на прихованій вкладці)
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas');
+  c.id = 'xmas-snow'; c.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(c);
+  var ctx = c.getContext('2d'), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [];
+  function size() { W = window.innerWidth; H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); window.addEventListener('resize', size);
+  var count = W < 640 ? 35 : 70;
+  function flake(top) {
+    return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: 1 + Math.random() * 2.6,
+             v: 0.35 + Math.random() * 0.9, a: Math.random() * Math.PI * 2, o: 0.45 + Math.random() * 0.45 };
+  }
+  for (var k = 0; k < count; k++) flakes.push(flake(false));
+  function tick() {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, W, H);
+      for (var j = 0; j < flakes.length; j++) {
+        var f = flakes[j];
+        f.y += f.v; f.a += 0.012; f.x += Math.sin(f.a) * 0.4;
+        if (f.y > H + 6) flakes[j] = f = flake(true);
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        ctx.fillStyle = 'rgba(255,255,255,' + f.o + ')';
+        ctx.shadowColor = 'rgba(120,160,190,.55)'; ctx.shadowBlur = 3;
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
