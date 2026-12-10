@@ -448,33 +448,54 @@ VITRINE_PATH = '/kredyt-onlayn/'
 
 VITRINE_TOP_N = 5
 VITRINE_HIDDEN = {2230, 3967, 2236}  # Mybiz, Minibank, Bizpozyka — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
-# Офери з підвищеною ставкою PDL (рішення власника 10.12.2026) — усі три добірки будуються лише з них
+# Добірки /kredyt-onlayn/ без повторів (рішення власника 10.12.2026):
+# у кожній вкладці спершу 2 офери з ТОП-20 менеджера PDL, далі 3 з підвищеною ставкою; кожен офер — лише в одній вкладці.
+# Офери з підвищеною ставкою PDL (ставка, ₴)
 VITRINE_RAISED = ['Loanplus', 'SlonCredit', 'Firstcredit', 'Prostocredit', 'CreditKasa', 'ТвояПозика',
                   'ШвидкоГроші', 'Creditplus', 'Moneyveo']
-# Новизна на ринку, від найновіших (як MFO_SENIORITY на /porivnyannya-mfo/)
-VITRINE_NEW_ORDER = ['Loanplus', 'Firstcredit', 'Prostocredit', 'SlonCredit', 'Creditplus', 'CreditKasa',
-                     'ТвояПозика', 'Moneyveo', 'ШвидкоГроші']
-
-
-def _checker(lst):
-    """«Шахматка»: непарні місця — найкращий ще не показаний за CR мережі, парні — за EPC мережі."""
-    by_cr = sorted(lst, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0)))
-    by_epc = sorted(lst, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0)))
-    out = []
-    while len(out) < len(lst):
-        src = by_cr if len(out) % 2 == 0 else by_epc
-        out.append(next(o for o in src if o not in out))
-    return out
+# ТОП-20 менеджера PDL за грудень 2026: назва → (EPC, USD; CR, %). Тих, кого немає у фіді, пропускаємо.
+VITRINE_TOP20 = {
+    'ТвояПозика': (1.60, 2.06), 'Lightcredo': (1.60, 1.99), 'FINX 2': (1.36, 2.78), 'SelfieCredit': (1.36, 2.27),
+    'Moneyveo': (1.12, 2.17), 'Crypsee': (1.10, 3.01), 'CreditKasa': (1.03, 1.85), 'ШвидкоГроші': (0.96, 2.43),
+    'MyCredit': (0.92, 2.71), 'Credit7': (0.92, 1.72), 'Ariba': (0.89, 2.01), 'E-groshi': (0.74, 1.21),
+    'Creditplus': (0.74, 2.75), 'Funnymoney': (0.72, 1.80), 'Finbert': (0.69, 2.30), 'Rocketmoney': (0.67, 2.01),
+    'Beecredit': (0.67, 2.47), 'Ewacash': (0.66, 3.09), 'AlexCredit': (0.64, 1.70), 'Нові кредити': (0.64, 2.99),
+}
+# Новизна на ринку (як MFO_SENIORITY на /porivnyannya-mfo/; більше = новіше)
+VITRINE_SENIORITY = {
+    'Ariba': 42, 'Rocketmoney': 40, 'Funnymoney': 34, 'Loanplus': 33.5, 'Firstcredit': 32, 'SelfieCredit': 30,
+    'Ewacash': 28, 'Prostocredit': 23, 'Credit7': 21, 'E-groshi': 17, 'SlonCredit': 16, 'Нові кредити': 14,
+    'Creditplus': 12, 'AlexCredit': 11, 'CreditKasa': 10, 'ТвояПозика': 8, 'MyCredit': 5, 'Moneyveo': 3, 'ШвидкоГроші': 0,
+}
+VITRINE_TOP20_N, VITRINE_RAISED_N = 2, 3
 
 
 def vitrine_tops(offers):
-    """Рекомендовані — ТОП-5 за EPC мережі, Популярні — ТОП-5 за CR мережі,
-    Нові — 5 найновіших на ринку, розставлені «шахматкою» CR/EPC. Усе — серед VITRINE_RAISED."""
+    """Рекомендовані — за EPC, Популярні — за CR, Нові — за новизною на ринку.
+    Підвищені: EPC/CR мережі з фіду; ТОП-20: EPC/CR з таблиці менеджера. Розподіл без повторів між вкладками."""
     by_name = {o['name']: o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN}
-    pool = [by_name[n] for n in VITRINE_RAISED if n in by_name]
-    rec = sorted(pool, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0)))[:VITRINE_TOP_N]
-    pop = sorted(pool, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0)))[:VITRINE_TOP_N]
-    new = _checker([by_name[n] for n in VITRINE_NEW_ORDER if n in by_name][:VITRINE_TOP_N])
+    raised = [by_name[n] for n in VITRINE_RAISED if n in by_name]
+    top20 = [by_name[n] for n in VITRINE_TOP20 if n in by_name and n not in VITRINE_RAISED]
+    net = lambda o, k: float(o.get(k) or 0)
+    t20 = lambda o, i: VITRINE_TOP20[o['name']][i]
+    sen = lambda o: VITRINE_SENIORITY.get(o['name'], -1)
+    keys_raised = [lambda o: (-net(o, 'epcNet'), -net(o, 'crNet')),
+                   lambda o: (-net(o, 'crNet'), -net(o, 'epcNet')),
+                   lambda o: -sen(o)]
+    keys_top20 = [lambda o: (-t20(o, 0), -t20(o, 1)),
+                  lambda o: (-t20(o, 1), -t20(o, 0)),
+                  lambda o: -sen(o)]
+
+    def deal(pool, keys, n):
+        used, out = set(), []
+        for key in keys:
+            pick = [o for o in sorted(pool, key=key) if o['name'] not in used][:n]
+            used.update(o['name'] for o in pick)
+            out.append(pick)
+        return out
+    r = deal(raised, keys_raised, VITRINE_RAISED_N)
+    t = deal(top20, keys_top20, VITRINE_TOP20_N)
+    rec, pop, new = (t[i] + r[i] for i in range(3))
     return [('rekomendovani', 'Рекомендовані', rec), ('populyarni', 'Популярні', pop), ('novi', 'Нові на ринку', new)]
 
 
