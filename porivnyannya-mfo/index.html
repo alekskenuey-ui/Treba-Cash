@@ -2,6 +2,20 @@
 <html lang="uk">
 <head>
 <!-- Google Tag Manager -->
+<script>
+/* Google/інші системи інколи дописують ?gclid=… ПІСЛЯ #якоря (…#top?gclid=…) — тоді мітка не потрапляє в query і губиться.
+   Переносимо її в query до запуску GTM/utm.js. Рішення власника 10.12.2026. */
+(function () {
+  try {
+    var h = location.hash, i = h.indexOf('?');
+    if (i < 0) return;
+    var extra = h.slice(i + 1), anchor = h.slice(0, i);
+    if (!/(^|&)(gclid|gbraid|wbraid|utm_[a-z]+|subid\d*)=/.test(extra)) return;
+    var q = location.search ? location.search + '&' + extra : '?' + extra;
+    history.replaceState(null, '', location.pathname + q + anchor);
+  } catch (e) {}
+})();
+</script>
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -1917,7 +1931,11 @@ promoCheckbox?.addEventListener('change', () => {
 
 /* ====== ЗАСТОСУВАННЯ СТАНУ З ANCHOR-ПОСИЛАННЯ ПРИ ЗАВАНТАЖЕННІ ====== */
 (function applyHashOnLoad() {
-  const hash = window.location.hash.replace('#', '');
+  // Для реклами: /porivnyannya-mfo/?tab=top | recommendations | new (рішення власника 10.12.2026):
+  // параметр у query не губить gclid, на відміну від #якоря. Хеш (#top, #trust-new…) працює як раніше.
+  const TAB_ALIAS = { top: 'top', recommendations: 'recommendations', new: 'trust-new', 'trust-new': 'trust-new' };
+  const tabParam = new URLSearchParams(window.location.search).get('tab');
+  const hash = (tabParam && TAB_ALIAS[tabParam]) || window.location.hash.replace('#', '');
   if (hash === 'promo') {
     state.onlyPromo = true;
     if (promoCheckbox) promoCheckbox.checked = true;
