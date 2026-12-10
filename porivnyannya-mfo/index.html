@@ -1921,9 +1921,10 @@ promoCheckbox?.addEventListener('change', () => {
   if (hash === 'promo') {
     state.onlyPromo = true;
     if (promoCheckbox) promoCheckbox.checked = true;
-  } else if (HASH_TO_SORT[hash] && !(hash === 'trust-new' && /[?&]utm_source=google/.test(window.location.search))) {
-    // Оголошення Google Ads ведуть на #trust-new — для них лишаємо «шахматку» за умовчанням
-    // (рішення власника 29.11.2026); вручну обраний #trust-new працює як раніше.
+  } else if (HASH_TO_SORT[hash]) {
+    // Групи оголошень Google Ads ведуть на свої сортування (рішення власника 10.12.2026):
+    // «Мікс» → #top (ТОП від TREBACASH, EPC), «Мікрозайм» → #recommendations (Рекомендовано, CR),
+    // «Нові МФО» → #trust-new (Новіші спочатку). Раніше #trust-new для google ігнорувався (29.11).
     state.sort = HASH_TO_SORT[hash];
     document.querySelectorAll('.sort-btn[data-sort]').forEach(b => {
       b.classList.toggle('active', b.dataset.sort === state.sort);
