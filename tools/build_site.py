@@ -325,6 +325,28 @@ def similar(o, offers, n=6):
     return others[:n]
 
 
+def promo_block(o):
+    """Акція кредитора з promos.json (лише в період start..end)."""
+    try:
+        items = json.loads(rd('promos.json')).get('promos', [])
+    except (FileNotFoundError, ValueError):
+        return ''
+    out = []
+    for p in items:
+        if p.get('offer') != o['name']:
+            continue
+        try:
+            a = datetime.date.fromisoformat(p['start']); b = datetime.date.fromisoformat(p['end'])
+        except (KeyError, ValueError):
+            continue
+        if not (a <= TODAY <= b):
+            continue
+        fa = f'{a.day:02d}.{a.month:02d}.{a.year}'; fb = f'{b.day:02d}.{b.month:02d}.{b.year}'
+        out.append(f'<div class="notice"><strong>🎁 Акція для клієнтів: «{esc(p["title"])}»</strong> (з {fa} до {fb}). {esc(p["text"])} '
+                   f'Акцію проводить кредитор, а не TREBA CASH: умови участі, призи й терміни уточнюй на сайті {esc(o["name"])} — вони можуть змінюватися.</div>')
+    return ''.join(out)
+
+
 def mfo_page(o, offers, generated):
     name = o['name']
     same_legal = [x for x in offers if x['name'] != name and o.get('edrpou') and x.get('edrpou') == o['edrpou']]
@@ -373,6 +395,7 @@ def mfo_page(o, offers, generated):
 
     body = f'''  <div class="container"><div class="intro-wide">
     {notice}
+    {promo_block(o)}
     <p class="lead">{esc(name)} — онлайн-кредит на картку до {fmt(o["sum"])} ₴ на строк до {o["term"]} днів. {esc(badge(o))}. Нижче — актуальні умови з фіду партнерської мережі (оновлено {esc(generated[:10])}), реквізити кредитора та приклад розрахунку вартості.</p>
     <p style="margin-top:14px"><a class="offer-btn" style="display:inline-block;max-width:320px" href="{esc(o["ref"])}" data-offer="{esc(name)}" data-pos="0" target="_blank" rel="sponsored nofollow noopener noreferrer">Перейти на сайт {esc(name)}</a></p>
   </div></div>
