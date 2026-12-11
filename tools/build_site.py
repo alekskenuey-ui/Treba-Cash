@@ -442,6 +442,131 @@ def requisites_page(offers, generated):
                 [('Головна', '/'), ('Реквізити партнерів', None)], body, label='Прозорість')
 
 
+
+# ------------------------------------------------------------------ «Ринок МФО» і перевірка МФО (оновлюються щодня зі фіду)
+MARKET_PATH = '/rynok-mfo-ukrayiny/'
+CHECK_PATH = '/perevirka-mfo-reyestr-nbu/'
+MONTHS_UA = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
+MONTHS_UA_NOM = ['січні', 'лютому', 'березні', 'квітні', 'травні', 'червні', 'липні', 'серпні', 'вересні', 'жовтні', 'листопаді', 'грудні']
+
+
+def _median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def market_page(offers, generated):
+    y, m, d = (int(x) for x in generated[:10].split('-'))
+    n = len(offers)
+    sums = [o['sum'] for o in offers if o.get('sum')]
+    terms = [o['term'] for o in offers if o.get('term')]
+    promo = sum(1 for o in offers if str(o.get('hasZeroBadge')).lower() == 'true')
+    cap = sum(1 for o in offers if o['dmax'] >= LEGAL_DAILY_MAX)
+
+    def tiers(vals, bounds, labels):
+        out = []
+        lo = 0
+        for b, lab in zip(bounds + [10 ** 9], labels):
+            out.append((lab, sum(1 for v in vals if lo < v <= b)))
+            lo = b
+        return out
+    st = tiers(sums, [5000, 10000, 30000, 50000], ['до 5 000 ₴', '5 001–10 000 ₴', '10 001–30 000 ₴', '30 001–50 000 ₴', 'понад 50 000 ₴'])
+    tt = tiers(terms, [15, 30, 90, 180], ['до 15 днів', '16–30 днів', '31–90 днів', '91–180 днів', 'понад 180 днів'])
+
+    def table(rows, head):
+        return ('<div class="table-wrap"><table class="mfo-table"><thead><tr><th>' + head + '</th><th>Кількість МФО</th><th>Частка</th></tr></thead><tbody>'
+                + ''.join(f'<tr><td>{esc(a)}</td><td>{c}</td><td>{round(c * 100 / n)}%</td></tr>' for a, c in rows) + '</tbody></table></div>')
+    month_g = MONTHS_UA[m - 1]
+    month_n = MONTHS_UA_NOM[m - 1]
+    body = f'''  <div class="container"><div class="intro-wide">
+    <p class="lead">Станом на {d} {month_g} {y} року в нашій базі {n} компаній, що видають кредити онлайн на картку. Нижче — зведені цифри за ними: суми, строки, акції для нових клієнтів. Дані оновлюються щодня автоматично.</p>
+  </div></div>
+  <div class="article-wrap"><article class="article">
+    <h2>Головні цифри станом на {d} {month_g} {y}</h2>
+    <ul>
+      <li><strong>{n} МФО</strong> у базі партнерської мережі, з якою працює TREBA CASH.</li>
+      <li><strong>Медіанна максимальна сума — {fmt(round(_median(sums)))} ₴</strong>, найбільша — {fmt(max(sums))} ₴. Це верхня межа, новим клієнтам зазвичай схвалюють менше.</li>
+      <li><strong>Медіанний максимальний строк — {round(_median(terms))} днів</strong>, найдовший — {max(terms)} днів.</li>
+      <li><strong>{promo} з {n} МФО ({round(promo * 100 / n)}%)</strong> мають акцію для нових клієнтів, найчастіше — перша позика зі зниженою ставкою.</li>
+      <li><strong>{cap} МФО</strong> показують верхню межу ставки на рівні законного максимуму — 1% на день (Закон №3498-IX).</li>
+    </ul>
+    <h2>Скільки можна взяти: розподіл за максимальною сумою</h2>
+    {table(st, 'Максимальна сума')}
+    <h2>На який строк: розподіл за максимальним строком</h2>
+    {table(tt, 'Максимальний строк')}
+    <h2>Як читати ці цифри</h2>
+    <p>Максимальна сума й строк — це верхня межа з умов компанії. Першу позику майже завжди дають на меншу суму й коротший строк, а ліміт збільшують після вчасного погашення. Акційна ставка зазвичай діє лише на першу позику й лише для нових клієнтів, тому перед підписанням перевір, що буде після акції. Орієнтовну переплату за твоїми умовами порахує <a href="/kalkulyator-perepaty-mikrokredytu/">калькулятор переплати мікрокредиту</a>.</p>
+    <p>Перед заявкою варто перевірити компанію: <a href="{CHECK_PATH}">перевірка МФО за реєстром НБУ</a>. Усі актуальні пропозиції з фільтрами — на сторінці <a href="/kredyt-onlayn/">кредит онлайн: топ-10 МФО</a>.</p>
+    <h2>Звідки дані</h2>
+    <p>Цифри рахуються з фіду партнерської мережі PDL Profit, який оновлюється щодня; сторінка перебудовується автоматично. Ми не перевіряємо умови вручну, тому остаточні параметри завжди дивись у паспорті споживчого кредиту на сайті компанії. Дані мають інформаційний характер і не є фінансовою консультацією.</p>
+  </article></div>'''
+    faqs = [(f'Скільки МФО працює в Україні?', f'У нашій базі станом на {d} {month_g} {y} року — {n} компаній, що видають кредити онлайн. Це не весь ринок, а ті, з ким працює партнерська мережа.'),
+            ('Яка типова максимальна сума мікрокредиту?', f'Медіана максимальної суми за базою — {fmt(round(_median(sums)))} ₴. Новим клієнтам зазвичай дають значно менше.'),
+            ('Яка максимальна ставка за мікрокредит?', 'Закон №3498-IX обмежує денну процентну ставку за споживчим кредитом на рівні 1% на день.')]
+    title = f'Ринок МФО України: суми, строки та акції у {month_n} {y}'
+    desc = f'Скільки МФО видають кредити онлайн, типові суми й строки, частка компаній з акцією для нових клієнтів. Свіжі цифри станом на {d} {month_g} {y}.'
+    return page(MARKET_PATH, title, desc, f'Ринок МФО України: що змінилось у {month_n} {y}',
+                f'Оновлено {esc(generated[:10])} зі фіду партнерської мережі', [('Головна', '/'), ('Ринок МФО', None)], body, faqs, label='Аналітика')
+
+
+def check_page(offers, generated):
+    import json as _j
+    data = [{'n': o['name'], 'l': o.get('legal') or '', 'e': o.get('edrpou') or ''} for o in sorted(offers, key=lambda x: x['name'].lower())]
+    js_data = _j.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    body = f'''  <div class="container" style="margin-top:24px">
+    <section class="tc-check" aria-labelledby="chk-title">
+      <h2 id="chk-title" style="margin-top:0">Знайди компанію за назвою, юридичною особою або ЄДРПОУ</h2>
+      <input id="chk-q" type="text" placeholder="Назва, юрособа або код ЄДРПОУ" autocomplete="off" style="width:100%;padding:14px 16px;border:1.5px solid rgba(39,174,96,.3);border-radius:12px;font:inherit;font-size:16px">
+      <div id="chk-out" aria-live="polite" style="margin-top:14px"></div>
+      <p style="font-size:13px;color:#5a6b64;margin:14px 0 0">Пошук працює по компаніях-партнерах TREBA CASH ({len(offers)} МФО). Якщо компанії тут немає, це ще не означає, що вона нелегальна: перевір її в <a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">державному реєстрі фінансових установ НБУ</a>.</p>
+    </section>
+  </div>
+  <div class="article-wrap"><article class="article">
+    <h2>Як перевірити МФО в реєстрі НБУ за 2 хвилини</h2>
+    <ol>
+      <li><strong>Знайди код ЄДРПОУ кредитора.</strong> Він має бути на сайті компанії, у договорі та в паспорті споживчого кредиту. Для партнерів TREBA CASH коди зібрані на сторінці <a href="/rekvizyty-partneriv/">реквізити партнерів</a>.</li>
+      <li><strong>Відкрий реєстр.</strong> Державний реєстр фінансових установ веде Національний банк: <a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">kis.bank.gov.ua</a>.</li>
+      <li><strong>Введи ЄДРПОУ або назву юридичної особи.</strong> Звір, що юрособа в реєстрі збігається з тією, що вказана в договорі.</li>
+      <li><strong>Перевір вид діяльності.</strong> У картці має бути право надавати фінансові кредити, зокрема за рахунок залучених коштів і за власні кошти.</li>
+      <li><strong>Зберігай підтвердження.</strong> Зроби знімок екрана з реєстру разом з датою: він знадобиться, якщо виникнуть суперечки.</li>
+    </ol>
+    <h2>Тривожні ознаки</h2>
+    <ul>
+      <li>Просять передоплату чи «страховий внесок» до видачі кредиту: законна МФО цього не робить.</li>
+      <li>На сайті немає юридичної особи, ЄДРПОУ й адреси.</li>
+      <li>Ставка в договорі вища за 1% на день або є платежі, про які не казали (<a href="/kalkulyator-perepaty-mikrokredytu/">перевір на калькуляторі</a>).</li>
+      <li>Тиснуть підписати договір негайно й не дають паспорт споживчого кредиту.</li>
+    </ul>
+    <p>Докладніше — у матеріалах <a href="/propozytsiyi/yak-pereviryty-litsenziyu-mfo/">як перевірити ліцензію МФО</a> та <a href="/blog/oznaky-shahrajskoyi-mfo/">ознаки шахрайської МФО</a>. Матеріал має інформаційний характер. Закон №3498-IX та Закон «Про споживче кредитування» №1734-VIII: <a href="https://zakon.rada.gov.ua/laws/show/3498-20" target="_blank" rel="noopener">zakon.rada.gov.ua</a>.</p>
+  </article></div>
+  <style>.tc-check{{background:linear-gradient(160deg,#fff,#f1faf5);border:1px solid rgba(39,174,96,.18);border-radius:26px;padding:28px;box-shadow:0 16px 46px rgba(30,39,46,.07)}}.chk-card{{background:#fff;border:1px solid rgba(39,174,96,.2);border-radius:14px;padding:14px 18px;margin-top:10px}}.chk-card b{{display:block}}.chk-none{{background:rgba(243,156,18,.12);border-radius:14px;padding:14px 18px}}@media(max-width:640px){{.tc-check{{padding:20px 16px}}}}</style>
+  <script>
+  (function(){{
+    var D={js_data};
+    function esc(s){{return String(s).replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]}})}}
+    function norm(s){{return s.toLowerCase().replace(/[«»"'\\s.]/g,'')}}
+    var q=document.getElementById('chk-q'),out=document.getElementById('chk-out');
+    function run(){{
+      var v=norm(q.value);
+      if(v.length<2){{out.innerHTML='';return}}
+      var r=D.filter(function(o){{return norm(o.n).indexOf(v)>-1||norm(o.l).indexOf(v)>-1||(o.e&&o.e.indexOf(q.value.replace(/\\s/g,''))>-1)}}).slice(0,6);
+      if(!r.length){{out.innerHTML='<div class="chk-none">У базі партнерів TREBA CASH такої компанії немає. Перевір її за кодом ЄДРПОУ в <a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">реєстрі НБУ</a>.</div>';return}}
+      out.innerHTML=r.map(function(o){{return '<div class="chk-card"><b>'+esc(o.n)+'</b>'+(o.l?esc(o.l):'Юридична особа уточнюється')+(o.e?' · ЄДРПОУ '+esc(o.e):'')+'<br><a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">Звірити в реєстрі НБУ →</a></div>'}}).join('');
+    }}
+    q.addEventListener('input',run);
+  }})();
+  </script>'''
+    faqs = [('Де перевірити, чи легальна МФО?', 'У державному реєстрі фінансових установ Національного банку України (kis.bank.gov.ua). Шукай за кодом ЄДРПОУ або назвою юридичної особи.'),
+            ('Чи достатньо перевірити лише назву бренду?', 'Ні. Бренд може належати одній юридичній особі разом з іншими брендами. Звіряй код ЄДРПОУ юрособи з договором і реєстром.'),
+            ('Що робити, якщо компанії немає в реєстрі?', 'Не передавай паспортні дані й не оформлюй кредит. Про підозрілий сайт можна повідомити Національний банк.'),
+            ('Чи може легальна МФО просити передоплату за схвалення?', 'Ні. Платежі, яких немає в договорі, вимагати заборонено, а передоплата за «гарантоване схвалення» — ознака шахрайства.')]
+    title = 'Перевірка МФО за реєстром НБУ: пошук за ЄДРПОУ і назвою'
+    desc = 'Перевір кредитора перед заявкою: пошук за назвою, юрособою чи ЄДРПОУ, покрокова інструкція перевірки в реєстрі НБУ і тривожні ознаки шахраїв.'
+    return page(CHECK_PATH, title, desc, 'Перевірка МФО за реєстром НБУ: як не потрапити на шахраїв',
+                'Пошук за партнерами TREBA CASH і покрокова перевірка в державному реєстрі.', [('Головна', '/'), ('Перевірка МФО', None)], body, faqs, label='Інструмент')
+
+
 # ------------------------------------------------------------------ SEO-вітрина (окремо від рекламної /porivnyannya-mfo/)
 VITRINE_PATH = '/kredyt-onlayn/'
 
@@ -672,6 +797,8 @@ def vitrine_page(offers, generated):
       <li><a href="/propozytsiyi/skilky-koshtuye-kredyt-onlayn-vidsotky-mfo/">Скільки насправді коштує кредит онлайн</a></li>
       <li><a href="/blog/how-to-get-out-of-mfo-debt-trap/">Як вийти з боргів за мікрокредитами</a></li>
       <li><a href="/kalkulyator-perepaty-mikrokredytu/">Калькулятор переплати мікрокредиту</a></li>
+      <li><a href="/perevirka-mfo-reyestr-nbu/">Перевірка МФО за реєстром НБУ</a></li>
+      <li><a href="/rynok-mfo-ukrayiny/">Ринок МФО України: свіжі цифри</a></li>
     </ul>
     <h2>Важлива інформація</h2>
     <p>Наведені на сайті суми, строки, процентні ставки та інші параметри мають виключно інформаційний характер. Кредитори можуть змінювати умови без попереднього повідомлення — актуальні дані завжди на офіційному сайті відповідної фінансової компанії. Порядок відображення пропозицій може формуватися з урахуванням різних факторів: актуальності інформації, умов кредитування, популярності сервісів, статистичних показників та партнерської співпраці.</p>
@@ -772,6 +899,8 @@ def main():
     changed += wr('mfo/index.html', mfo_index(offers, generated))
     changed += wr('kredyt-onlayn/index.html', vitrine_page(offers, generated))
     changed += wr('rekvizyty-partneriv/index.html', requisites_page(offers, generated))
+    changed += wr('rynok-mfo-ukrayiny/index.html', market_page(offers, generated))
+    changed += wr('perevirka-mfo-reyestr-nbu/index.html', check_page(offers, generated))
     # МФО, що зникли з фіду → редирект на каталог
     if os.path.isdir(os.path.join(ROOT, 'mfo')):
         for d in os.listdir(os.path.join(ROOT, 'mfo')):
@@ -785,7 +914,7 @@ def main():
             continue
         rel = os.path.relpath(os.path.join(dp, 'index.html'), ROOT).replace(os.sep, '/')
         path = '' if rel == 'index.html' else rel[:-len('index.html')]
-        if path.startswith(PROTECTED) or path.startswith(('mfo/', 'rekvizyty-partneriv/', 'kredyt-onlayn/')):
+        if path.startswith(PROTECTED) or path.startswith(('mfo/', 'rekvizyty-partneriv/', 'kredyt-onlayn/', 'rynok-mfo-ukrayiny/', 'perevirka-mfo-reyestr-nbu/')):
             continue
         s = rd(rel)
         if 'http-equiv="refresh"' in s:
