@@ -342,9 +342,42 @@ def promo_block(o):
         if not (a <= TODAY <= b):
             continue
         fa = f'{a.day:02d}.{a.month:02d}.{a.year}'; fb = f'{b.day:02d}.{b.month:02d}.{b.year}'
-        out.append(f'<div class="notice"><strong>🎁 Акція для клієнтів: «{esc(p["title"])}»</strong> (з {fa} до {fb}). {esc(p["text"])} '
-                   f'Акцію проводить кредитор, а не TREBA CASH: умови участі, призи й терміни уточнюй на сайті {esc(o["name"])} — вони можуть змінюватися.</div>')
-    return ''.join(out)
+        left = (b - TODAY).days
+        left_txt = 'Останній день акції' if left == 0 else (f'Залишилось {left} дн.' if left > 0 else '')
+        chips = ''.join(f'<span class="pr-chip">{esc(x)}</span>' for x in p.get('prizes', []))
+        fund = f'<span class="pr-meta">💰 Призовий фонд {esc(p["fund"])}</span>' if p.get('fund') else ''
+        out.append(f'''<section class="pr-banner" aria-label="Акція {esc(o["name"])}">
+  <div class="pr-main">
+    <span class="pr-tag">🎁 АКЦІЯ ВІД КРЕДИТОРА</span>
+    <h2 class="pr-title">«{esc(p["title"])}»</h2>
+    <div class="pr-metas"><span class="pr-meta">📅 до {fb}</span>{('<span class="pr-meta pr-hot">⏳ ' + left_txt + '</span>') if left_txt else ''}{fund}</div>
+    <div class="pr-chips">{chips}</div>
+    <a class="pr-btn" href="{esc(o["ref"])}" data-offer="{esc(o["name"])}" data-pos="promo" target="_blank" rel="sponsored nofollow noopener noreferrer">Взяти участь в акції →</a>
+  </div>
+  <div class="pr-art" aria-hidden="true"><span>🎁</span></div>
+  <p class="pr-text">{esc(p["text"])} Акцію проводить кредитор, а не TREBA CASH: умови участі, призи й терміни (з {fa}) уточнюй на сайті {esc(o["name"])} — вони можуть змінюватися.</p>
+</section>''')
+    if not out:
+        return ''
+    css = '''<style>
+  .pr-banner{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 200px;gap:10px 24px;background:linear-gradient(120deg,#0f5c34 0%,#1e8449 55%,#c0392b 130%);color:#fff;border-radius:26px;padding:30px 36px 22px;margin:22px 0;box-shadow:0 18px 44px rgba(15,92,52,.28)}
+  .pr-banner:before{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .pr-banner:after{content:"";position:absolute;right:120px;bottom:-110px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .pr-main{position:relative;z-index:1}
+  .pr-tag{display:inline-block;background:#ffd54f;color:#5a3b00;font-weight:900;font-size:12.5px;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
+  .pr-title{margin:12px 0 10px;font-size:34px;line-height:1.15;color:#fff}
+  .pr-metas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .pr-meta{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+  .pr-hot{background:#fff;color:#c0392b;border-color:#fff}
+  .pr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .pr-chip{background:#fff;color:#1b2a23;border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+  .pr-btn{display:inline-block;background:linear-gradient(135deg,#f7941d,#ffab40);color:#fff;font-weight:900;font-size:18px;padding:15px 30px;border-radius:16px;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+  .pr-btn:hover{filter:brightness(1.06)}
+  .pr-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center}.pr-art span{font-size:120px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3));transform:rotate(-8deg)}
+  .pr-text{grid-column:1/-1;position:relative;z-index:1;margin:6px 0 0;font-size:13px;line-height:1.55;opacity:.9;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+  @media(max-width:760px){.pr-banner{grid-template-columns:1fr;padding:22px 18px 18px}.pr-art{display:none}.pr-title{font-size:26px}.pr-btn{display:block;text-align:center}}
+</style>'''
+    return css + ''.join(out)
 
 
 def mfo_page(o, offers, generated):
