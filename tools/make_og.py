@@ -2,7 +2,7 @@
 """Соцкартинки 1200x630 для сторінок /mfo/<бренд>/: логотип МФО + заголовок + акція.
 Запускається в GitHub Action перед build_site.py (потрібен pillow і доступ до CDN PDL).
 Результат: og/<slug>.png. Якщо логотип недоступний — береться mfo-logos/<slug>.png, інакше назва текстом."""
-import io, os, sys, urllib.request
+import datetime, io, math, os, random, sys, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont
 import build_site as bs
@@ -36,17 +36,49 @@ def fit(text, p, size, maxw, d):
     return font(p, size)
 
 
+XMAS_END = datetime.date(2027, 1, 15)  # новорічне оформлення діє до 15.01 включно
+
+
+def is_xmas():
+    t = datetime.date.today()
+    return datetime.date(t.year if t.month == 12 else t.year - 1, 12, 1) <= t <= XMAS_END if t.month in (12, 1) else False
+
+
+def xmas_layer(img, d, slug):
+    rnd = random.Random(slug)  # однакова сніжинка для одного МФО — щоб картинки не мінялися щодня
+    for _ in range(70):
+        x, y, r = rnd.randint(0, W), rnd.randint(0, H), rnd.choice((2, 3, 3, 4, 5))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rnd.randint(90, 200)))
+    cols = ['#e74c3c', '#f1c40f', '#3498db', '#2ecc71', '#e67e22', '#e84393']
+    pts = []
+    for i in range(0, W + 1, 12):  # дуга гірлянди
+        pts.append((i, 14 + 16 * math.sin(i / W * math.pi * 7) + 6))
+    d.line(pts, fill=(20, 40, 30, 255), width=3)
+    for k, i in enumerate(range(24, W, 60)):
+        y = 14 + 16 * math.sin(i / W * math.pi * 7) + 6
+        c = cols[k % len(cols)]
+        d.line((i, y, i, y + 12), fill=(20, 40, 30, 255), width=3)
+        d.ellipse((i - 9, y + 10, i + 9, y + 32), fill=c)
+        d.ellipse((i - 5, y + 14, i - 1, y + 20), fill=(255, 255, 255, 170))
+    d.rounded_rectangle((W - 330, 84, W - 64, 136), radius=26, fill='#c0392b')
+    d.text((W - 197, 110), '🎄 З Новим роком!'.replace('🎄 ', ''), font=font(FB, 26), fill='white', anchor='mm')
+
+
 def render(o):
     img = Image.new('RGB', (W, H), '#0f5c34')
     px = img.load()
+    xm0 = is_xmas()
     for y in range(H):  # діагональний градієнт
         for x in range(0, W, 1):
             t = (x / W * 0.6 + y / H * 0.4)
-            px[x, y] = (int(15 + (39 - 15) * t), int(92 + (174 - 92) * t), int(52 + (96 - 52) * t))
+            px[x, y] = ((int(15 + (39 - 15) * t), int(92 + (174 - 92) * t), int(52 + (96 - 52) * t)) if not xm0 else (int(10 + (28 - 10) * t), int(70 + (130 - 70) * t), int(44 + (76 - 44) * t)))
     d = ImageDraw.Draw(img, 'RGBA')
     d.ellipse((860, -160, 1360, 340), fill=(255, 255, 255, 22))
     d.ellipse((760, 380, 1160, 780), fill=(255, 255, 255, 16))
-    d.text((64, 52), 'TREBA CASH', font=font(FB, 30), fill=(255, 255, 255, 235))
+    xm = is_xmas()
+    if xm:
+        xmas_layer(img, d, o['slug'])
+    d.text((64, 62 if xm else 52), 'TREBA CASH', font=font(FB, 30), fill=(255, 255, 255, 235))
     # біла картка з логотипом
     d.rounded_rectangle((64, 120, 504, 300), radius=32, fill='white')
     logo = get_logo(o)
