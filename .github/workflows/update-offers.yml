@@ -27,6 +27,11 @@ jobs:
           PDL_API_KEY: ${{ secrets.PDL_API_KEY }}
         run: python fetch_offers.py
 
+      - name: Generate social images (og/*.png)
+        run: |
+          pip install pillow
+          python tools/make_og.py
+
       - name: Build SEO pages (SSR offers, /mfo/, sitemap)
         run: python tools/build_site.py
 
