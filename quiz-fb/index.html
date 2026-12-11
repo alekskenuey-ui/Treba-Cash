@@ -106,16 +106,17 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
     --green: #27ae60;
     --green-light: #2ecc71;
     --green-dark: #1e8449;
-    --bg: #f8f9fa;
+    --mint: #e9f9ef;
+    --bg: #f3f6f4;
     --white: #ffffff;
-    --text: #2d3436;
-    --text-muted: #636e72;
-    --gold: #f1c40f;
+    --text: #1f2a2e;
+    --text-muted: #5f6b6f;
+    --gold: #f6c544;
     --dark: #1e272e;
-    --shadow: 0 8px 32px rgba(39,174,96,0.12);
-    --shadow-lg: 0 20px 60px rgba(39,174,96,0.18);
-    --radius: 20px;
-    --radius-sm: 12px;
+    --ink: #0f1f17;
+    --radius: 24px;
+    --radius-sm: 14px;
+    --shadow-lg: 0 24px 60px rgba(15,31,23,0.16);
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -125,7 +126,7 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
     font-family: 'Manrope', sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.6;
+    line-height: 1.55;
     overflow-x: hidden;
     min-height: 100vh;
     display: flex;
@@ -134,449 +135,513 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
 
   /* ===== HEADER ===== */
   .qheader {
-    height: 64px;
+    position: relative;
+    z-index: 2;
+    height: 60px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    background: rgba(255,255,255,0.85);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(39,174,96,0.12);
-    flex-shrink: 0;
+    justify-content: space-between;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 18px;
   }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .logo-icon {
-    width: 34px; height: 34px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
+  .logo-icon { width: 32px; height: 32px; flex-shrink: 0; }
   .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
   .logo-text {
     font-family: 'Unbounded', sans-serif;
-    font-size: 15px;
-    font-weight: 900;
-    color: var(--text);
-    letter-spacing: -0.5px;
+    font-size: 15px; font-weight: 900;
+    color: #fff; letter-spacing: -0.5px;
   }
-  .logo-text span { color: var(--green); }
+  .logo-text span { color: var(--green-light); }
+  .hdr-badge {
+    font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
 
-  /* ===== MAIN SHELL ===== */
+  /* ===== HERO ===== */
+  .hero-bg {
+    position: relative;
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgba(46,204,113,0.45), transparent 60%),
+      radial-gradient(700px 380px at -10% 30%, rgba(246,197,68,0.18), transparent 60%),
+      linear-gradient(160deg, #0d2a1b 0%, #134d2e 55%, #1b6b3f 100%);
+    color: #fff;
+    padding-bottom: 120px;
+    overflow: hidden;
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+    pointer-events: none;
+  }
+  .hero {
+    position: relative; z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 18px 18px 0;
+    text-align: center;
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green-light);
+    box-shadow: 0 0 0 0 rgba(46,204,113,0.7);
+    animation: live 1.8s infinite;
+  }
+  @keyframes live {
+    0% { box-shadow: 0 0 0 0 rgba(46,204,113,0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(46,204,113,0); }
+    100% { box-shadow: 0 0 0 0 rgba(46,204,113,0); }
+  }
+  .hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(25px, 6.4vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+  .hero h1 .hl {
+    background: linear-gradient(90deg, #7dffb0, var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .hero-sub {
+    font-size: 15.5px;
+    color: rgba(255,255,255,0.82);
+    max-width: 500px;
+    margin: 0 auto 18px;
+  }
+  .hero-chips {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  }
+  .hero-chips span {
+    font-size: 12.5px; font-weight: 700;
+    background: rgba(0,0,0,0.18);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 6px 11px;
+    border-radius: 10px;
+  }
+
+  /* ===== QUIZ CARD ===== */
   .quiz-shell {
+    position: relative; z-index: 3;
     flex: 1;
     display: flex;
-    align-items: flex-start;
     justify-content: center;
-    padding: 28px 16px 48px;
+    padding: 0 14px 40px;
+    margin-top: -96px;
   }
-
   .quiz-card {
     width: 100%;
-    max-width: 480px;
+    max-width: 520px;
     background: var(--white);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-lg), 0 4px 16px rgba(0,0,0,0.05);
-    border: 1px solid rgba(39,174,96,0.1);
-    padding: 28px 22px 26px;
+    box-shadow: var(--shadow-lg);
+    padding: 22px 20px 24px;
     position: relative;
     overflow: hidden;
   }
+  .quiz-card::before {
+    content: '';
+    position: absolute; left: 0; right: 0; top: 0; height: 5px;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+  }
 
-  /* progress dots for q1-q3 */
-  .progress-dots {
-    display: flex;
-    gap: 6px;
+  .q-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    min-height: 30px;
+  }
+  .q-back {
+    border: none; background: var(--bg);
+    color: var(--text-muted);
+    font: 700 13px 'Manrope', sans-serif;
+    padding: 6px 12px; border-radius: 999px;
+    cursor: pointer;
+    visibility: hidden;
+  }
+  .q-back.show { visibility: visible; }
+  .q-back:hover { color: var(--text); }
+  .q-count { font-size: 12.5px; font-weight: 800; color: var(--text-muted); }
+  .q-count b { color: var(--green-dark); }
+
+  .q-bar {
+    height: 8px; border-radius: 999px;
+    background: #e8eeea;
+    overflow: hidden;
     margin-bottom: 22px;
   }
-  .progress-dots .dot {
-    flex: 1;
-    height: 4px;
-    border-radius: 4px;
-    background: #e7ece9;
-    overflow: hidden;
+  .q-bar-fill {
+    height: 100%; width: 20%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--green), var(--green-light));
+    transition: width 0.45s cubic-bezier(.4,0,.2,1);
   }
-  .progress-dots .dot.filled { background: var(--green); }
 
-  /* ===== STEPS ===== */
-  .step {
-    display: none;
-    animation: fadeUp 0.4s ease;
-  }
+  .step { display: none; animation: fadeUp 0.38s ease; }
   .step.active { display: block; }
-
   @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
   .step-title {
     font-family: 'Unbounded', sans-serif;
-    font-size: clamp(20px, 5vw, 24px);
+    font-size: clamp(19px, 5vw, 23px);
     font-weight: 900;
     line-height: 1.25;
-    color: var(--text);
-    margin-bottom: 26px;
+    margin-bottom: 6px;
   }
-
-  /* ===== SLIDER (matches site calculator) ===== */
-  .tc-slider-container { margin-bottom: 28px; }
-  .tc-label-group { display: flex; justify-content: center; margin-bottom: 16px; }
-  .tc-current-val {
-    font-weight: 900;
-    color: var(--green);
-    font-size: 30px;
-    font-family: 'Unbounded', sans-serif;
-  }
-  .tc-range-input {
-    width: 100%;
-    height: 8px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: linear-gradient(90deg, var(--green) var(--pct, 0%), #e0f5e9 var(--pct, 0%));
-    border-radius: 4px;
-    outline: none;
-    cursor: pointer;
-    transition: background 0.1s;
-  }
-  .tc-range-input::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 28px; height: 28px;
-    background: #fff;
-    border: 4px solid var(--green);
-    border-radius: 50%;
-    box-shadow: 0 2px 10px rgba(39,174,96,0.4);
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .tc-range-input::-webkit-slider-thumb:hover,
-  .tc-range-input::-webkit-slider-thumb:active { transform: scale(1.15); box-shadow: 0 4px 16px rgba(39,174,96,0.55); }
-  .tc-range-input::-moz-range-thumb {
-    width: 28px; height: 28px;
-    background: #fff;
-    border: 4px solid var(--green);
-    border-radius: 50%;
-    box-shadow: 0 2px 10px rgba(39,174,96,0.4);
-    cursor: pointer;
-  }
-  .range-minmax {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
-    font-size: 12px;
+  .step-sub {
+    font-size: 14px;
     color: var(--text-muted);
-    font-weight: 600;
+    margin-bottom: 20px;
   }
 
-  /* ===== BUTTONS ===== */
-  .btn-main {
-    display: inline-block;
-    background: linear-gradient(90deg, var(--green), var(--green-light));
-    color: #fff;
-    text-decoration: none;
-    font-weight: 800;
-    font-size: 16px;
-    padding: 17px 36px;
-    border: none;
-    border-radius: 14px;
-    box-shadow: 0 6px 24px rgba(39,174,96,0.38);
-    transition: transform 0.22s, box-shadow 0.22s, filter 0.22s;
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    letter-spacing: 0.2px;
+  /* ===== GOAL TILES ===== */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    background: var(--bg);
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 15px 14px;
+    font: 800 14.5px 'Manrope', sans-serif;
+    color: var(--text);
+    text-align: left;
     cursor: pointer;
+    transition: border-color .18s, background .18s, transform .12s, box-shadow .18s;
   }
-  .btn-main::after {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-    animation: flare 3.5s infinite 0.5s;
+  .tile .ico {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    background: #fff;
+    border-radius: 12px;
+    font-size: 21px;
+    box-shadow: 0 3px 10px rgba(15,31,23,0.07);
   }
-  .btn-main:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 10px 30px rgba(39,174,96,0.46); filter: brightness(1.05); }
-  .btn-main:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
-  .btn-block { display: block; width: 100%; }
+  .tile small { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: -4px; }
+  .tile:hover { border-color: rgba(39,174,96,0.4); background: #f0fbf4; box-shadow: 0 6px 18px rgba(39,174,96,0.12); }
+  .tile:active { transform: scale(0.97); }
+  .tile.selected { border-color: var(--green); background: #effbf3; }
+  .tile:focus-visible, .opt:focus-visible, .chip:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
 
-  @keyframes flare {
-    0% { left: -100%; }
-    40%, 100% { left: 150%; }
-  }
-
-  .btn-pulse {
-    display: inline-block;
-    background: linear-gradient(90deg, var(--green), var(--green-light));
-    color: #fff;
-    text-decoration: none;
-    font-weight: 800;
-    font-size: 16px;
-    padding: 19px 40px;
-    border-radius: 16px;
-    box-shadow: 0 6px 28px rgba(39,174,96,0.4);
-    transition: transform 0.22s, box-shadow 0.22s;
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    animation: pulse-btn 2.5s ease-in-out infinite;
-  }
-  @keyframes pulse-btn {
-    0%, 100% { box-shadow: 0 6px 28px rgba(39,174,96,0.4), 0 0 0 0 rgba(39,174,96,0.4); }
-    50% { box-shadow: 0 6px 28px rgba(39,174,96,0.5), 0 0 0 16px rgba(39,174,96,0); }
-  }
-  .btn-pulse::after {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-    animation: flare 2.5s infinite 0.3s;
-  }
-  .btn-pulse:hover { transform: translateY(-3px) scale(1.03); }
-  .btn-pulse:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
-  .btn-center { text-align: center; margin: 28px 0 18px; }
-
-  /* ===== STATUS OPTIONS (step 3) ===== */
-  .status-options { display: flex; flex-direction: column; gap: 12px; }
-  .status-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+  /* ===== LIST OPTIONS ===== */
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 13px;
     width: 100%;
     background: var(--bg);
     border: 2px solid transparent;
     border-radius: var(--radius-sm);
-    padding: 18px 18px;
-    font-family: 'Manrope', sans-serif;
-    font-size: 15px;
-    font-weight: 700;
+    padding: 15px 16px;
+    font: 800 15px 'Manrope', sans-serif;
     color: var(--text);
     text-align: left;
     cursor: pointer;
-    transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    transition: border-color .18s, background .18s, transform .12s;
   }
-  .status-btn .arrow { color: var(--green); font-size: 18px; flex-shrink: 0; transition: transform 0.18s; }
-  .status-btn:hover { border-color: rgba(39,174,96,0.35); background: #f0fdf4; }
-  .status-btn:hover .arrow { transform: translateX(3px); }
-  .status-btn:active { transform: scale(0.98); }
-  .status-btn:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
-  .status-btn.selected { border-color: var(--green); background: #f0fdf4; }
+  .opt .ico { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
+  .opt .txt { flex: 1; }
+  .opt .txt small { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+  .opt .arrow { color: var(--green); font-size: 18px; transition: transform .18s; }
+  .opt:hover { border-color: rgba(39,174,96,0.4); background: #f0fbf4; }
+  .opt:hover .arrow { transform: translateX(3px); }
+  .opt:active { transform: scale(0.98); }
+  .opt.selected { border-color: var(--green); background: #effbf3; }
+  .opt .tag {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px;
+    background: var(--gold); color: #3b2e00;
+    padding: 3px 8px; border-radius: 999px;
+    white-space: nowrap;
+  }
 
-  /* ===== STEP 4: PHONE ===== */
+  /* ===== AMOUNT ===== */
+  .amount-box {
+    background: linear-gradient(180deg, #f3fbf6, #fff);
+    border: 1px solid #dff2e6;
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    margin-bottom: 16px;
+  }
+  .amt-val {
+    display: block;
+    text-align: center;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    color: var(--green-dark);
+    margin-bottom: 14px;
+  }
+  .tc-range-input {
+    width: 100%; height: 8px;
+    -webkit-appearance: none; appearance: none;
+    background: linear-gradient(90deg, var(--green) var(--pct, 0%), #dcefe3 var(--pct, 0%));
+    border-radius: 4px; outline: none; cursor: pointer;
+  }
+  .tc-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px; height: 30px;
+    background: #fff; border: 5px solid var(--green); border-radius: 50%;
+    box-shadow: 0 3px 12px rgba(39,174,96,0.45);
+    cursor: pointer; transition: transform .2s;
+  }
+  .tc-range-input::-webkit-slider-thumb:active { transform: scale(1.15); }
+  .tc-range-input::-moz-range-thumb {
+    width: 30px; height: 30px;
+    background: #fff; border: 5px solid var(--green); border-radius: 50%;
+    box-shadow: 0 3px 12px rgba(39,174,96,0.45); cursor: pointer;
+  }
+  .range-minmax {
+    display: flex; justify-content: space-between;
+    margin-top: 10px;
+    font-size: 12px; font-weight: 700; color: var(--text-muted);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip {
+    flex: 1 1 auto;
+    border: 2px solid #e3ebe6; background: #fff;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font: 800 13.5px 'Manrope', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .chip:hover { border-color: rgba(39,174,96,0.5); }
+  .chip.on { border-color: var(--green); background: #effbf3; color: var(--green-dark); }
+
+  /* ===== BUTTONS ===== */
+  .btn-main, .btn-pulse {
+    display: block; width: 100%;
+    background: linear-gradient(90deg, var(--green), var(--green-light));
+    color: #fff;
+    text-decoration: none;
+    font: 800 16.5px 'Manrope', sans-serif;
+    padding: 17px 24px;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(39,174,96,0.38);
+    position: relative; overflow: hidden;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, filter .2s;
+  }
+  .btn-main::after, .btn-pulse::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: flare 3.2s infinite 0.5s;
+  }
+  .btn-main:hover, .btn-pulse:hover { transform: translateY(-2px); filter: brightness(1.05); }
+  .btn-main:disabled { opacity: .7; cursor: default; transform: none; }
+  .btn-main:focus-visible, .btn-pulse:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
+  .btn-pulse { padding: 19px 24px; animation: pulse-btn 2.4s ease-in-out infinite; }
+  @keyframes flare { 0% { left: -100%; } 40%, 100% { left: 150%; } }
+  @keyframes pulse-btn {
+    0%, 100% { box-shadow: 0 8px 26px rgba(39,174,96,0.4), 0 0 0 0 rgba(39,174,96,0.4); }
+    50% { box-shadow: 0 8px 26px rgba(39,174,96,0.5), 0 0 0 14px rgba(39,174,96,0); }
+  }
+  .cta-arrow { display: inline-block; margin-left: 6px; transition: transform .2s; }
+  .btn-pulse:hover .cta-arrow { transform: translateX(5px); }
+
+  /* ===== TIP ===== */
+  .tip {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: #fff8e3;
+    border: 1px solid #f6e3a8;
+    border-radius: 14px;
+    padding: 12px 13px;
+    font-size: 13px; line-height: 1.45;
+    color: #4a3d12;
+    margin-top: 16px;
+  }
+  .tip .ico { font-size: 17px; line-height: 1.2; }
+
+  /* ===== PHONE ===== */
   .tc-phone-wrap {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    box-sizing: border-box;
+    display: flex; align-items: center;
     border: 2px solid #e0e6e2;
     border-radius: var(--radius-sm);
-    transition: border-color 0.18s;
-    background: var(--white);
+    background: #fff;
+    transition: border-color .18s, box-shadow .18s;
   }
-  .tc-phone-wrap:focus-within { border-color: var(--green); }
+  .tc-phone-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 4px rgba(39,174,96,0.12); }
   .tc-phone-wrap.error { border-color: #e74c3c; }
   .tc-phone-prefix {
     flex-shrink: 0;
-    padding: 14px 10px 14px 16px;
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--text);
+    padding: 15px 10px 15px 16px;
+    font-size: 17px; font-weight: 800;
     border-right: 2px solid #e0e6e2;
-    font-family: inherit;
     user-select: none;
   }
   .tc-phone-input {
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    padding: 14px 16px 14px 12px;
-    font-size: 17px;
-    letter-spacing: 0.5px;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-family: inherit;
+    flex: 1; min-width: 0;
+    padding: 15px 14px 15px 12px;
+    font: 600 17px 'Manrope', sans-serif;
+    letter-spacing: .5px;
+    border: none; outline: none; background: transparent;
   }
-  .phone-hint {
-    font-size: 14px;
-    color: #6b7a72;
-    margin: -4px 0 18px;
-    line-height: 1.4;
-  }
-
-  /* ===== STEP 5: PROCESSING ===== */
-  .processing-wrap { text-align: center; padding: 18px 4px 6px; }
-  .spinner-wrap {
-    position: relative;
-    width: 64px; height: 64px;
-    margin: 0 auto 28px;
-  }
-  .spinner {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    border-radius: 50%;
-    border: 5px solid #e0f5e9;
-    border-top-color: var(--green);
-    animation: spin 0.9s linear infinite;
-    transition: opacity 0.35s ease, transform 0.35s ease;
-  }
-  .spinner.done { opacity: 0; transform: scale(0.85); animation: none; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .result-check {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--green), var(--green-light));
-    box-shadow: 0 8px 24px rgba(39,174,96,0.35);
-    opacity: 0;
-    transform: scale(0.4);
-    transition: opacity 0.4s ease, transform 0.45s cubic-bezier(.34,1.56,.64,1);
-  }
-  .result-check.visible { opacity: 1; transform: scale(1); }
-  .result-check svg {
-    width: 30px; height: 30px;
-    stroke: #fff; stroke-width: 3;
-    fill: none; stroke-linecap: round; stroke-linejoin: round;
-  }
-
-  .progress-track {
-    width: 100%;
-    height: 8px;
-    border-radius: 4px;
-    background: #e7ece9;
-    overflow: hidden;
-    margin-bottom: 22px;
-  }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--green), var(--green-light));
-    border-radius: 4px;
-    transition: width 1s linear;
-  }
-  .processing-text {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-muted);
-    min-height: 22px;
-    transition: opacity 0.25s ease;
-    margin-bottom: 22px;
-  }
-
-  /* ===== STEP 5: CHECKLIST "ПІДБІР" ===== */
-  .processing-checklist {
-    list-style: none;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .processing-checklist li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text-muted);
-    opacity: 0.4;
-    transform: translateX(-6px);
-    transition: opacity 0.4s ease, transform 0.4s ease, color 0.4s ease;
-  }
-  .processing-checklist li.active {
-    opacity: 0.75;
-    transform: translateX(0);
-  }
-  .processing-checklist li.done {
-    opacity: 1;
-    color: var(--text);
-    transform: translateX(0);
-  }
-  .check-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid #d7ded9;
-    flex-shrink: 0;
-    position: relative;
-    transition: border-color 0.3s ease, background 0.3s ease;
-  }
-  .processing-checklist li.active .check-icon {
-    border-color: var(--green);
-  }
-  .processing-checklist li.active .check-icon::after {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border-radius: 50%;
-    background: var(--green-light);
-    animation: dotPulse 0.9s ease-in-out infinite;
-  }
-  .processing-checklist li.done .check-icon {
-    border-color: var(--green);
-    background: var(--green);
-  }
-  .processing-checklist li.done .check-icon::after {
-    content: '';
-    position: absolute;
-    left: 6px;
-    top: 2px;
-    width: 6px;
-    height: 11px;
-    border: solid #fff;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-    animation: none;
-    background: none;
-    border-radius: 0;
-  }
-  @keyframes dotPulse {
-    0%, 100% { opacity: 0.4; transform: scale(0.8); }
-    50% { opacity: 1; transform: scale(1); }
-  }
-
-  /* ===== STEP 5: РЕЗУЛЬТАТ ПІДБОРУ + CTA ===== */
-  .processing-result {
-    margin-top: 6px;
-    opacity: 0;
-    max-height: 0;
-    overflow: hidden;
-    transform: translateY(10px);
-    transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease;
-  }
-  .processing-result.visible {
-    opacity: 1;
-    max-height: 340px;
-    transform: translateY(0);
-    margin-top: 22px;
-  }
-  .result-ready-text {
-    font-size: 14.5px;
-    font-weight: 700;
-    color: var(--green-dark);
-    text-align: center;
+  .summary {
+    display: flex; flex-wrap: wrap; gap: 6px;
     margin-bottom: 16px;
   }
-  .cta-arrow {
-    display: inline-block;
-    margin-left: 6px;
-    transition: transform 0.22s ease;
+  .summary span {
+    font-size: 12.5px; font-weight: 800;
+    background: var(--mint); color: var(--green-dark);
+    border-radius: 999px;
+    padding: 5px 11px;
   }
-  #resultCta:hover .cta-arrow,
-  #resultCta:focus-visible .cta-arrow {
-    transform: translateX(5px);
-  }
+  .perks { list-style: none; display: grid; gap: 7px; margin: 14px 0 0; }
+  .perks li { display: flex; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+  .perks li::before { content: '✓'; color: var(--green); font-weight: 900; }
 
   .fine-print {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-muted);
     text-align: center;
-    line-height: 1.6;
-    opacity: 0.85;
+    line-height: 1.55;
+  }
+  .fine-print a { color: var(--green-dark); }
+
+  /* ===== PROCESSING ===== */
+  .processing-wrap { text-align: center; padding: 8px 2px 4px; }
+  .spinner-wrap { position: relative; width: 72px; height: 72px; margin: 4px auto 22px; }
+  .spinner {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 6px solid #e0f5e9;
+    border-top-color: var(--green);
+    animation: spin .9s linear infinite;
+    transition: opacity .35s, transform .35s;
+  }
+  .spinner.done { opacity: 0; transform: scale(.85); animation: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .result-check {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    box-shadow: 0 10px 26px rgba(39,174,96,0.38);
+    opacity: 0; transform: scale(.4);
+    transition: opacity .4s, transform .45s cubic-bezier(.34,1.56,.64,1);
+  }
+  .result-check.visible { opacity: 1; transform: scale(1); }
+  .result-check svg { width: 32px; height: 32px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .processing-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900; font-size: 19px;
+    margin-bottom: 16px;
+  }
+  .processing-checklist {
+    list-style: none; text-align: left;
+    display: flex; flex-direction: column; gap: 12px;
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .processing-checklist li {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px; font-weight: 700;
+    color: var(--text-muted);
+    opacity: .4;
+    transition: opacity .4s, color .4s;
+  }
+  .processing-checklist li.active { opacity: .8; }
+  .processing-checklist li.done { opacity: 1; color: var(--text); }
+  .check-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #d7ded9; flex-shrink: 0; position: relative;
+    transition: border-color .3s, background .3s;
+  }
+  .processing-checklist li.active .check-icon { border-color: var(--green); }
+  .processing-checklist li.active .check-icon::after {
+    content: ''; position: absolute; inset: 4px; border-radius: 50%;
+    background: var(--green-light);
+    animation: dotPulse .9s ease-in-out infinite;
+  }
+  .processing-checklist li.done .check-icon { border-color: var(--green); background: var(--green); }
+  .processing-checklist li.done .check-icon::after {
+    content: ''; position: absolute; left: 6px; top: 2px;
+    width: 6px; height: 11px;
+    border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  @keyframes dotPulse { 0%,100% { opacity: .4; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
+
+  .processing-result {
+    opacity: 0; max-height: 0; overflow: hidden;
+    transform: translateY(10px);
+    transition: opacity .5s, transform .5s, max-height .6s;
+  }
+  .processing-result.visible { opacity: 1; max-height: 640px; transform: translateY(0); margin-top: 18px; }
+  .result-ready-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 17px; font-weight: 900;
+    color: var(--green-dark);
+    margin-bottom: 6px;
+  }
+  .result-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
+  .checklist-3 {
+    text-align: left;
+    background: #fff8e3;
+    border: 1px solid #f6e3a8;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px; color: #4a3d12;
+  }
+  .checklist-3 b { display: block; margin-bottom: 4px; font-size: 13.5px; }
+  .checklist-3 ol { padding-left: 18px; display: grid; gap: 2px; }
+
+  /* ===== TRUST STRIP ===== */
+  .trust {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 14px 36px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .trust div {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(15,31,23,0.05);
+  }
+  .trust .t-ico { font-size: 22px; display: block; margin-bottom: 4px; }
+  .trust b { display: block; font-size: 12.5px; line-height: 1.3; }
+  .trust small { font-size: 11px; color: var(--text-muted); line-height: 1.3; display: block; margin-top: 2px; }
+
+  @media (max-width: 420px) {
+    .hero-bg { padding-bottom: 100px; }
+    .hero { padding-top: 6px; }
+    .hero h1 { font-size: 24px; margin-bottom: 10px; }
+    .hero-sub { display: none; }
+    .hero-chips span { font-size: 11.5px; padding: 5px 9px; }
+    .quiz-card { padding: 20px 16px 22px; }
+    .amt-val { font-size: 28px; }
+    .hdr-badge { display: none; }
   }
 
   /* ===== FOOTER (reused from main site) ===== */
@@ -611,89 +676,116 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
   @media (max-width: 700px) {
     .footer-inner { grid-template-columns: 1fr; gap: 24px; }
   }
-
-  @media (max-width: 420px) {
-    .quiz-card { padding: 24px 18px 22px; }
-    .tc-current-val { font-size: 26px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-  }
 </style>
 </head>
 <body>
-<!-- HEADER -->
-<header class="qheader">
-  <a href="/" class="logo">
-    <div class="logo-icon"><img src="/assets/logo-icon.png" alt="TREBA CASH" width="34" height="34"></div>
-    <div class="logo-text">TREBA <span>CASH</span></div>
-  </a>
-</header>
+<!-- HERO + HEADER -->
+<div class="hero-bg">
+  <header class="qheader">
+    <a href="/" class="logo">
+      <div class="logo-icon"><img src="/assets/logo-icon.png" alt="TREBA CASH" width="32" height="32"></div>
+      <div class="logo-text">TREBA <span>CASH</span></div>
+    </a>
+    <span class="hdr-badge">Сервіс порівняння · не кредитор</span>
+  </header>
+
+  <div class="hero">
+    <div class="hero-kicker"><span class="live-dot"></span>Умови партнерів оновлено <span id="todayLabel">сьогодні</span></div>
+    <h1>Підберіть кредит <span class="hl">під свою ціль</span> за 30 секунд</h1>
+    <p class="hero-sub">5 простих питань — і ви бачите пропозиції ліцензованих фінустанов з повними умовами ще до оформлення.</p>
+    <div class="hero-chips">
+      <span>🏛 Ліцензовані НБУ</span>
+      <span>📋 Повні умови наперед</span>
+      <span>🆓 Підбір безкоштовний</span>
+    </div>
+  </div>
+</div>
 
 <!-- QUIZ -->
 <main class="quiz-shell">
-  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">Підбір фінансових пропозицій — TREBA CASH</h1>
   <div class="quiz-card">
 
-    <div class="progress-dots" id="progressDots">
-      <div class="dot filled" data-dot="1"></div>
-      <div class="dot" data-dot="2"></div>
-      <div class="dot" data-dot="3"></div>
+    <div class="q-top">
+      <button type="button" class="q-back" id="qBack" onclick="goBack()">← Назад</button>
+      <span class="q-count" id="qCount">Крок <b>1</b> з 5</span>
     </div>
+    <div class="q-bar"><div class="q-bar-fill" id="qBarFill"></div></div>
 
-    <!-- STEP 1: AMOUNT -->
+    <!-- STEP 1: GOAL -->
     <section class="step active" id="step1">
-      <h2 class="step-title">Яка сума вам потрібна?</h2>
-      <div class="tc-slider-container">
-        <div class="tc-label-group">
-          <span class="tc-current-val" id="val-amt">5 000 грн</span>
-        </div>
-        <input type="range" min="500" max="30000" step="100" value="5000" id="slide-amt" class="tc-range-input" aria-label="Сума коштів">
-        <div class="range-minmax"><span>500 грн</span><span>30 000 грн</span></div>
+      <h2 class="step-title">На що плануєте кошти?</h2>
+      <p class="step-sub">Так ми покажемо пропозиції, що краще пасують саме вам.</p>
+      <div class="tiles">
+        <button type="button" class="tile" data-goal="repair" onclick="selectGoal(this)"><span class="ico">🛠</span>Ремонт<small>техніка, авто, житло</small></button>
+        <button type="button" class="tile" data-goal="purchase" onclick="selectGoal(this)"><span class="ico">🛒</span>Велика покупка<small>ноутбук, телефон, меблі</small></button>
+        <button type="button" class="tile" data-goal="health" onclick="selectGoal(this)"><span class="ico">🩺</span>Лікування<small>стоматолог, обстеження</small></button>
+        <button type="button" class="tile" data-goal="education" onclick="selectGoal(this)"><span class="ico">🎓</span>Навчання<small>курси, сертифікація</small></button>
+        <button type="button" class="tile" data-goal="unexpected" onclick="selectGoal(this)"><span class="ico">⚡</span>Непередбачене<small>генератор, шини, опалення</small></button>
+        <button type="button" class="tile" data-goal="other" onclick="selectGoal(this)"><span class="ico">✨</span>Інше<small>розповімо про варіанти</small></button>
       </div>
-      <button class="btn-main btn-block" onclick="goStep(2)">Далі</button>
     </section>
 
-    <!-- STEP 2: TERM -->
+    <!-- STEP 2: AMOUNT -->
     <section class="step" id="step2">
-      <h2 class="step-title">На який термін* вам потрібні кошти?</h2>
-      <div class="tc-slider-container">
-        <div class="tc-label-group">
-          <span class="tc-current-val" id="val-days">5 днів</span>
-        </div>
-        <input type="range" min="1" max="365" step="1" value="5" id="slide-days" class="tc-range-input" aria-label="Термін у днях">
-        <div class="range-minmax"><span>1 день</span><span>365 днів</span></div>
+      <h2 class="step-title">Яка сума вам потрібна?</h2>
+      <p class="step-sub">Посуньте повзунок або оберіть швидкий варіант.</p>
+      <div class="amount-box">
+        <span class="amt-val" id="val-amt">5 000 грн</span>
+        <input type="range" min="1000" max="30000" step="500" value="5000" id="slide-amt" class="tc-range-input" aria-label="Сума коштів">
+        <div class="range-minmax"><span>1 000 грн</span><span>30 000 грн</span></div>
       </div>
-      <button class="btn-main btn-block" onclick="goStep(3)">Далі</button>
+      <div class="chips" id="amtChips">
+        <button type="button" class="chip" data-v="3000">3 000</button>
+        <button type="button" class="chip on" data-v="5000">5 000</button>
+        <button type="button" class="chip" data-v="10000">10 000</button>
+        <button type="button" class="chip" data-v="20000">20 000</button>
+      </div>
+      <button type="button" class="btn-main" onclick="goStep(3)">Далі →</button>
     </section>
 
-    <!-- STEP 3: EMPLOYMENT STATUS -->
+    <!-- STEP 3: TERM -->
     <section class="step" id="step3">
-      <h2 class="step-title">Оберіть ваш поточний статус зайнятості</h2>
-      <div class="status-options">
-        <button class="status-btn" data-status="official" onclick="selectStatus(this)">Офіційне працевлаштування<span class="arrow">→</span></button>
-        <button class="status-btn" data-status="unofficial" onclick="selectStatus(this)">Неофіційне працевлаштування<span class="arrow">→</span></button>
-        <button class="status-btn" data-status="freelance" onclick="selectStatus(this)">Фріланс / Самозайнятий<span class="arrow">→</span></button>
-        <button class="status-btn" data-status="unemployed" onclick="selectStatus(this)">Тимчасово не працюю / Студент / Пенсіонер<span class="arrow">→</span></button>
+      <h2 class="step-title">За який час зручно повернути?</h2>
+      <p class="step-sub">Довший строк — менший платіж, але більша загальна вартість. Оберіть свій баланс.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-term="120" onclick="selectTerm(this)"><span class="ico">📅</span><span class="txt">3–4 місяці<small>швидше закрити зобов'язання</small></span><span class="arrow">→</span></button>
+        <button type="button" class="opt" data-term="180" onclick="selectTerm(this)"><span class="ico">🗓</span><span class="txt">Півроку<small>баланс платежу і переплати</small></span><span class="tag">Часто обирають</span></button>
+        <button type="button" class="opt" data-term="365" onclick="selectTerm(this)"><span class="ico">📆</span><span class="txt">До 12 місяців<small>найменший щомісячний платіж</small></span><span class="arrow">→</span></button>
       </div>
     </section>
 
-    <!-- STEP 4: PHONE -->
+    <!-- STEP 4: EMPLOYMENT STATUS -->
     <section class="step" id="step4">
-      <h2 class="step-title">Куди надіслати підібрані пропозиції?</h2>
-      <p class="phone-hint">Залиште номер — і ми одразу сформуємо для вас список пропозицій під ці параметри, а за потреби наш менеджер зможе допомогти з вибором.</p>
+      <h2 class="step-title">Ваш поточний статус зайнятості</h2>
+      <p class="step-sub">У різних фінустанов різні вимоги — підберемо тих, хто працює з вашим статусом.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-status="official" onclick="selectStatus(this)"><span class="ico">💼</span><span class="txt">Офіційне працевлаштування</span><span class="arrow">→</span></button>
+        <button type="button" class="opt" data-status="unofficial" onclick="selectStatus(this)"><span class="ico">🧰</span><span class="txt">Неофіційне працевлаштування</span><span class="arrow">→</span></button>
+        <button type="button" class="opt" data-status="freelance" onclick="selectStatus(this)"><span class="ico">💻</span><span class="txt">ФОП / фріланс</span><span class="arrow">→</span></button>
+        <button type="button" class="opt" data-status="unemployed" onclick="selectStatus(this)"><span class="ico">🎒</span><span class="txt">Студент / пенсіонер / зараз не працюю</span><span class="arrow">→</span></button>
+      </div>
+    </section>
+
+    <!-- STEP 5: PHONE -->
+    <section class="step" id="step5">
+      <h2 class="step-title">Майже готово! Куди надіслати добірку?</h2>
+      <p class="step-sub">Надішлемо посилання на підібрані пропозиції, щоб ви могли повернутися до них пізніше.</p>
+      <div class="summary" id="summary"></div>
       <div class="tc-phone-wrap" id="phoneWrap">
         <span class="tc-phone-prefix">+380</span>
         <input type="tel" id="phoneInput" class="tc-phone-input" placeholder="XX XXX XX XX" inputmode="numeric" autocomplete="tel" maxlength="12" aria-label="Номер телефону">
       </div>
       <p class="fine-print" id="phoneError" style="color:#e74c3c; display:none; margin-top:8px;">Перевірте, будь ласка, номер телефону</p>
-      <button class="btn-main btn-block" id="phoneSubmitBtn" style="margin-top:16px;" onclick="submitPhone()">Показати пропозиції</button>
-      <p class="fine-print" style="margin-top:10px;">Натискаючи "Показати пропозиції", ви погоджуєтесь на обробку персональних даних.</p>
+      <button type="button" class="btn-main" id="phoneSubmitBtn" style="margin-top:14px;" onclick="submitPhone()">Показати мої пропозиції →</button>
+      <ul class="perks">
+        <li>Підбір безкоштовний і ні до чого не зобов'язує</li>
+        <li>Від розсилки можна відписатися будь-коли</li>
+      </ul>
+      <p class="fine-print" style="margin-top:12px;">Натискаючи кнопку, ви погоджуєтесь з <a href="/privacy-policy/" target="_blank">Політикою конфіденційності</a> та обробкою персональних даних.</p>
     </section>
 
-    <!-- STEP 5: PROCESSING / ПІДБІР ПРОПОЗИЦІЙ -->
-    <section class="step" id="step5">
+    <!-- STEP 6: PROCESSING + RESULT -->
+    <section class="step" id="step6">
       <div class="processing-wrap">
         <div class="spinner-wrap">
           <div class="spinner" id="procSpinner"></div>
@@ -701,24 +793,39 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
             <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
         </div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <p class="processing-text" id="processingText" aria-live="polite">Перевірка введених даних...</p>
+        <p class="processing-title" id="processingTitle">Порівнюємо умови партнерів…</p>
         <ul class="processing-checklist" id="processingChecklist">
-          <li><span class="check-icon"></span>Перевірка введених даних</li>
-          <li><span class="check-icon"></span>Пошук пропозицій серед партнерів</li>
-          <li><span class="check-icon"></span>Порівняння умов кредитування</li>
-          <li><span class="check-icon"></span>Формування персонального списку</li>
+          <li><span class="check-icon"></span>Враховуємо вашу ціль і суму</li>
+          <li><span class="check-icon"></span>Відбираємо фінустанови з ліцензією НБУ</li>
+          <li><span class="check-icon"></span>Порівнюємо строк і реальну вартість</li>
+          <li><span class="check-icon"></span>Формуємо вашу добірку</li>
         </ul>
         <div class="processing-result" id="processingResult">
-          <p class="result-ready-text">Готово! Підібрано список пропозицій під ваші параметри</p>
-          <a href="#" id="resultCta" class="btn-pulse btn-block" aria-live="polite">Переглянути та обрати пропозицію <span class="cta-arrow">➜</span></a>
-          <p class="fine-print" style="margin-top:14px;">Інформація на сторінці має ознайомчий характер. Остаточні умови кредитування визначаються фінансовими компаніями.</p>
+          <p class="result-ready-text">Готово! Ваша добірка сформована</p>
+          <p class="result-sub">Пропозиції під ваші параметри вже чекають — порівняйте їх і оберіть найзручнішу.</p>
+          <div class="checklist-3">
+            <b>💡 Перед оформленням звірте 3 речі:</b>
+            <ol>
+              <li>реальну річну процентну ставку (РРПС);</li>
+              <li>загальну суму до повернення;</li>
+              <li>графік і строк погашення.</li>
+            </ol>
+          </div>
+          <a href="#" id="resultCta" class="btn-pulse">Переглянути пропозиції <span class="cta-arrow">➜</span></a>
+          <p class="fine-print" style="margin-top:12px;">TREBA CASH — сервіс порівняння, не кредитор. Рішення про видачу ухвалює фінансова установа після оцінки кредитоспроможності. Остаточні умови — на сайті кредитора.</p>
         </div>
       </div>
     </section>
 
   </div>
 </main>
+
+<!-- TRUST STRIP -->
+<section class="trust" aria-label="Чому TREBA CASH">
+  <div><span class="t-ico">🔍</span><b>Порівняння в одному місці</b><small>замість десятка вкладок</small></div>
+  <div><span class="t-ico">🏛</span><b>Тільки ліцензовані</b><small>фінустанови з реєстру НБУ</small></div>
+  <div><span class="t-ico">🤝</span><b>Чесно про заробіток</b><small>партнерські комісії, для вас — 0 грн</small></div>
+</section>
 
 <!-- FOOTER -->
 <footer class="footer">
@@ -759,67 +866,107 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
 <script>
   // ===== HELPERS =====
   function fmtAmt(n) {
-    return n.toLocaleString('uk-UA', { maximumFractionDigits: 0 }) + ' грн';
+    return Math.round(n).toLocaleString('uk-UA', { maximumFractionDigits: 0 }) + ' грн';
   }
-  function fmtDays(n) {
-    const abs = Math.abs(n);
-    const mod10 = abs % 10;
-    const mod100 = abs % 100;
-    let word = 'днів';
-    if (mod100 >= 11 && mod100 <= 14) word = 'днів';
-    else if (mod10 === 1) word = 'день';
-    else if (mod10 >= 2 && mod10 <= 4) word = 'дні';
-    return n + ' ' + word;
+  function track(name, params) {
+    try { if (typeof fbq === 'function') fbq('trackCustom', name, params || {}); } catch (e) {}
   }
 
-  // ===== SLIDERS =====
+  (function setToday() {
+    try {
+      const d = new Date();
+      document.getElementById('todayLabel').textContent =
+        d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
+    } catch (e) {}
+  })();
+
+  // ===== ВІДПОВІДІ КВІЗУ =====
+  const TOTAL_Q = 5;
+  const quizAnswers = { goal: null, sum: 5000, term: null, status: null, phone: null };
+  const GOAL_LABELS = { repair: 'Ремонт', purchase: 'Покупка', health: 'Лікування', education: 'Навчання', unexpected: 'Непередбачене', other: 'Інше' };
+  const TERM_LABELS = { 120: '3–4 міс.', 180: 'Півроку', 365: 'До 12 міс.' };
+  const STATUS_LABELS = { official: 'Офіційно', unofficial: 'Неофіційно', freelance: 'ФОП / фріланс', unemployed: 'Інший статус' };
+
+  // ===== НАВІГАЦІЯ =====
+  let current = 1;
+  const stepHistory = [];
+
+  function goStep(n, isBack) {
+    if (!isBack && n !== current) stepHistory.push(current);
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    current = n;
+
+    const q = Math.min(n, TOTAL_Q);
+    document.getElementById('qCount').innerHTML = n > TOTAL_Q ? '<b>Готово</b>' : 'Крок <b>' + q + '</b> з ' + TOTAL_Q;
+    document.getElementById('qBarFill').style.width = (n > TOTAL_Q ? 100 : (q / TOTAL_Q) * 100) + '%';
+    document.getElementById('qBack').classList.toggle('show', n > 1 && n <= TOTAL_Q);
+
+    if (n === 5) renderSummary();
+    const card = document.querySelector('.quiz-card');
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function goBack() {
+    const prev = stepHistory.pop();
+    if (prev) goStep(prev, true);
+  }
+
+  function markSelected(btn, selector) {
+    document.querySelectorAll(selector).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  // STEP 1
+  let quizStarted = false;
+  function selectGoal(btn) {
+    markSelected(btn, '.tile');
+    quizAnswers.goal = btn.dataset.goal;
+    if (!quizStarted) { quizStarted = true; track('QuizStart', { goal: quizAnswers.goal }); }
+    setTimeout(() => goStep(2), 220);
+  }
+
+  // STEP 2: SLIDER + CHIPS
   const slideAmt = document.getElementById('slide-amt');
-  const slideDays = document.getElementById('slide-days');
   const valAmt = document.getElementById('val-amt');
-  const valDays = document.getElementById('val-days');
+  const chips = document.querySelectorAll('#amtChips .chip');
 
   function updateAmt() {
     const amt = parseFloat(slideAmt.value);
+    quizAnswers.sum = Math.round(amt);
     valAmt.textContent = fmtAmt(amt);
-    const pct = ((amt - 500) / (30000 - 500)) * 100;
+    const pct = ((amt - slideAmt.min) / (slideAmt.max - slideAmt.min)) * 100;
     slideAmt.style.setProperty('--pct', pct.toFixed(1) + '%');
-  }
-  function updateDays() {
-    const days = parseFloat(slideDays.value);
-    valDays.textContent = fmtDays(days);
-    const pct = ((days - 1) / (365 - 1)) * 100;
-    slideDays.style.setProperty('--pct', pct.toFixed(1) + '%');
+    chips.forEach(c => c.classList.toggle('on', parseFloat(c.dataset.v) === amt));
   }
   slideAmt.addEventListener('input', updateAmt);
-  slideDays.addEventListener('input', updateDays);
+  chips.forEach(c => c.addEventListener('click', () => { slideAmt.value = c.dataset.v; updateAmt(); }));
   updateAmt();
-  updateDays();
 
-  // ===== STEP NAVIGATION =====
-  const steps = document.querySelectorAll('.step');
-  const dots = document.querySelectorAll('.progress-dots .dot');
-
-  function goStep(n) {
-    steps.forEach(s => s.classList.remove('active'));
-    document.getElementById('step' + n).classList.add('active');
-
-    if (n <= 3) {
-      dots.forEach((d, i) => d.classList.toggle('filled', i < n));
-    }
+  // STEP 3
+  function selectTerm(btn) {
+    markSelected(btn, '#step3 .opt');
+    quizAnswers.term = parseInt(btn.dataset.term, 10);
+    setTimeout(() => goStep(4), 220);
   }
 
-  // ===== ЗБЕРІГАЄМО ВІДПОВІДІ КВІЗУ =====
-  const quizAnswers = { sum: null, term: null, status: null, phone: null };
-
+  // STEP 4
   function selectStatus(btn) {
-    document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
+    markSelected(btn, '#step4 .opt');
     quizAnswers.status = btn.dataset.status || 'unknown';
     setTimeout(() => {
-      goStep(4);
-      const phoneInput = document.getElementById('phoneInput');
-      if (phoneInput) phoneInput.focus();
-    }, 200);
+      goStep(5);
+      const pi = document.getElementById('phoneInput');
+      if (pi) pi.focus();
+    }, 220);
+  }
+
+  function renderSummary() {
+    const parts = [];
+    if (quizAnswers.goal) parts.push(GOAL_LABELS[quizAnswers.goal]);
+    parts.push(fmtAmt(quizAnswers.sum));
+    if (quizAnswers.term) parts.push(TERM_LABELS[quizAnswers.term]);
+    if (quizAnswers.status) parts.push(STATUS_LABELS[quizAnswers.status]);
+    document.getElementById('summary').innerHTML = parts.map(p => '<span>' + p + '</span>').join('');
   }
 
   // ===== ВІДПРАВКА ЛІДІВ У GOOGLE SHEETS (той самий Apps Script, що на вітрині) =====
@@ -828,10 +975,7 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
   // ===== ВІДПРАВКА ЛІДІВ НА WEBHOOK MAKE (далі Make -> SendPulse) =====
   const MAKE_WEBHOOK_ENDPOINT = 'https://hook.eu1.make.com/5b1kyrmpqdvnotqiurcutcddwf1h0lsr';
 
-  function isValidUaPhone(digitsAfterPrefix) {
-    // очікуємо рівно 9 цифр після незмінного префіксу +380
-    return /^\d{9}$/.test(digitsAfterPrefix);
-  }
+  function isValidUaPhone(d) { return /^\d{9}$/.test(d); }
 
   // ===== МАСКА ТЕЛЕФОНУ: +380 завжди на місці, юзер заповнює лише XXXXXXXXX =====
   function formatPhoneDigits(digits) {
@@ -846,12 +990,12 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
 
   const phoneInput = document.getElementById('phoneInput');
   const phoneWrap = document.getElementById('phoneWrap');
-
   phoneInput.addEventListener('input', (e) => {
-    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
-    e.target.value = formatPhoneDigits(digits);
+    let digits = e.target.value.replace(/\D/g, '');
+    if (digits.length > 9 && digits.startsWith('380')) digits = digits.slice(3); // вставили повний номер
+    if (digits.length > 9 && digits.startsWith('0')) digits = digits.slice(1);
+    e.target.value = formatPhoneDigits(digits.slice(0, 9));
   });
-
   phoneInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); submitPhone(); }
   });
@@ -861,19 +1005,17 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
     catch (e) { return ''; }
   }
 
-  // ===== STEP 4: ВАЛІДАЦІЯ ТА ВІДПРАВКА ТЕЛЕФОНУ =====
+  // ===== STEP 5: ВАЛІДАЦІЯ ТА ВІДПРАВКА ТЕЛЕФОНУ =====
   function submitPhone() {
-    const input = document.getElementById('phoneInput');
     const errorEl = document.getElementById('phoneError');
     const btn = document.getElementById('phoneSubmitBtn');
-    const digits = input.value.replace(/\D/g, '');
+    const digits = phoneInput.value.replace(/\D/g, '');
 
     if (!isValidUaPhone(digits)) {
       phoneWrap.classList.add('error');
       errorEl.style.display = 'block';
       return;
     }
-
     phoneWrap.classList.remove('error');
     errorEl.style.display = 'none';
     quizAnswers.phone = '+380' + digits;
@@ -884,116 +1026,76 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
     const payload = {
       phone: quizAnswers.phone,
       page: window.location.href,
-      sum: Math.round(parseFloat(slideAmt.value)),
-      term: Math.round(parseFloat(slideDays.value)),
+      sum: quizAnswers.sum,
+      term: quizAnswers.term || '',
       status: quizAnswers.status || '',
+      goal: quizAnswers.goal || '',
       utm_source: getUtmParam('utm_source'),
       utm_campaign: getUtmParam('utm_campaign'),
       utm_term: getUtmParam('utm_term'),
     };
 
-    const sheetsRequest = fetch(SHEETS_ENDPOINT, {
+    const opts = {
       method: 'POST',
-      mode: 'no-cors', // Apps Script не віддає CORS-заголовки — читати відповідь не можемо, і не потрібно
+      mode: 'no-cors', // Apps Script / Make не віддають CORS — відповідь не читаємо
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
-    }).catch(() => { /* no-cors — помилку мережі теж не побачимо, це очікувано */ });
-
-    const makeRequest = fetch(MAKE_WEBHOOK_ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors', // так само не читаємо відповідь, лише надсилаємо дані в Make
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-    }).catch(() => { /* мережева помилка на вебхуку Make — не блокуємо флоу квізу */ });
+    };
+    const sheetsRequest = fetch(SHEETS_ENDPOINT, opts).catch(() => {});
+    const makeRequest = fetch(MAKE_WEBHOOK_ENDPOINT, opts).catch(() => {});
 
     Promise.allSettled([sheetsRequest, makeRequest]).finally(() => {
       // подія Lead для Meta Pixel — фіксуємо момент залишення контакту
       if (typeof fbq === 'function') fbq('track', 'Lead');
-
-      goStep(5);
+      goStep(6);
       runProcessing();
     });
   }
 
   // ===== ФОРМУЄМО ПОСИЛАННЯ НА ВІТРИНУ З ПАРАМЕТРАМИ КВІЗУ =====
   function buildResultLink() {
-    quizAnswers.sum = Math.round(parseFloat(slideAmt.value));
-    quizAnswers.term = Math.round(parseFloat(slideDays.value));
-
     const url = new URL('https://trebacash.site/porivnyannya-mfo-fb/');
     url.searchParams.set('sum', quizAnswers.sum);
-    url.searchParams.set('term', quizAnswers.term);
+    if (quizAnswers.term) url.searchParams.set('term', quizAnswers.term);
     if (quizAnswers.status) url.searchParams.set('status', quizAnswers.status);
+    if (quizAnswers.goal) url.searchParams.set('goal', quizAnswers.goal);
 
-    // Передаємо також utm/click-id з поточної сторінки квізу, якщо вони є в адресному рядку
     const incoming = new URLSearchParams(window.location.search);
     incoming.forEach((value, key) => {
-      if (key.startsWith('utm_') || key === 'gclid' || key === 'fbclid') {
-        url.searchParams.set(key, value);
-      }
+      if (key.startsWith('utm_') || key === 'gclid' || key === 'fbclid') url.searchParams.set(key, value);
     });
-
     return url.toString();
   }
 
-  // ===== STEP 5: АНІМАЦІЯ "ПІДБОРУ" ПРОПОЗИЦІЙ + АВТОРЕДІРЕКТ НА ВІТРИНУ =====
+  // ===== STEP 6: АНІМАЦІЯ ПІДБОРУ + КНОПКА ПЕРЕХОДУ НА ВІТРИНУ =====
   function runProcessing() {
-    const textEl = document.getElementById('processingText');
-    const fillEl = document.getElementById('progressFill');
     const items = document.querySelectorAll('#processingChecklist li');
-    const messages = [
-      'Перевірка введених даних...',
-      'Пошук пропозицій серед партнерів...',
-      'Порівняння умов кредитування...',
-      'Формування персонального списку...'
-    ];
-    const stageMs = 800; // тривалість одного етапу
-    const total = stageMs * messages.length; // ~3.2s на всю анімацію
+    const stageMs = 750;
+    const total = stageMs * items.length;
 
-    // ресет стану (про всяк випадок, якщо функція викликається повторно)
-    items.forEach((li) => li.classList.remove('active', 'done'));
-    document.getElementById('procSpinner').classList.remove('done');
-    document.getElementById('resultCheck').classList.remove('visible');
-    document.getElementById('processingResult').classList.remove('visible');
-    fillEl.style.transition = 'none';
-    fillEl.style.width = '0%';
-
-    requestAnimationFrame(() => {
-      fillEl.style.transition = `width ${total / 1000}s linear`;
-      fillEl.style.width = '100%';
-    });
-
-    messages.forEach((msg, idx) => {
+    items.forEach(li => li.classList.remove('active', 'done'));
+    items.forEach((li, idx) => {
       setTimeout(() => {
-        // попередній етап позначаємо виконаним, поточний — активним
-        if (idx > 0) items[idx - 1].classList.remove('active');
-        if (idx > 0) items[idx - 1].classList.add('done');
-        items[idx].classList.add('active');
-
-        textEl.style.opacity = 0;
-        setTimeout(() => {
-          textEl.textContent = msg;
-          textEl.style.opacity = 1;
-        }, 200);
+        if (idx > 0) { items[idx - 1].classList.remove('active'); items[idx - 1].classList.add('done'); }
+        li.classList.add('active');
       }, idx * stageMs);
     });
 
-    // фінальний етап чекліста позначаємо виконаним (спінер поки що крутиться далі)
     setTimeout(() => {
       items[items.length - 1].classList.remove('active');
       items[items.length - 1].classList.add('done');
     }, total - 150);
 
-    // після завершення анімації підбору — спінер перетворюється на загальну галочку
-    // одночасно з появою кнопки переходу (навігація лише по реальному кліку користувача)
+    // навігація лише по реальному кліку користувача
     setTimeout(() => {
-      const url = buildResultLink();
       const cta = document.getElementById('resultCta');
-      cta.href = url;
+      cta.href = buildResultLink();
+      cta.addEventListener('click', () => track('QuizToShowcase', { goal: quizAnswers.goal || '' }), { once: true });
+      document.getElementById('processingTitle').textContent = 'Підбір завершено';
       document.getElementById('procSpinner').classList.add('done');
       document.getElementById('resultCheck').classList.add('visible');
       document.getElementById('processingResult').classList.add('visible');
-    }, total + 300);
+    }, total + 250);
   }
 </script>
 <script src="/assets/js/xmas.js" defer></script>
