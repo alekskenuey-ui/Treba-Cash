@@ -355,7 +355,7 @@ def promo_block(o):
     <ol class="pr-steps">{steps}</ol>
     <div class="pr-metas"><span class="pr-meta">📅 до {fb}</span>{('<span class="pr-meta pr-hot">⏳ ' + left_txt + '</span>') if left_txt else ''}{fund}</div>
     <div class="pr-chips">{chips}</div>
-    <a class="pr-btn" href="{esc(o["ref"])}" data-offer="{esc(o["name"])}" data-pos="promo" target="_blank" rel="sponsored nofollow noopener noreferrer">Взяти участь в акції →</a>
+    <a class="pr-btn" href="{esc(o["ref"])}" data-offer="{esc(o["name"])}" data-pos="promo" target="_blank" rel="sponsored nofollow noopener noreferrer">Отримати гроші та взяти участь в акції →</a>
   </div>
   <div class="pr-art" aria-hidden="true"><span>🎁</span></div>
 </section>''')
@@ -496,6 +496,7 @@ def mfo_page(o, offers, generated):
     body = f'''{css}
   <div class="m-wrap">
     {notice}
+    {promo_block(o)}
     <section class="m-hero" aria-label="Коротко про {esc(name)}">
       <div>
         <h2>Кредит у {esc(name)}: умови, ставка та як отримати</h2>
@@ -511,7 +512,6 @@ def mfo_page(o, offers, generated):
         {cta('Подати заявку', 'm-btn', 1)}
       </div>
     </section>
-    {promo_block(o)}
     <section class="m-sec"><h2>Переваги {esc(name)}</h2><div class="m-grid4">{ben_html}</div></section>
     <section class="m-sec m-two">
       <div class="m-box"><h2>Кому підходить {esc(name)}</h2><ul class="m-fit">{fit_html}</ul></div>
