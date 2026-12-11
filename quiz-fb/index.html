@@ -692,7 +692,7 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
   <div class="hero">
     <div class="hero-kicker"><span class="live-dot"></span>Умови партнерів оновлено <span id="todayLabel">сьогодні</span></div>
     <h1>Підберіть кредит <span class="hl">під свою ціль</span> за 30 секунд</h1>
-    <p class="hero-sub">5 простих питань — і ви бачите пропозиції ліцензованих фінустанов з повними умовами ще до оформлення.</p>
+    <p class="hero-sub">4 простих питання — і ви бачите пропозиції ліцензованих фінустанов з повними умовами ще до оформлення.</p>
     <div class="hero-chips">
       <span>🏛 Ліцензовані НБУ</span>
       <span>📋 Повні умови наперед</span>
@@ -707,7 +707,7 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
 
     <div class="q-top">
       <button type="button" class="q-back" id="qBack" onclick="goBack()">← Назад</button>
-      <span class="q-count" id="qCount">Крок <b>1</b> з 5</span>
+      <span class="q-count" id="qCount">Крок <b>1</b> з 4</span>
     </div>
     <div class="q-bar"><div class="q-bar-fill" id="qBarFill"></div></div>
 
@@ -748,8 +748,9 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
       <h2 class="step-title">За який час зручно повернути?</h2>
       <p class="step-sub">Довший строк — менший платіж, але більша загальна вартість. Оберіть свій баланс.</p>
       <div class="opts">
+        <button type="button" class="opt" data-term="30" onclick="selectTerm(this)"><span class="ico">⏱</span><span class="txt">Від тижня до 3 місяців<small>коротко і без довгих зобов'язань</small></span><span class="tag">Часто обирають</span></button>
         <button type="button" class="opt" data-term="120" onclick="selectTerm(this)"><span class="ico">📅</span><span class="txt">3–4 місяці<small>швидше закрити зобов'язання</small></span><span class="arrow">→</span></button>
-        <button type="button" class="opt" data-term="180" onclick="selectTerm(this)"><span class="ico">🗓</span><span class="txt">Півроку<small>баланс платежу і переплати</small></span><span class="tag">Часто обирають</span></button>
+        <button type="button" class="opt" data-term="180" onclick="selectTerm(this)"><span class="ico">🗓</span><span class="txt">Півроку<small>баланс платежу і переплати</small></span><span class="arrow">→</span></button>
         <button type="button" class="opt" data-term="365" onclick="selectTerm(this)"><span class="ico">📆</span><span class="txt">До 12 місяців<small>найменший щомісячний платіж</small></span><span class="arrow">→</span></button>
       </div>
     </section>
@@ -766,26 +767,8 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
       </div>
     </section>
 
-    <!-- STEP 5: PHONE -->
+    <!-- STEP 5: PROCESSING + RESULT -->
     <section class="step" id="step5">
-      <h2 class="step-title">Майже готово! Куди надіслати добірку?</h2>
-      <p class="step-sub">Надішлемо посилання на підібрані пропозиції, щоб ви могли повернутися до них пізніше.</p>
-      <div class="summary" id="summary"></div>
-      <div class="tc-phone-wrap" id="phoneWrap">
-        <span class="tc-phone-prefix">+380</span>
-        <input type="tel" id="phoneInput" class="tc-phone-input" placeholder="XX XXX XX XX" inputmode="numeric" autocomplete="tel" maxlength="12" aria-label="Номер телефону">
-      </div>
-      <p class="fine-print" id="phoneError" style="color:#e74c3c; display:none; margin-top:8px;">Перевірте, будь ласка, номер телефону</p>
-      <button type="button" class="btn-main" id="phoneSubmitBtn" style="margin-top:14px;" onclick="submitPhone()">Показати мої пропозиції →</button>
-      <ul class="perks">
-        <li>Підбір безкоштовний і ні до чого не зобов'язує</li>
-        <li>Від розсилки можна відписатися будь-коли</li>
-      </ul>
-      <p class="fine-print" style="margin-top:12px;">Натискаючи кнопку, ви погоджуєтесь з <a href="/privacy-policy/" target="_blank">Політикою конфіденційності</a> та обробкою персональних даних.</p>
-    </section>
-
-    <!-- STEP 6: PROCESSING + RESULT -->
-    <section class="step" id="step6">
       <div class="processing-wrap">
         <div class="spinner-wrap">
           <div class="spinner" id="procSpinner"></div>
@@ -801,8 +784,8 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
           <li><span class="check-icon"></span>Формуємо вашу добірку</li>
         </ul>
         <div class="processing-result" id="processingResult">
-          <p class="result-ready-text">Готово! Ваша добірка сформована</p>
-          <p class="result-sub">Пропозиції під ваші параметри вже чекають — порівняйте їх і оберіть найзручнішу.</p>
+          <p class="result-ready-text">Готово! Ваш ТОП-5 сформовано</p>
+          <p class="result-sub" id="resultSub">П'ять пропозицій під ваші параметри вже чекають — порівняйте їх і оберіть найзручнішу.</p>
           <div class="checklist-3">
             <b>💡 Перед оформленням звірте 3 речі:</b>
             <ol>
@@ -811,7 +794,7 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
               <li>графік і строк погашення.</li>
             </ol>
           </div>
-          <a href="#" id="resultCta" class="btn-pulse">Переглянути пропозиції <span class="cta-arrow">➜</span></a>
+          <a href="#" id="resultCta" class="btn-pulse">Переглянути добірку <span class="cta-arrow">➜</span></a>
           <p class="fine-print" style="margin-top:12px;">TREBA CASH — сервіс порівняння, не кредитор. Рішення про видачу ухвалює фінансова установа після оцінки кредитоспроможності. Остаточні умови — на сайті кредитора.</p>
         </div>
       </div>
@@ -881,12 +864,9 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
   })();
 
   // ===== ВІДПОВІДІ КВІЗУ =====
-  const TOTAL_Q = 5;
-  const quizAnswers = { goal: null, sum: 5000, term: null, status: null, phone: null };
-  const GOAL_LABELS = { repair: 'Ремонт', purchase: 'Покупка', health: 'Лікування', education: 'Навчання', unexpected: 'Непередбачене', other: 'Інше' };
-  const TERM_LABELS = { 120: '3–4 міс.', 180: 'Півроку', 365: 'До 12 міс.' };
-  const STATUS_LABELS = { official: 'Офіційно', unofficial: 'Неофіційно', freelance: 'ФОП / фріланс', unemployed: 'Інший статус' };
-
+  const TOTAL_Q = 4;
+  const quizAnswers = { goal: null, sum: 5000, term: null, status: null };
+      
   // ===== НАВІГАЦІЯ =====
   let current = 1;
   const stepHistory = [];
@@ -902,7 +882,6 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
     document.getElementById('qBarFill').style.width = (n > TOTAL_Q ? 100 : (q / TOTAL_Q) * 100) + '%';
     document.getElementById('qBack').classList.toggle('show', n > 1 && n <= TOTAL_Q);
 
-    if (n === 5) renderSummary();
     const card = document.querySelector('.quiz-card');
     if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -954,107 +933,18 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
     markSelected(btn, '#step4 .opt');
     quizAnswers.status = btn.dataset.status || 'unknown';
     setTimeout(() => {
-      goStep(5);
-      const pi = document.getElementById('phoneInput');
-      if (pi) pi.focus();
-    }, 220);
-  }
-
-  function renderSummary() {
-    const parts = [];
-    if (quizAnswers.goal) parts.push(GOAL_LABELS[quizAnswers.goal]);
-    parts.push(fmtAmt(quizAnswers.sum));
-    if (quizAnswers.term) parts.push(TERM_LABELS[quizAnswers.term]);
-    if (quizAnswers.status) parts.push(STATUS_LABELS[quizAnswers.status]);
-    document.getElementById('summary').innerHTML = parts.map(p => '<span>' + p + '</span>').join('');
-  }
-
-  // ===== ВІДПРАВКА ЛІДІВ У GOOGLE SHEETS (той самий Apps Script, що на вітрині) =====
-  const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyS_V0Dmk5tnKnqd3SzhECUlu654Fc_koinJ4kkPkCNucNQ6Pf5fCbH2Yz35fVfuLj9/exec';
-
-  // ===== ВІДПРАВКА ЛІДІВ НА WEBHOOK MAKE (далі Make -> SendPulse) =====
-  const MAKE_WEBHOOK_ENDPOINT = 'https://hook.eu1.make.com/5b1kyrmpqdvnotqiurcutcddwf1h0lsr';
-
-  function isValidUaPhone(d) { return /^\d{9}$/.test(d); }
-
-  // ===== МАСКА ТЕЛЕФОНУ: +380 завжди на місці, юзер заповнює лише XXXXXXXXX =====
-  function formatPhoneDigits(digits) {
-    digits = digits.slice(0, 9);
-    let out = '';
-    if (digits.length > 0) out += digits.slice(0, 2);
-    if (digits.length > 2) out += ' ' + digits.slice(2, 5);
-    if (digits.length > 5) out += ' ' + digits.slice(5, 7);
-    if (digits.length > 7) out += ' ' + digits.slice(7, 9);
-    return out;
-  }
-
-  const phoneInput = document.getElementById('phoneInput');
-  const phoneWrap = document.getElementById('phoneWrap');
-  phoneInput.addEventListener('input', (e) => {
-    let digits = e.target.value.replace(/\D/g, '');
-    if (digits.length > 9 && digits.startsWith('380')) digits = digits.slice(3); // вставили повний номер
-    if (digits.length > 9 && digits.startsWith('0')) digits = digits.slice(1);
-    e.target.value = formatPhoneDigits(digits.slice(0, 9));
-  });
-  phoneInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); submitPhone(); }
-  });
-
-  function getUtmParam(name) {
-    try { return new URLSearchParams(window.location.search).get(name) || ''; }
-    catch (e) { return ''; }
-  }
-
-  // ===== STEP 5: ВАЛІДАЦІЯ ТА ВІДПРАВКА ТЕЛЕФОНУ =====
-  function submitPhone() {
-    const errorEl = document.getElementById('phoneError');
-    const btn = document.getElementById('phoneSubmitBtn');
-    const digits = phoneInput.value.replace(/\D/g, '');
-
-    if (!isValidUaPhone(digits)) {
-      phoneWrap.classList.add('error');
-      errorEl.style.display = 'block';
-      return;
-    }
-    phoneWrap.classList.remove('error');
-    errorEl.style.display = 'none';
-    quizAnswers.phone = '+380' + digits;
-
-    btn.disabled = true;
-    btn.textContent = 'Надсилаємо…';
-
-    const payload = {
-      phone: quizAnswers.phone,
-      page: window.location.href,
-      sum: quizAnswers.sum,
-      term: quizAnswers.term || '',
-      status: quizAnswers.status || '',
-      goal: quizAnswers.goal || '',
-      utm_source: getUtmParam('utm_source'),
-      utm_campaign: getUtmParam('utm_campaign'),
-      utm_term: getUtmParam('utm_term'),
-    };
-
-    const opts = {
-      method: 'POST',
-      mode: 'no-cors', // Apps Script / Make не віддають CORS — відповідь не читаємо
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-    };
-    const sheetsRequest = fetch(SHEETS_ENDPOINT, opts).catch(() => {});
-    const makeRequest = fetch(MAKE_WEBHOOK_ENDPOINT, opts).catch(() => {});
-
-    Promise.allSettled([sheetsRequest, makeRequest]).finally(() => {
-      // подія Lead для Meta Pixel — фіксуємо момент залишення контакту
+      // подія Lead для Meta Pixel — квіз пройдено повністю
       if (typeof fbq === 'function') fbq('track', 'Lead');
-      goStep(6);
+      track('QuizComplete', { goal: quizAnswers.goal || '', term: quizAnswers.term || '' });
+      goStep(5);
       runProcessing();
-    });
+    }, 220);
   }
 
   // ===== ФОРМУЄМО ПОСИЛАННЯ НА ВІТРИНУ З ПАРАМЕТРАМИ КВІЗУ =====
   function buildResultLink() {
     const url = new URL('https://trebacash.site/porivnyannya-mfo-fb/');
+    url.searchParams.set('from', 'quiz');
     url.searchParams.set('sum', quizAnswers.sum);
     if (quizAnswers.term) url.searchParams.set('term', quizAnswers.term);
     if (quizAnswers.status) url.searchParams.set('status', quizAnswers.status);

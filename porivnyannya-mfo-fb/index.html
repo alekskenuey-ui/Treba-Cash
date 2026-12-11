@@ -1084,220 +1084,268 @@ if (requisitesGrid) {
     MFO_DATA = MFO_DATA_FALLBACK;
   }
   initPage();
+  window.__mfoReady = true;
+  window.dispatchEvent(new Event('mfo-data-ready'));
 })();
 </script>
 
 
-<!-- ===== LIVE-СТРІЧКА АКТИВНОСТІ ===== -->
-<!-- Показує ротацію повідомлень "хтось щойно переглянув пропозицію [РЕАЛЬНА МФО]".
-     Імена та міста — узагальнені (типові українські), АЛЕ назва МФО завжди
-     береться з живого MFO_DATA (тобто це не вигадана компанія) — так само,
-     як соціальний доказ реалізовано у більшості легальних лендингів фінніші,
-     де немає власного постбек-потоку подій з реальних заявок. Якщо згодом
-     з'явиться реальний фід подій (наприклад постбек з pdl-profit) —
-     просто підмініть NAMES/CITIES-рандомайзер на реальні дані з нього. -->
+<!-- ===== ТОП-5 ПІСЛЯ КВІЗУ (?from=quiz) =====
+     Показується лише тим, хто прийшов з /quiz-fb/. Добірка — 5 різних фінустанов
+     з ТОП-20 менеджера PDL за поточний місяць (за EPC), з урахуванням суми з квізу.
+     Оновлюйте TOP5_SOURCE щомісяця разом з VITRYNA_TOP20 на /porivnyannya-mfo/. -->
 <style>
-.live-toast-wrap{
-  position:fixed;top:84px;left:18px;z-index:1050;
-  max-width:280px;
-  opacity:0;pointer-events:none;
-  transform:translateX(-30px) scale(.92);
-  transition:transform .5s cubic-bezier(.34,1.56,.64,1), opacity .35s ease;
-}
-.live-toast-wrap.is-visible{opacity:1;pointer-events:auto;transform:translateX(0) scale(1);}
+.t5-overlay{position:fixed;inset:0;z-index:3000;background:rgba(8,20,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease;}
+.t5-overlay.open{opacity:1;pointer-events:auto;}
+.t5-sheet{position:relative;width:100%;max-width:560px;max-height:94vh;max-height:94dvh;display:flex;flex-direction:column;background:#f3f6f4;border-radius:26px 26px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.35);transform:translateY(40px) scale(.98);transition:transform .5s cubic-bezier(.2,1.2,.3,1);overflow:hidden;}
+.t5-overlay.open .t5-sheet{transform:translateY(0) scale(1);}
+@media(min-width:640px){.t5-overlay{align-items:center;padding:20px;}.t5-sheet{border-radius:26px;max-height:90vh;}}
+.t5-head{position:relative;flex-shrink:0;padding:20px 20px 18px;color:#fff;text-align:center;background:radial-gradient(500px 200px at 90% -20%,rgba(46,204,113,.55),transparent 60%),linear-gradient(150deg,#0d2a1b,#14532f 60%,#1d7444);overflow:hidden;}
+.t5-head::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:20px 20px;pointer-events:none;}
+.t5-close{position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;}
+.t5-close:hover{background:rgba(255,255,255,.25);}
+.t5-trophy{position:relative;z-index:1;display:inline-grid;place-items:center;width:58px;height:58px;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#f6c544,#ffe08a);box-shadow:0 10px 28px rgba(246,197,68,.45);margin-bottom:10px;animation:t5pop .7s cubic-bezier(.3,1.6,.5,1) .15s both;}
+@keyframes t5pop{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.t5-title{position:relative;z-index:1;font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(19px,5.4vw,24px);line-height:1.2;margin-bottom:6px;}
+.t5-title .hl{background:linear-gradient(90deg,#7dffb0,#f6c544);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.t5-sub{position:relative;z-index:1;font-size:13.5px;color:rgba(255,255,255,.82);}
+.t5-confetti{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.t5-confetti i{position:absolute;top:-10px;width:7px;height:12px;border-radius:2px;opacity:0;animation:t5fall 1.8s ease-in forwards;}
+@keyframes t5fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(190px) rotate(540deg)}}
 
-.live-toast-border{
-  border-radius:18px;padding:2px;
-  background:linear-gradient(135deg,var(--green,#27ae60),var(--gold,#f5b942),var(--green-light,#2ecc71));
-  background-size:220% 220%;
-  animation:liveBorderShift 5s ease-in-out infinite;
-  box-shadow:0 16px 38px rgba(13,21,18,0.22);
-}
-@keyframes liveBorderShift{
-  0%{background-position:0% 50%;}
-  50%{background-position:100% 50%;}
-  100%{background-position:0% 50%;}
-}
+.t5-goal{flex-shrink:0;margin:14px 16px 0;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(15,31,23,.06);}
+.t5-goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:#1f2a2e;margin-bottom:8px;}
+.t5-goal-row b{color:#1e8449;}
+.t5-goal-bar{height:9px;border-radius:999px;background:#e5ece8;overflow:hidden;}
+.t5-goal-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#27ae60,#2ecc71,#f6c544);background-size:200% 100%;animation:t5shift 2.5s linear infinite;transition:width .6s cubic-bezier(.3,1.4,.5,1);}
+@keyframes t5shift{to{background-position:-200% 0}}
+.t5-goal-tip{margin-top:8px;font-size:12px;color:#5f6b6f;line-height:1.4;}
 
-.live-toast-inner{
-  background:var(--white,#fff);
-  border-radius:16px;
-  padding:11px 14px;
-  display:flex;align-items:center;gap:10px;
-  font-family:'Manrope',sans-serif;
-}
+.t5-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;}
+.t5-card{position:relative;background:#fff;border-radius:18px;padding:14px 14px 13px;border:2px solid transparent;box-shadow:0 4px 14px rgba(15,31,23,.06);opacity:0;transform:translateY(14px);animation:t5in .5s cubic-bezier(.2,1,.3,1) forwards;transition:border-color .2s;}
+@keyframes t5in{to{opacity:1;transform:none}}
+.t5-card.first{border-color:#27ae60;box-shadow:0 10px 30px rgba(39,174,96,.2);}
+.t5-card.first::before{content:'';position:absolute;inset:-2px;border-radius:19px;padding:2px;background:linear-gradient(120deg,#27ae60,#f6c544,#2ecc71,#27ae60);background-size:300% 300%;animation:t5glow 3s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}
+@keyframes t5glow{to{background-position:300% 0}}
+.t5-card.done{border-color:#cfe9d8;background:#f7fcf9;}
+.t5-rank{position:absolute;top:-9px;left:14px;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#1f2a2e;color:#fff;letter-spacing:.2px;}
+.t5-card.first .t5-rank{background:linear-gradient(90deg,#f6c544,#ffd970);color:#3b2e00;}
+.t5-top{display:flex;align-items:center;gap:11px;margin-top:4px;}
+.t5-logo{width:46px;height:46px;flex-shrink:0;border-radius:12px;background:#fff;border:1px solid #eef2ef;display:grid;place-items:center;overflow:hidden;}
+.t5-logo img{width:100%;height:100%;object-fit:contain;padding:4px;}
+.t5-logo .fb{width:100%;height:100%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;}
+.t5-name{flex:1;min-width:0;}
+.t5-name b{display:block;font-size:16px;font-weight:900;color:#1f2a2e;line-height:1.2;}
+.t5-name small{font-size:11.5px;color:#5f6b6f;font-weight:700;}
+.t5-badge{font-size:10.5px;font-weight:900;padding:4px 8px;border-radius:999px;background:#fff4d1;color:#7a5a00;white-space:nowrap;}
+.t5-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0;}
+.t5-stats div{background:#f3f6f4;border-radius:11px;padding:8px 10px;}
+.t5-stats span{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:#7b8a84;}
+.t5-stats b{font-size:13.5px;font-weight:900;color:#1f2a2e;}
+.t5-promo{font-size:12.5px;font-weight:800;color:#1e8449;margin:-3px 0 10px;}
+.t5-cta{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:14px;text-decoration:none;font-weight:900;font-size:15.5px;color:#fff;background:linear-gradient(90deg,#27ae60,#2ecc71);box-shadow:0 6px 18px rgba(39,174,96,.35);overflow:hidden;transition:transform .15s,filter .2s;}
+.t5-cta::after{content:'';position:absolute;top:0;left:-100%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:t5flare 2.6s infinite;}
+@keyframes t5flare{0%{left:-100%}45%,100%{left:150%}}
+.t5-cta:hover{filter:brightness(1.06);}
+.t5-cta:active{transform:scale(.98);}
+.t5-card.first .t5-cta{animation:t5pulse 2.2s ease-in-out infinite;}
+@keyframes t5pulse{0%,100%{box-shadow:0 6px 18px rgba(39,174,96,.35),0 0 0 0 rgba(39,174,96,.45)}50%{box-shadow:0 6px 18px rgba(39,174,96,.45),0 0 0 12px rgba(39,174,96,0)}}
+.t5-card.done .t5-cta{background:#fff;color:#1e8449;border:2px solid #bfe5cc;box-shadow:none;animation:none;}
+.t5-card.done .t5-cta::after{display:none;}
+.t5-card.next .t5-cta{animation:t5pulse 1.6s ease-in-out infinite;}
+.t5-rrps{margin-top:8px;font-size:11.5px;color:#5f6b6f;text-align:center;}
+.t5-rrps b{color:#1f2a2e;}
 
-.live-toast-dot{
-  flex:0 0 8px;width:8px;height:8px;border-radius:50%;
-  background:var(--green-light,#2ecc71);
-  animation:liveTogglePulse 1.6s ease-out infinite;
-}
-@keyframes liveTogglePulse{
-  0%{box-shadow:0 0 0 0 rgba(46,204,113,.55);}
-  70%{box-shadow:0 0 0 8px rgba(46,204,113,0);}
-  100%{box-shadow:0 0 0 0 rgba(46,204,113,0);}
-}
+.t5-foot{flex-shrink:0;padding:10px 16px 14px;background:#fff;border-top:1px solid #e7ede9;}
+.t5-next{display:block;width:100%;padding:13px;border:none;border-radius:13px;font:900 14.5px 'Manrope',sans-serif;color:#3b2e00;background:linear-gradient(90deg,#f6c544,#ffd970);cursor:pointer;box-shadow:0 6px 16px rgba(246,197,68,.35);}
+.t5-next[hidden]{display:none;}
+.t5-all{display:block;width:100%;margin-top:6px;padding:9px;border:none;background:none;font:800 13.5px 'Manrope',sans-serif;color:#1e8449;cursor:pointer;text-decoration:underline;}
+.t5-disc{margin-top:6px;font-size:10.5px;line-height:1.45;color:#7b8a84;text-align:center;}
 
-.live-toast-avatar{
-  flex:0 0 30px;width:30px;height:30px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;
-  background:linear-gradient(135deg,var(--green,#27ae60),var(--green-light,#2ecc71));
-  box-shadow:0 4px 10px rgba(39,174,96,.35);
-}
-.live-toast-wrap.is-visible .live-toast-avatar{
-  animation:liveAvatarPop .5s cubic-bezier(.34,1.56,.64,1) .05s backwards;
-}
-@keyframes liveAvatarPop{
-  0%{transform:scale(0) rotate(-20deg);}
-  70%{transform:scale(1.18) rotate(6deg);}
-  100%{transform:scale(1) rotate(0);}
-}
-
-.live-toast-text{font-size:12px;color:var(--text,#1a2421);line-height:1.35;}
-.live-toast-text b{color:var(--green-dark,#1e8449);}
-.live-toast-time{font-size:10.5px;color:var(--text-muted,#5a6b64);margin-top:1px;}
-
-.live-toast-close{
-  flex:0 0 auto;width:18px;height:18px;border-radius:50%;
-  border:none;background:rgba(13,21,18,0.06);color:var(--text-muted,#5a6b64);
-  font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  margin-left:2px;
-}
-.live-toast-close:hover{background:rgba(13,21,18,0.12);}
-
-@media (prefers-reduced-motion: reduce){
-  .live-toast-wrap{ transition:opacity .2s ease; }
-  .live-toast-border{ animation:none; }
-  .live-toast-wrap.is-visible .live-toast-avatar{ animation:none; }
-}
-
-/* На мобільному — спливає зверху (під шапкою), на всю ширину з відступами, як пуш-сповіщення */
-@media (max-width:900px){
-  .live-toast-wrap{
-    top:80px;left:12px;right:12px;max-width:none;
-    transform:translateY(-34px) scale(.95);
-  }
-  .live-toast-wrap.is-visible{ transform:translateY(0) scale(1); }
-}
-
+.t5-toast{position:fixed;left:50%;bottom:22px;z-index:3100;transform:translate(-50%,30px);opacity:0;background:#1f2a2e;color:#fff;font-weight:800;font-size:13.5px;padding:11px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;}
+.t5-toast.show{opacity:1;transform:translate(-50%,0);}
+@media(max-width:480px){.t5-head{padding:14px 52px 14px 16px;text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;}.t5-trophy{width:44px;height:44px;font-size:22px;border-radius:14px;margin:0;grid-row:span 2;}.t5-title{font-size:18px;margin:0;}.t5-sub{font-size:12px;}.t5-goal{margin:10px 12px 0;padding:10px 12px;}.t5-goal-tip{font-size:11.5px;margin-top:6px;}.t5-list{padding:12px 12px;}.t5-foot{padding:8px 12px 10px;}.t5-all{padding:6px;margin-top:2px;}.t5-disc{font-size:10px;margin-top:2px;}}
+@media(prefers-reduced-motion:reduce){.t5-overlay *,.t5-overlay *::before,.t5-overlay *::after{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;}}
 </style>
 
-<div class="live-toast-wrap" id="live-toast">
-  <div class="live-toast-border">
-    <div class="live-toast-inner">
-      <span class="live-toast-dot"></span>
-      <div class="live-toast-avatar" id="live-toast-avatar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
-      </div>
-      <div>
-        <div class="live-toast-text" id="live-toast-text">Завантаження…</div>
-        <div class="live-toast-time" id="live-toast-time"></div>
-      </div>
-      <button class="live-toast-close" id="live-toast-close" aria-label="Приховати">✕</button>
+<div class="t5-overlay" id="t5" role="dialog" aria-modal="true" aria-labelledby="t5-title" hidden>
+  <div class="t5-sheet">
+    <div class="t5-head">
+      <div class="t5-confetti" id="t5-confetti"></div>
+      <button type="button" class="t5-close" id="t5-close" aria-label="Закрити">✕</button>
+      <div class="t5-trophy">🏆</div>
+      <div class="t5-title" id="t5-title">Ваш <span class="hl">ТОП-5</span> готовий!</div>
+      <div class="t5-sub" id="t5-sub">Найкращі пропозиції місяця під вашу суму</div>
+    </div>
+    <div class="t5-goal">
+      <div class="t5-goal-row"><span>🎯 Ваш план: 3 заявки</span><span>Відкрито <b id="t5-count">0</b> з 3</span></div>
+      <div class="t5-goal-bar"><div class="t5-goal-fill" id="t5-fill"></div></div>
+      <div class="t5-goal-tip" id="t5-tip">Кожна компанія ухвалює рішення самостійно. Заявки в 2–3 компанії підвищують шанс отримати схвалення хоча б в одній.</div>
+    </div>
+    <div class="t5-list" id="t5-list"></div>
+    <div class="t5-foot">
+      <button type="button" class="t5-next" id="t5-next">Відкрити наступну заявку →</button>
+      <button type="button" class="t5-all" id="t5-all">Переглянути всі пропозиції</button>
+      <p class="t5-disc">TREBA CASH — сервіс порівняння, не кредитор. Рішення про видачу, суму й ставку ухвалює фінустанова після оцінки кредитоспроможності. РРПС — за даними кредиторів; точні умови — у паспорті кредиту.</p>
     </div>
   </div>
 </div>
+<div class="t5-toast" id="t5-toast"></div>
 
 <script>
-(function initLiveToast() {
-  const toast = document.getElementById('live-toast');
-  const textEl = document.getElementById('live-toast-text');
-  const timeEl = document.getElementById('live-toast-time');
-  const avatarEl = document.getElementById('live-toast-avatar');
-  const closeBtn = document.getElementById('live-toast-close');
-  if (!toast) return;
+(function initTop5() {
+  var q = new URLSearchParams(location.search);
+  if (q.get('from') !== 'quiz') return;
 
-  // Якщо людина вже прибрала стрічку цієї сесії — більше не набридаємо
-  if (sessionStorage.getItem('liveToastClosed')) return;
+  // ТОП-20 менеджера PDL (грудень 2026), порядок — за EPC. Оновлювати щомісяця.
+  var TOP5_SOURCE = ['ТвояПозика','Lightcredo','FINX 2','SelfieCredit','Moneyveo','Crypsee','CreditKasa','ШвидкоГроші',
+    'MyCredit','Credit7','Ariba','E-groshi','Creditplus','Funnymoney','Finbert','Rocketmoney','Beecredit','Ewacash','AlexCredit','Нові кредити'];
+  var RAISED = ['Loanplus','SlonCredit','Firstcredit','Prostocredit','CreditKasa','ТвояПозика','ШвидкоГроші','Creditplus','Moneyveo'];
+  var key = function (n) { return String(n || '').toLowerCase().replace(/[\s.]+/g, ''); };
+  var RAISED_K = RAISED.map(key);
 
-  const NAMES = [
-    { n: 'Олена', g: 'f' }, { n: 'Максим', g: 'm' }, { n: 'Ірина', g: 'f' }, { n: 'Андрій', g: 'm' },
-    { n: 'Наталія', g: 'f' }, { n: 'Віталій', g: 'm' }, { n: 'Юлія', g: 'f' }, { n: 'Сергій', g: 'm' },
-    { n: 'Катерина', g: 'f' }, { n: 'Дмитро', g: 'm' }, { n: 'Оксана', g: 'f' }, { n: 'Богдан', g: 'm' },
-    { n: 'Марина', g: 'f' }, { n: 'Олексій', g: 'm' }, { n: 'Тетяна', g: 'f' }, { n: 'Роман', g: 'm' },
-    { n: 'Анастасія', g: 'f' }, { n: 'Владислав', g: 'm' }, { n: 'Вікторія', g: 'f' }, { n: 'Артем', g: 'm' },
-    { n: 'Світлана', g: 'f' }, { n: 'Микола', g: 'm' }, { n: 'Аліна', g: 'f' }, { n: 'Павло', g: 'm' },
-    { n: 'Ганна', g: 'f' }, { n: 'Ігор', g: 'm' }, { n: 'Юрій', g: 'm' }, { n: 'Христина', g: 'f' },
-    { n: 'Денис', g: 'm' }, { n: 'Валентина', g: 'f' }, { n: 'Тарас', g: 'm' }, { n: 'Софія', g: 'f' },
-    { n: 'Олег', g: 'm' }, { n: 'Людмила', g: 'f' }, { n: 'Руслан', g: 'm' }, { n: 'Марія', g: 'f' },
-    { n: 'Іван', g: 'm' }, { n: 'Діана', g: 'f' }, { n: 'Костянтин', g: 'm' }, { n: 'Яна', g: 'f' },
-    { n: 'Євген', g: 'm' }, { n: 'Лілія', g: 'f' }, { n: 'Григорій', g: 'm' }, { n: 'Вадим', g: 'm' },
-    { n: 'Інна', g: 'f' }, { n: 'Станіслав', g: 'm' }, { n: 'Зоя', g: 'f' }, { n: 'Назар', g: 'm' },
-  ];
-  const CITIES = ['Києва', 'Одеси', 'Львова', 'Харкова', 'Дніпра', 'Запоріжжя', 'Вінниці', 'Полтави'];
+  var wantSum = parseInt(q.get('sum'), 10) || 0;
+  var GOAL = { repair:'ремонт', purchase:'покупку', health:'лікування', education:'навчання', unexpected:'непередбачені витрати' };
 
-  // Три типи "дій" — кожна зі своєю іконкою, кольором та узгодженням дієслова за родом
-  const ACTIONS = [
-    {
-      type: 'view',
-      verbM: 'переглянув', verbF: 'переглянула',
-      phrase: (mfo) => `умови <b>${mfo}</b>`,
-      colors: ['#2980b9', '#5dade2'],
-      icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16" y2="16"/>'
-    },
-    {
-      type: 'apply',
-      verbM: 'подав', verbF: 'подала',
-      phrase: (mfo) => `заявку в <b>${mfo}</b>`,
-      colors: ['#f5b942', '#f7c765'],
-      icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12l2 2 4-4"/><line x1="8" y1="7" x2="16" y2="7"/>'
-    },
-    {
-      type: 'receive',
-      verbM: 'отримав', verbF: 'отримала',
-      phrase: (mfo) => `позику в <b>${mfo}</b>`,
-      colors: ['#27ae60', '#2ecc71'],
-      icon: '<rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>'
-    },
-  ];
+  var el = function (id) { return document.getElementById(id); };
+  var overlay = el('t5'), list = el('t5-list');
+  var GOAL_N = 3, opened = {}, picks = [];
 
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function fmt(n) { return new Intl.NumberFormat('uk-UA').format(Math.round(n)); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function color(n) { var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360; return 'hsl(' + h + ',55%,42%)'; }
 
-  function fillToast() {
-    // MFO_DATA — глобальна змінна зі сторінки (живі дані або фолбек),
-    // читаємо в момент показу, щоб завжди брати актуальний список.
-    const pool = (typeof MFO_DATA !== 'undefined' && Array.isArray(MFO_DATA) && MFO_DATA.length > 0)
-      ? MFO_DATA
-      : null;
-    if (!pool) return false;
-
-    const mfo = pick(pool);
-    const person = pick(NAMES);
-    const city = pick(CITIES);
-    const action = pick(ACTIONS);
-    const minutesAgo = Math.floor(Math.random() * 6); // 0-5 хв
-    const timeLabel = minutesAgo === 0 ? 'щойно' : `${minutesAgo} хв тому`;
-    const verb = person.g === 'f' ? action.verbF : action.verbM;
-
-    textEl.innerHTML = `${person.n} з <b>${city}</b> щойно ${verb} ${action.phrase(mfo.name)}`;
-    timeEl.textContent = timeLabel;
-    avatarEl.style.background = `linear-gradient(135deg, ${action.colors[0]}, ${action.colors[1]})`;
-    avatarEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${action.icon}</svg>`;
-    return true;
+  function pick(data) {
+    var byKey = {};
+    data.forEach(function (m) { if (m && m.ref) byKey[key(m.name)] = m; });
+    var pool = TOP5_SOURCE.map(function (n) { return byKey[key(n)]; }).filter(Boolean);
+    var fits = pool.filter(function (m) { return !wantSum || m.sum >= wantSum; });
+    var rest = pool.filter(function (m) { return fits.indexOf(m) === -1; });
+    var out = [], legal = {};
+    fits.concat(rest).forEach(function (m) {
+      if (out.length >= 5) return;
+      var l = key(m.legal || m.name);            // різні фінустанови, без брендів-двійників
+      if (legal[l]) return;
+      legal[l] = 1; out.push(m);
+    });
+    return out;
   }
 
-  let cycleTimer = null;
-  let hideTimer = null;
-
-  function showToast() {
-    if (sessionStorage.getItem('liveToastClosed')) return;
-    if (!fillToast()) return;
-    toast.classList.add('is-visible');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => toast.classList.remove('is-visible'), 5000);
+  function card(m, i) {
+    var logo = m.logo ? (m.logo.indexOf('http') === 0 ? m.logo : '/mfo-logos/' + m.logo) : '';
+    var raised = RAISED_K.indexOf(key(m.name)) !== -1;
+    var badge = i === 0 ? '🔥 Найкращий вибір' : (raised ? '⭐ Вибір TREBA CASH' : '');
+    var rank = i === 0 ? '№1 у вашому ТОП' : '№' + (i + 1);
+    var promo = m.hasZeroBadge && m.goldBadgeText ? '<div class="t5-promo">🎁 ' + esc(m.goldBadgeText) + '</div>' : '';
+    var rrps = (m.rateMin && m.rateMax) ? '<div class="t5-rrps">РРПС: <b>' + fmt(m.rateMin) + '% – ' + fmt(m.rateMax) + '%</b> річних · строк до ' + m.term + ' дн.</div>' : '';
+    return '<div class="t5-card' + (i === 0 ? ' first' : '') + '" data-i="' + i + '" style="animation-delay:' + (0.25 + i * 0.12) + 's">' +
+      '<span class="t5-rank">' + rank + '</span>' +
+      '<div class="t5-top"><div class="t5-logo">' +
+        (logo ? '<img src="' + esc(logo) + '" alt="' + esc(m.name) + '" onerror="this.parentNode.innerHTML=\'<div class=fb style=background:' + color(m.name) + '>' + esc(m.name.slice(0, 2).toUpperCase()) + '</div>\'">' : '') +
+      '</div><div class="t5-name"><b>' + esc(m.name) + '</b><small>Ліцензія НБУ</small></div>' +
+      (badge ? '<span class="t5-badge">' + badge + '</span>' : '') + '</div>' +
+      '<div class="t5-stats"><div><span>Сума</span><b>до ' + fmt(m.sum) + ' ₴</b></div><div><span>Строк</span><b>до ' + m.term + ' дн.</b></div></div>' +
+      promo +
+      '<a class="t5-cta" href="' + esc(m.ref) + '" target="_blank" rel="sponsored nofollow noopener noreferrer" data-i="' + i + '">Подати заявку →</a>' +
+      rrps + '</div>';
   }
 
-  closeBtn.addEventListener('click', () => {
-    toast.classList.remove('is-visible');
-    sessionStorage.setItem('liveToastClosed', '1');
-    clearInterval(cycleTimer);
-  });
+  function toast(t) {
+    var x = el('t5-toast'); x.textContent = t; x.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { x.classList.remove('show'); }, 2600);
+  }
 
-  // перший показ — через 4с після завантаження (даємо людині освоїтись на сторінці),
-  // далі — кожні ~14с новий випадковий кейс
-  setTimeout(showToast, 4000);
-  cycleTimer = setInterval(showToast, 14000);
+  function nextIndex() {
+    for (var i = 0; i < picks.length; i++) if (!opened[i]) return i;
+    return -1;
+  }
+
+  function refresh() {
+    var n = Object.keys(opened).length;
+    el('t5-count').textContent = Math.min(n, GOAL_N);
+    el('t5-fill').style.width = Math.min(100, (n / GOAL_N) * 100) + '%';
+    var nx = nextIndex();
+    list.querySelectorAll('.t5-card').forEach(function (c) {
+      var i = +c.dataset.i;
+      c.classList.toggle('done', !!opened[i]);
+      c.classList.toggle('next', n > 0 && i === nx);
+      if (opened[i]) c.querySelector('.t5-cta').textContent = '✓ Заявку відкрито · відкрити ще раз';
+    });
+    var btn = el('t5-next');
+    btn.hidden = nx === -1;
+    btn.textContent = n === 0 ? 'Почати з №1 →' : (n < GOAL_N ? 'Відкрити заявку №' + (nx + 1) + ' →' : 'Ще одна заявка: №' + (nx + 1) + ' →');
+    if (n === 1) el('t5-tip').textContent = 'Чудовий старт! Додайте ще 2 заявки — так зростає шанс, що хоча б одна компанія погодить потрібну суму.';
+    if (n === 2) el('t5-tip').textContent = 'Залишилась одна заявка до вашого плану 🎯';
+    if (n >= GOAL_N) el('t5-tip').textContent = '🎉 План виконано! Очікуйте рішення від компаній — часто воно приходить уже за кілька хвилин.';
+  }
+
+  function onOpen(i) {
+    var m = picks[i]; if (!m) return;
+    var first = !opened[i];
+    opened[i] = 1;
+    try {
+      if (typeof fbq === 'function') {
+        fbq('trackCustom', 'go_to_offer', { mfo: m.name, source: 'quiz_top5', position: i + 1 });
+        if (first) fbq('track', 'Lead', { content_name: m.name, source: 'quiz_top5' });
+      }
+    } catch (e) {}
+    var n = Object.keys(opened).length;
+    if (first) toast(n < GOAL_N ? '✅ Заявку №' + n + ' відкрито — ще ' + (GOAL_N - n) + ' до плану' : '🎉 3 заявки — план виконано!');
+    refresh();
+  }
+
+  function burst() {
+    var box = el('t5-confetti'), cols = ['#f6c544','#2ecc71','#7dffb0','#fff','#ff8a65'];
+    for (var i = 0; i < 26; i++) {
+      var p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.background = cols[i % cols.length];
+      p.style.animationDelay = (Math.random() * 0.5) + 's';
+      p.style.animationDuration = (1.3 + Math.random() * 0.9) + 's';
+      box.appendChild(p);
+    }
+  }
+
+  function close() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(function () { overlay.hidden = true; }, 350);
+  }
+
+  function open(data) {
+    picks = pick(data);
+    if (!picks.length) return;
+    var goal = GOAL[q.get('goal')];
+    el('t5-sub').textContent = (wantSum ? 'Під суму ' + fmt(wantSum) + ' ₴' : 'Під ваші параметри') + (goal ? ' на ' + goal : '') + ' · з ТОП-20 партнерів цього місяця';
+    list.innerHTML = picks.map(card).join('');
+    list.addEventListener('click', function (e) {
+      var a = e.target.closest('.t5-cta'); if (a) onOpen(+a.dataset.i);
+    });
+    // середня кнопка / Ctrl+клік теж рахуються
+    list.addEventListener('auxclick', function (e) {
+      var a = e.target.closest('.t5-cta'); if (a) onOpen(+a.dataset.i);
+    });
+    el('t5-next').addEventListener('click', function () {
+      var i = nextIndex(); if (i === -1) return;
+      var a = list.querySelector('.t5-cta[data-i="' + i + '"]');
+      a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      a.click();
+    });
+    el('t5-close').addEventListener('click', close);
+    el('t5-all').addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { overlay.classList.add('open'); burst(); }); });
+    refresh();
+    try { if (typeof fbq === 'function') fbq('trackCustom', 'Top5Shown', { count: picks.length }); } catch (e) {}
+  }
+
+  function ready() { return typeof MFO_DATA !== 'undefined' && Array.isArray(MFO_DATA) && MFO_DATA.length && window.__mfoReady; }
+  if (ready()) open(MFO_DATA);
+  else window.addEventListener('mfo-data-ready', function () { open(MFO_DATA); }, { once: true });
 })();
 </script>
 
