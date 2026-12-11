@@ -344,23 +344,25 @@ def promo_block(o):
         fa = f'{a.day:02d}.{a.month:02d}.{a.year}'; fb = f'{b.day:02d}.{b.month:02d}.{b.year}'
         left = (b - TODAY).days
         left_txt = 'Останній день акції' if left == 0 else (f'Залишилось {left} дн.' if left > 0 else '')
+        steps = ''.join(f'<li><b>{i}</b><span>{esc(t)}</span></li>' for i, t in enumerate(p.get('steps', []), 1))
         chips = ''.join(f'<span class="pr-chip">{esc(x)}</span>' for x in p.get('prizes', []))
         fund = f'<span class="pr-meta">💰 Призовий фонд {esc(p["fund"])}</span>' if p.get('fund') else ''
         out.append(f'''<section class="pr-banner" aria-label="Акція {esc(o["name"])}">
   <div class="pr-main">
     <span class="pr-tag">🎁 АКЦІЯ ВІД КРЕДИТОРА</span>
     <h2 class="pr-title">«{esc(p["title"])}»</h2>
+    <p class="pr-pitch">{esc(p.get("pitch") or p["text"])}</p>
+    <ol class="pr-steps">{steps}</ol>
     <div class="pr-metas"><span class="pr-meta">📅 до {fb}</span>{('<span class="pr-meta pr-hot">⏳ ' + left_txt + '</span>') if left_txt else ''}{fund}</div>
     <div class="pr-chips">{chips}</div>
     <a class="pr-btn" href="{esc(o["ref"])}" data-offer="{esc(o["name"])}" data-pos="promo" target="_blank" rel="sponsored nofollow noopener noreferrer">Взяти участь в акції →</a>
   </div>
   <div class="pr-art" aria-hidden="true"><span>🎁</span></div>
-  <p class="pr-text">{esc(p["text"])} Акцію проводить кредитор, а не TREBA CASH: умови участі, призи й терміни (з {fa}) уточнюй на сайті {esc(o["name"])} — вони можуть змінюватися.</p>
 </section>''')
     if not out:
         return ''
     css = '''<style>
-  .pr-banner{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 200px;gap:10px 24px;background:linear-gradient(120deg,#0f5c34 0%,#1e8449 55%,#c0392b 130%);color:#fff;border-radius:26px;padding:30px 36px 22px;margin:22px 0;box-shadow:0 18px 44px rgba(15,92,52,.28)}
+  .pr-banner{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 200px;gap:10px 24px;background:linear-gradient(120deg,#0f5c34 0%,#1e8449 55%,#c0392b 130%);color:#fff;border-radius:26px;padding:30px 36px 30px;margin:22px 0;box-shadow:0 18px 44px rgba(15,92,52,.28)}
   .pr-banner:before{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.08)}
   .pr-banner:after{content:"";position:absolute;right:120px;bottom:-110px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06)}
   .pr-main{position:relative;z-index:1}
@@ -374,8 +376,11 @@ def promo_block(o):
   .pr-btn{display:inline-block;background:linear-gradient(135deg,#f7941d,#ffab40);color:#fff;font-weight:900;font-size:18px;padding:15px 30px;border-radius:16px;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.28)}
   .pr-btn:hover{filter:brightness(1.06)}
   .pr-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center}.pr-art span{font-size:120px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3));transform:rotate(-8deg)}
-  .pr-text{grid-column:1/-1;position:relative;z-index:1;margin:6px 0 0;font-size:13px;line-height:1.55;opacity:.9;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
-  @media(max-width:760px){.pr-banner{grid-template-columns:1fr;padding:22px 18px 18px}.pr-art{display:none}.pr-title{font-size:26px}.pr-btn{display:block;text-align:center}}
+  .pr-pitch{margin:0 0 14px;font-size:18px;line-height:1.5;font-weight:600;max-width:760px}
+  .pr-steps{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+  .pr-steps li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:14px;padding:9px 14px;max-width:340px;font-size:14.5px;line-height:1.35}
+  .pr-steps b{flex:none;width:28px;height:28px;border-radius:50%;background:#ffd54f;color:#5a3b00;display:flex;align-items:center;justify-content:center;font-weight:900}
+  @media(max-width:760px){.pr-banner{grid-template-columns:1fr;padding:22px 18px}.pr-art{display:none}.pr-title{font-size:26px}.pr-btn{display:block;text-align:center}}
 </style>'''
     return css + ''.join(out)
 
