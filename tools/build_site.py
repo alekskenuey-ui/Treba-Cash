@@ -393,26 +393,102 @@ def mfo_page(o, offers, generated):
               + (f' — пошук за кодом ЄДРПОУ <strong>{esc(o["edrpou"])}</strong>.' if o.get('edrpou') else '.')
               + ' Як це зробити покроково — у матеріалі <a href="/propozytsiyi/yak-pereviryty-litsenziyu-mfo/">як перевірити ліцензію МФО</a>.</p>')
 
-    body = f'''  <div class="container"><div class="intro-wide">
+    ref = esc(o["ref"])
+    def cta(label, cls='m-btn', pos=0):
+        return (f'<a class="{cls}" href="{ref}" data-offer="{esc(name)}" data-pos="{pos}" target="_blank" '
+                f'rel="sponsored nofollow noopener noreferrer">{label}</a>')
+    dr = (f'від {pct(o["dmin"])}% на день' if o['dmax'] and o['dmin'] < o['dmax'] else (f'{pct(o["dmax"])}% на день' if o['dmax'] else 'уточнюється'))
+    facts = [('💰', 'Сума', f'до {fmt(o["sum"])} ₴'), ('⏱', 'Строк', f'до {o["term"]} днів'), ('📈', 'Ставка', dr),
+             ('🎁', 'Для нових клієнтів', esc(o.get('goldBadgeText') or 'акція') if promo else 'умови в договорі')]
+    facts_html = ''.join(f'<div class="m-fact"><span class="m-ico">{i_}</span><b>{v}</b><small>{k}</small></div>' for i_, k, v in facts)
+    legal_line = (f'Кредитор: {esc(o["legal"])}' + (f', ЄДРПОУ {esc(o["edrpou"])}' if o.get('edrpou') else '')) if o.get('legal') else 'Реквізити кредитора — нижче на сторінці'
+    benefits = [
+        ('💰', f'Сума до {fmt(o["sum"])} ₴', f'Максимальний ліміт {name}. Скільки саме схвалять, вирішує скоринг кредитора, а новим клієнтам зазвичай дають меншу суму.'),
+        ('⏱', f'Строк до {o["term"]} днів', 'Обирай строк, який зможеш витримати: відсотки нараховуються лише за фактичні дні користування.'),
+        ('🎁', 'Акція для нових клієнтів' if promo else 'Прозора вартість',
+         (f'{esc(o.get("goldBadgeText") or "Акційна ставка")}. Зазвичай діє на першу позику, умови уточнюй у договорі.' if promo
+          else 'Денна ставка за законом не може перевищувати 1%. Повну вартість показує паспорт споживчого кредиту до підписання.')),
+        ('🛡', 'Відкриті реквізити', 'Юридична особа та код ЄДРПОУ вказані на цій сторінці — компанію можна перевірити в реєстрі НБУ за 2 хвилини.'),
+    ]
+    ben_html = ''.join(f'<div class="m-card"><span class="m-ico">{i_}</span><h3>{t}</h3><p>{d_}</p></div>' for i_, t, d_ in benefits)
+    fit = [f'Потрібна сума до {fmt(o["sum"])} ₴ на невеликий строк без візиту у відділення.',
+           'Береш першу позику і хочеш скористатися акційними умовами для нових клієнтів.' if promo else 'Порівнюєш кілька МФО і хочеш бачити умови та реквізити в одному місці.',
+           'Хочеш спершу порахувати переплату, а вже потім подавати заявку — <a href="/kalkulyator-perepaty-mikrokredytu/">калькулятор переплати</a> допоможе.']
+    fit_html = ''.join(f'<li>{x}</li>' for x in fit)
+    steps = [('Перейди на сайт', f'Натисни кнопку — відкриється офіційний сайт {esc(name)}.'),
+             ('Заповни заявку', 'Вкажи дані та картку, на яку потрібні кошти. Умови договору перевір до підписання.'),
+             ('Отримай рішення', 'Кредитор повідомить про рішення, а у разі схвалення — перерахує кошти на картку.')]
+    steps_html = ''.join(f'<div class="m-step"><span class="m-num">{n_}</span><h3>{t}</h3><p>{d_}</p></div>' for n_, (t, d_) in enumerate(steps, 1))
+    css = '''<style>
+  .m-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .m-hero{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;background:#fff;border-radius:26px;box-shadow:0 16px 46px rgba(30,39,46,.08);border:1px solid rgba(39,174,96,.12);padding:34px 38px;margin:26px 0}
+  .m-hero h2{margin:0 0 10px;font-size:26px;line-height:1.2}
+  .m-lead{font-size:17px;line-height:1.55;color:#2c3a34;margin:0 0 18px}
+  .m-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}
+  .m-fact{background:rgba(39,174,96,.08);border-radius:16px;padding:14px 12px;text-align:center;display:flex;flex-direction:column;gap:4px}
+  .m-fact b{font-size:16px;line-height:1.25}.m-fact small{color:#5a6b64;font-size:12px}
+  .m-ico{font-size:24px;line-height:1}
+  .m-btn{display:inline-block;text-align:center;background:linear-gradient(90deg,#f7941d,#ffab40);color:#fff!important;font-weight:900;font-size:17px;padding:16px 34px;border-radius:14px;text-decoration:none;box-shadow:0 10px 24px rgba(247,148,29,.38);transition:transform .15s}
+  .m-btn:hover{transform:translateY(-2px)}
+  .m-note{font-size:12px;color:#6b7b74;margin:12px 0 0;line-height:1.45}
+  .m-side{background:linear-gradient(160deg,#f4f9f6,#e3f5ea);border-radius:22px;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+  .m-side img{max-width:220px;max-height:90px;object-fit:contain;background:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .m-side .m-big{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:900;color:#1e8449}
+  .m-side small{color:#4a5b54}
+  .m-badge{display:inline-block;background:#fff7e6;border:1px solid #f5a623;color:#9a5b00;font-weight:800;font-size:12px;padding:5px 12px;border-radius:20px}
+  .m-sec{margin:34px 0}.m-sec>h2{font-size:26px;margin:0 0 16px}
+  .m-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .m-card{background:#fff;border:1px solid rgba(39,174,96,.14);border-radius:20px;padding:22px;box-shadow:0 8px 24px rgba(30,39,46,.05)}
+  .m-card h3{margin:10px 0 8px;font-size:17px}.m-card p{margin:0;color:#4a5b54;line-height:1.5;font-size:15px}
+  .m-two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .m-box{background:#fff;border:1px solid rgba(39,174,96,.14);border-radius:22px;padding:28px 30px;box-shadow:0 8px 24px rgba(30,39,46,.05)}
+  .m-box h2{margin-top:0;font-size:22px}
+  .m-fit{margin:0;padding-left:20px}.m-fit li{margin:8px 0;line-height:1.5}
+  .m-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .m-step{background:#fff;border-radius:20px;padding:24px;border:1px solid rgba(39,174,96,.14);box-shadow:0 8px 24px rgba(30,39,46,.05)}
+  .m-num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#27ae60;color:#fff;font-weight:900;align-items:center;justify-content:center;margin-bottom:8px}
+  .m-step h3{margin:6px 0}.m-step p{margin:0;color:#4a5b54;line-height:1.5}
+  .m-band{background:linear-gradient(135deg,#1e8449,#27ae60);color:#fff;border-radius:26px;padding:34px 38px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:34px 0}
+  .m-band h2{margin:0 0 6px;color:#fff;font-size:26px}.m-band p{margin:0;opacity:.92}
+  .m-sticky{display:none}
+  @media(max-width:900px){.m-hero{grid-template-columns:1fr;padding:24px 18px}.m-grid4{grid-template-columns:1fr 1fr}.m-two,.m-steps{grid-template-columns:1fr}.m-band{flex-direction:column;align-items:flex-start;padding:26px 20px}.m-facts{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.m-wrap{padding:0 14px}.m-grid4{grid-template-columns:1fr}.m-btn{display:block;width:100%}
+    .m-sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px;background:rgba(255,255,255,.96);box-shadow:0 -6px 20px rgba(0,0,0,.12)}.m-sticky .m-btn{padding:13px;font-size:16px}body{padding-bottom:70px}}
+</style>'''
+    body = f'''{css}
+  <div class="m-wrap">
     {notice}
+    <section class="m-hero" aria-label="Коротко про {esc(name)}">
+      <div>
+        <h2>Кредит у {esc(name)}: умови, ставка та як отримати</h2>
+        <p class="m-lead">{esc(name)} видає онлайн-кредити на картку до {fmt(o["sum"])} ₴ на строк до {o["term"]} днів. {esc(badge(o))}. Умови з фіду партнерської мережі, оновлено {esc(generated[:10])}.</p>
+        <div class="m-facts">{facts_html}</div>
+        {cta(f'Отримати гроші в {esc(name)}')}
+        <p class="m-note">🏷️ Партнерське посилання: TREBA CASH може отримати винагороду від кредитора, на ваші умови це не впливає. {legal_line}.</p>
+      </div>
+      <div class="m-side">
+        <img src="{esc(o["logo"])}" alt="{esc(name)}" width="220" height="90" onerror="this.style.display='none'">
+        {('<span class="m-badge">🎁 ' + esc(o.get("goldBadgeText") or "Акція для нових клієнтів") + '</span>') if promo else ''}
+        <div class="m-big">до {fmt(o["sum"])} ₴</div>
+        <small>максимальна сума · строк до {o["term"]} днів</small>
+        {cta('Подати заявку', 'm-btn', 1)}
+      </div>
+    </section>
     {promo_block(o)}
-    <p class="lead">{esc(name)} — онлайн-кредит на картку до {fmt(o["sum"])} ₴ на строк до {o["term"]} днів. {esc(badge(o))}. Нижче — актуальні умови з фіду партнерської мережі (оновлено {esc(generated[:10])}), реквізити кредитора та приклад розрахунку вартості.</p>
-    <p style="margin-top:14px"><a class="offer-btn" style="display:inline-block;max-width:320px" href="{esc(o["ref"])}" data-offer="{esc(name)}" data-pos="0" target="_blank" rel="sponsored nofollow noopener noreferrer">Перейти на сайт {esc(name)}</a></p>
-  </div></div>
-  <div class="article-wrap"><article class="article">
-    <h2>Умови кредиту {esc(name)}</h2>
-    {kv}
-    <h2>Скільки коштує кредит у {esc(name)}</h2>
-    <p>Відсотки нараховуються за фактичні дні користування: сума × денна ставка × кількість днів. Приклади для {fmt(ex_sum)} ₴ на {ex_days} днів:</p>
-    {cost_html}
-    <p>Це орієнтир. Точну ставку, реальну річну процентну ставку (РРПС) і суму до повернення показує паспорт споживчого кредиту — його кредитор зобовʼязаний надати до підписання договору. Що в ньому шукати — у матеріалі <a href="/blog/pasport-spozhyvchogo-kredytu/">паспорт споживчого кредиту</a>.</p>
-    <h2>Як перевірити {esc(name)}</h2>
-    {verify}
-    {group}
-    <h2>Якщо {esc(name)} відмовила</h2>
-    <p>Кожна МФО має власний скоринг, тому відмова в одній компанії не означає відмову в іншій. Подай заявку в 2–3 МФО зі схожими умовами — нижче вони підібрані за сумою та строком. Але не бери кілька позик одночасно, якщо не впевнений, що повернеш усі. Чому відмовляють і що змінити — у матеріалі <a href="/propozytsiyi/chomu-mfo-vidmovlyayut-v-kredyti/">чому МФО відмовляють у кредиті</a>.</p>
-  </article></div>
-{offers_section(similar(o, offers), f'Схожі на {name} пропозиції')}'''
+    <section class="m-sec"><h2>Переваги {esc(name)}</h2><div class="m-grid4">{ben_html}</div></section>
+    <section class="m-sec m-two">
+      <div class="m-box"><h2>Кому підходить {esc(name)}</h2><ul class="m-fit">{fit_html}</ul></div>
+      <div class="m-box"><h2>Скільки коштує кредит</h2><p>Відсотки нараховуються за фактичні дні: сума × денна ставка × кількість днів. Приклади для {fmt(ex_sum)} ₴ на {ex_days} днів:</p>{cost_html}<p style="font-size:14px;color:#5a6b64">Це орієнтир. Точну ставку, РРПС і суму до повернення показує паспорт споживчого кредиту до підписання договору. Порахуй свій варіант у <a href="/kalkulyator-perepaty-mikrokredytu/">калькуляторі переплати</a>.</p></div>
+    </section>
+    <section class="m-sec"><h2>Як отримати кредит у {esc(name)}: 3 кроки</h2><div class="m-steps">{steps_html}</div></section>
+    <section class="m-band"><div><h2>Готові подати заявку?</h2><p>Перейди на офіційний сайт {esc(name)} і дізнайся рішення онлайн. Перед підписанням уважно прочитай договір.</p></div>{cta(f'Перейти на сайт {esc(name)}', 'm-btn', 2)}</section>
+    <section class="m-sec m-two">
+      <div class="m-box"><h2>Умови кредиту {esc(name)}</h2>{kv}</div>
+      <div class="m-box"><h2>Як перевірити {esc(name)}</h2>{verify}{group}<h2 style="margin-top:22px">Якщо {esc(name)} відмовила</h2><p>Кожна МФО має власний скоринг, тому відмова в одній компанії не означає відмову в іншій. Подай заявку в 2–3 МФО зі схожими умовами — вони підібрані нижче. Не бери кілька позик одночасно, якщо не впевнений, що повернеш усі. Чому відмовляють і що змінити — у матеріалі <a href="/propozytsiyi/chomu-mfo-vidmovlyayut-v-kredyti/">чому МФО відмовляють у кредиті</a>.</p></div>
+    </section>
+  </div>
+{offers_section(similar(o, offers), f'Схожі на {name} пропозиції')}
+  <div class="m-sticky">{cta(f'Отримати гроші в {esc(name)}', 'm-btn', 3)}</div>'''
     faqs = [(f'Хто кредитор {name}?', f'{esc(o.get("legal") or "Дані про юридичну особу уточнюються")}' + (f', код ЄДРПОУ {esc(o["edrpou"])}.' if o.get('edrpou') else '.')),
             (f'Яку максимальну суму дає {name}?', f'До {fmt(o["sum"])} ₴. Новим клієнтам МФО часто схвалює меншу суму, а ліміт збільшує після вчасного повернення.'),
             (f'На який строк можна взяти кредит у {name}?', f'До {o["term"]} днів за поточними умовами.')]
@@ -430,9 +506,9 @@ def mfo_page(o, offers, generated):
     desc = (f'Кредит онлайн у {name} до {fmt(o["sum"])} ₴ на {o["term"]} днів на картку. '
             + ('Акція для нових клієнтів. ' if promo else '')
             + 'Умови, приклад розрахунку та реквізити кредитора.')
-    return page(f'/mfo/{o["slug"]}/', title, desc, f'{name}: умови кредиту онлайн, ставки та реквізити',
-                f'Оновлено {esc(generated[:10])} з даних партнерської мережі', [('Головна', '/'), ('Усі МФО', '/mfo/'), (name, None)],
-                body, faqs, label='Огляд МФО',
+    return page(f'/mfo/{o["slug"]}/', title, desc, f'{name}: кредит онлайн до {fmt(o["sum"])} ₴ на карту',
+                f'Умови, ставка{" та акція для нових клієнтів" if promo else ""}, реквізити кредитора. Оновлено {esc(generated[:10])}', [('Головна', '/'), ('Усі МФО', '/mfo/'), (name, None)],
+                body, faqs, label='Кредит онлайн',
                 robots='index, follow, max-image-preview:large' if BRAND_PAGES_INDEX else 'noindex, follow')
 
 
