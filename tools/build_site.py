@@ -42,7 +42,7 @@ SUM_FILTER = {'propozytsiyi/kredyt-na-5000-grn/': 5000, 'propozytsiyi/kredyt-na-
 SHELL = 'propozytsiyi/kredyt-cherez-diyu/index.html'   # сторінка-оболонка для генерованих сторінок
 # Брендовий трафік: поки менеджер PDL-Profit не підтвердив, що органіка по бренду дозволена,
 # сторінки /mfo/<бренд>/ закриті від індексу. Щоб відкрити — постав True.
-BRAND_PAGES_INDEX = False
+BRAND_PAGES_INDEX = True
 LEGAL_DAILY_MAX = 1.0   # % на день, Закон №3498-IX (з 20.08.2024)
 
 esc = lambda s: html.escape(str(s if s is not None else ''), quote=True)
@@ -397,11 +397,16 @@ def mfo_page(o, offers, generated):
         faqs.append((f'Чи є в {name} акція для нових клієнтів?', f'Так: {esc(o.get("goldBadgeText") or "акційна ставка")}. Акція зазвичай діє лише на першу позику та обмежена за строком — уточнюй у договорі.'))
     if o['slug'] == 'treba':
         faqs.append(('Чи TREBA CASH — це Treba?', 'Ні. TREBA CASH — незалежний сервіс порівняння МФО. З питань кабінету, погашення чи боргу звертайся безпосередньо до кредитора.'))
-    title = f'{name}: умови кредиту, ставки та реквізити кредитора | TREBA CASH'
+    # 11.12.2026: менеджер PDL підтвердив — бренд у SEO title/description дозволений (реклама на ці сторінки не йде)
+    tail_t = 'акція для нових' if promo else 'умови та ставки'
+    title = f'{name}: кредит онлайн до {fmt(o["sum"])} ₴ на карту. {tail_t[0].upper() + tail_t[1:]} | TREBA CASH'
     if len(title) > 70:
-        title = f'{name}: умови кредиту та реквізити | TREBA CASH'
-    desc = (f'{name} — кредит онлайн до {fmt(o["sum"])} ₴ на {o["term"]} днів. Ставки, приклад розрахунку, '
-            f'юридична особа та ЄДРПОУ, як перевірити в реєстрі НБУ і схожі пропозиції.')
+        title = f'{name}: кредит онлайн до {fmt(o["sum"])} ₴ на карту | TREBA CASH'
+    if len(title) > 70:
+        title = f'{name}: кредит онлайн на карту | TREBA CASH'
+    desc = (f'Кредит онлайн у {name} до {fmt(o["sum"])} ₴ на {o["term"]} днів на картку. '
+            + ('Акція для нових клієнтів. ' if promo else '')
+            + 'Умови, приклад розрахунку та реквізити кредитора.')
     return page(f'/mfo/{o["slug"]}/', title, desc, f'{name}: умови кредиту онлайн, ставки та реквізити',
                 f'Оновлено {esc(generated[:10])} з даних партнерської мережі', [('Головна', '/'), ('Усі МФО', '/mfo/'), (name, None)],
                 body, faqs, label='Огляд МФО',
@@ -422,7 +427,7 @@ def mfo_index(offers, generated):
     return page('/mfo/', 'Каталог МФО: умови, ставки та кредитор кожного бренду | TREBA CASH',
                 f'Каталог {len(offers)} МФО: максимальна сума, строк, денна ставка та юридична особа кредитора. Повні умови й реквізити кожної компанії.',
                 f'Усі МФО каталогу TREBA CASH: умови та кредитори', 'Таблиця оновлюється щодня з даних партнерської мережі.',
-                [('Головна', '/'), ('Усі МФО', None)], body, label='Каталог', robots='noindex, follow')
+                [('Головна', '/'), ('Усі МФО', None)], body, label='Каталог', robots='index, follow, max-image-preview:large')
 
 
 def requisites_page(offers, generated):
