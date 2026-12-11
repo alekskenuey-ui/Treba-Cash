@@ -424,7 +424,7 @@ def mfo_page(o, offers, generated):
     if o['slug'] == 'treba':
         notice = ('<div class="notice"><strong>Важливо:</strong> TREBA CASH — незалежний сервіс порівняння МФО і не є компанією Treba '
                   'чи її кредитором. Ми не маємо доступу до твого особистого кабінету, договору чи боргу. З питань погашення, '
-                  'продовження, прострочення чи особистого кабінету звертайся безпосередньо до кредитора за реквізитами нижче.</div>')
+                  'продовження, прострочення чи особистого кабінету звертайся безпосередньо до кредитора за реквізитами на цій сторінці.</div>')
 
     verify = (f'<p>Перед заявкою перевір, що {esc(o.get("legal") or "кредитор")} є в '
               f'<a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">Державному реєстрі фінансових установ НБУ</a>'
@@ -488,6 +488,7 @@ def mfo_page(o, offers, generated):
   .m-step h3{margin:6px 0}.m-step p{margin:0;color:#4a5b54;line-height:1.5}
   .m-band{background:linear-gradient(135deg,#1e8449,#27ae60);color:#fff;border-radius:26px;padding:34px 38px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:34px 0}
   .m-band h2{margin:0 0 6px;color:#fff;font-size:26px}.m-band p{margin:0;opacity:.92}
+  .m-foot-notice{margin-top:30px}
   .m-sticky{display:none}
   @media(max-width:900px){.m-hero{grid-template-columns:1fr;padding:24px 18px}.m-grid4{grid-template-columns:1fr 1fr}.m-two,.m-steps{grid-template-columns:1fr}.m-band{flex-direction:column;align-items:flex-start;padding:26px 20px}.m-facts{grid-template-columns:1fr 1fr}}
   @media(max-width:560px){.m-wrap{padding:0 14px}.m-grid4{grid-template-columns:1fr}.m-btn{display:block;width:100%}
@@ -495,7 +496,6 @@ def mfo_page(o, offers, generated):
 </style>'''
     body = f'''{css}
   <div class="m-wrap">
-    {notice}
     {promo_block(o)}
     <section class="m-hero" aria-label="Коротко про {esc(name)}">
       <div>
@@ -523,6 +523,7 @@ def mfo_page(o, offers, generated):
       <div class="m-box"><h2>Умови кредиту {esc(name)}</h2>{kv}</div>
       <div class="m-box"><h2>Як перевірити {esc(name)}</h2>{verify}{group}<h2 style="margin-top:22px">Якщо {esc(name)} відмовила</h2><p>Кожна МФО має власний скоринг, тому відмова в одній компанії не означає відмову в іншій. Подай заявку в 2–3 МФО зі схожими умовами — вони підібрані нижче. Не бери кілька позик одночасно, якщо не впевнений, що повернеш усі. Чому відмовляють і що змінити — у матеріалі <a href="/propozytsiyi/chomu-mfo-vidmovlyayut-v-kredyti/">чому МФО відмовляють у кредиті</a>.</p></div>
     </section>
+    <div class="m-foot-notice">{notice}</div>
     <p class="m-note m-foot">🏷️ Партнерське посилання: TREBA CASH може отримати винагороду від кредитора, на ваші умови це не впливає. {legal_line}.</p>
   </div>
 {offers_section(similar(o, offers), f'Схожі на {name} пропозиції')}
