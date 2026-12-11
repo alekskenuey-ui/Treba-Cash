@@ -552,43 +552,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         document.getElementById('offers-grid').innerHTML = '<p class="offers-loading">Не вдалося завантажити — <a class="hl" href="/porivnyannya-mfo/">переглянь пропозиції тут</a></p>';
       });
   })();
-
-  /* ===== Auto-scroll to offers section on page load =====
-     - Fires once, on window.onload, after a 500ms delay so content has rendered.
-     - Uses a custom eased scroll via requestAnimationFrame instead of the native
-       smooth scrollIntoView, which feels abrupt.
-     - Accounts for the fixed header height so the section isn't hidden under it. */
-  (function() {
-    function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-
-    function smoothScrollTo(targetY, duration) {
-      const startY = window.pageYOffset;
-      const distance = targetY - startY;
-      const startTime = performance.now();
-
-      function step(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = easeInOutQuad(progress);
-        window.scrollTo(0, startY + distance * eased);
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        }
-      }
-      requestAnimationFrame(step);
-    }
-
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        const target = document.querySelector('.offers-title') || document.getElementById('offers-grid'); // старт від заголовка «Усі актуальні пропозиції»
-        const header = document.getElementById('main-header');
-        if (!target) return;
-        const headerOffset = header ? header.offsetHeight : 68;
-        const targetY = target.getBoundingClientRect().top + window.pageYOffset - headerOffset - 12;
-        smoothScrollTo(Math.max(targetY, 0), 900);
-      }, 500);
-    });
-  })();
 </script>
 <script src="/assets/js/xmas.js" defer></script>
 
