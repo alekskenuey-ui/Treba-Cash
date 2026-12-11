@@ -323,10 +323,35 @@ def offers_section(cards, title='Схожі пропозиції', note=''):
   </div>'''
 
 
-def similar(o, offers, n=6):
+def _similar_base(o, offers, n=6):
     others = [x for x in offers if x['name'] != o['name']]
     others.sort(key=lambda x: (abs(x['sum'] - o['sum']) / max(o['sum'], 1) + abs(x['term'] - o['term']) / 365, x['pos']))
     return others[:n]
+
+
+_SIM_CACHE = {}
+
+
+def similar(o, offers, n=6, extra=2):
+    """6 найближчих за сумою/строком + `extra` офери з найменшою кількістю вхідних посилань
+    (вирівнює внутрішню перелінковку: рідко «схожі» бренди теж отримують вхідні)."""
+    key = tuple(x['name'] for x in offers)
+    if key not in _SIM_CACHE:
+        base = {x['name']: _similar_base(x, offers, n) for x in offers}
+        inbound = {x['name']: 0 for x in offers}
+        for lst in base.values():
+            for t in lst:
+                inbound[t['name']] += 1
+        res = {}
+        for x in sorted(offers, key=lambda z: z['pos']):
+            have = {t['name'] for t in base[x['name']]} | {x['name']}
+            pool = sorted((t for t in offers if t['name'] not in have), key=lambda t: (inbound[t['name']], t['pos']))
+            add = pool[:extra]
+            for t in add:
+                inbound[t['name']] += 1
+            res[x['name']] = base[x['name']] + add
+        _SIM_CACHE[key] = res
+    return _SIM_CACHE[key][o['name']]
 
 
 def promo_block(o):
