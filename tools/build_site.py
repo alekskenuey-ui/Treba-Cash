@@ -355,7 +355,7 @@ def promo_block(o):
     <ol class="pr-steps">{steps}</ol>
     <div class="pr-metas"><span class="pr-meta">📅 до {fb}</span>{('<span class="pr-meta pr-hot">⏳ ' + left_txt + '</span>') if left_txt else ''}{fund}</div>
     <div class="pr-chips">{chips}</div>
-    <a class="pr-btn" href="{esc(o["ref"])}" data-offer="{esc(o["name"])}" data-pos="promo" target="_blank" rel="sponsored nofollow noopener noreferrer">Отримати гроші та взяти участь в акції →</a>
+    <a class="pr-btn" href="{esc(o["ref"])}" data-offer="{esc(o["name"])}" data-pos="promo" target="_blank" rel="sponsored nofollow noopener noreferrer">Оформити кредит і взяти участь →</a>
   </div>
   <div class="pr-art" aria-hidden="true"><span>🎁</span></div>
 </section>''')
