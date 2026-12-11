@@ -430,6 +430,8 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
   }
   .chip:hover { border-color: rgba(39,174,96,0.5); }
   .chip.on { border-color: var(--green); background: #effbf3; color: var(--green-dark); }
+  #dayChips { flex-wrap: nowrap; gap: 6px; }
+  #dayChips .chip { flex: 1 1 0; padding: 8px 2px; font-size: 12.5px; white-space: nowrap; }
 
   /* ===== BUTTONS ===== */
   .btn-main, .btn-pulse {
@@ -745,14 +747,21 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
 
     <!-- STEP 3: TERM -->
     <section class="step" id="step3">
-      <h2 class="step-title">За який час зручно повернути?</h2>
-      <p class="step-sub">Довший строк — менший платіж, але більша загальна вартість. Оберіть свій баланс.</p>
-      <div class="opts">
-        <button type="button" class="opt" data-term="30" onclick="selectTerm(this)"><span class="ico">⏱</span><span class="txt">Від тижня до 3 місяців<small>коротко і без довгих зобов'язань</small></span><span class="tag">Часто обирають</span></button>
-        <button type="button" class="opt" data-term="120" onclick="selectTerm(this)"><span class="ico">📅</span><span class="txt">3–4 місяці<small>швидше закрити зобов'язання</small></span><span class="arrow">→</span></button>
-        <button type="button" class="opt" data-term="180" onclick="selectTerm(this)"><span class="ico">🗓</span><span class="txt">Півроку<small>баланс платежу і переплати</small></span><span class="arrow">→</span></button>
-        <button type="button" class="opt" data-term="365" onclick="selectTerm(this)"><span class="ico">📆</span><span class="txt">До 12 місяців<small>найменший щомісячний платіж</small></span><span class="arrow">→</span></button>
+      <h2 class="step-title">На який термін* вам потрібні кошти?</h2>
+      <p class="step-sub">Довший строк — менший платіж, але більша загальна вартість.</p>
+      <div class="amount-box">
+        <span class="amt-val" id="val-days">30 днів</span>
+        <input type="range" min="1" max="365" step="1" value="30" id="slide-days" class="tc-range-input" aria-label="Термін у днях">
+        <div class="range-minmax"><span>1 день</span><span>365 днів</span></div>
       </div>
+      <div class="chips" id="dayChips">
+        <button type="button" class="chip" data-v="14">14 дн.</button>
+        <button type="button" class="chip on" data-v="30">30 дн.</button>
+        <button type="button" class="chip" data-v="90">90 дн.</button>
+        <button type="button" class="chip" data-v="180">180 дн.</button>
+        <button type="button" class="chip" data-v="365">365 дн.</button>
+      </div>
+      <button type="button" class="btn-main" onclick="confirmTerm()">Далі →</button>
     </section>
 
     <!-- STEP 4: EMPLOYMENT STATUS -->
@@ -921,12 +930,28 @@ src="https://www.facebook.com/tr?id=1667232161545034&ev=PageView&noscript=1"
   chips.forEach(c => c.addEventListener('click', () => { slideAmt.value = c.dataset.v; updateAmt(); }));
   updateAmt();
 
-  // STEP 3
-  function selectTerm(btn) {
-    markSelected(btn, '#step3 .opt');
-    quizAnswers.term = parseInt(btn.dataset.term, 10);
-    setTimeout(() => goStep(4), 220);
+  // STEP 3: TERM SLIDER + CHIPS
+  const slideDays = document.getElementById('slide-days');
+  const valDays = document.getElementById('val-days');
+  const dayChips = document.querySelectorAll('#dayChips .chip');
+  function fmtDays(n) {
+    const m10 = n % 10, m100 = n % 100;
+    let w = 'днів';
+    if (!(m100 >= 11 && m100 <= 14)) { if (m10 === 1) w = 'день'; else if (m10 >= 2 && m10 <= 4) w = 'дні'; }
+    return n + ' ' + w;
   }
+  function updateDays() {
+    const d = parseInt(slideDays.value, 10);
+    quizAnswers.term = d;
+    valDays.textContent = fmtDays(d);
+    const pct = ((d - slideDays.min) / (slideDays.max - slideDays.min)) * 100;
+    slideDays.style.setProperty('--pct', pct.toFixed(1) + '%');
+    dayChips.forEach(c => c.classList.toggle('on', parseInt(c.dataset.v, 10) === d));
+  }
+  slideDays.addEventListener('input', updateDays);
+  dayChips.forEach(c => c.addEventListener('click', () => { slideDays.value = c.dataset.v; updateDays(); }));
+  updateDays();
+  function confirmTerm() { updateDays(); goStep(4); }
 
   // STEP 4
   function selectStatus(btn) {
