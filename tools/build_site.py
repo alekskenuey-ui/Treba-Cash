@@ -464,7 +464,6 @@ def mfo_page(o, offers, generated):
         <p class="m-lead">{esc(name)} видає онлайн-кредити на картку до {fmt(o["sum"])} ₴ на строк до {o["term"]} днів. {esc(badge(o))}. Умови з фіду партнерської мережі, оновлено {esc(generated[:10])}.</p>
         <div class="m-facts">{facts_html}</div>
         {cta(f'Отримати гроші в {esc(name)}')}
-        <p class="m-note">🏷️ Партнерське посилання: TREBA CASH може отримати винагороду від кредитора, на ваші умови це не впливає. {legal_line}.</p>
       </div>
       <div class="m-side">
         <img src="{esc(o["logo"])}" alt="{esc(name)}" width="220" height="90" onerror="this.style.display='none'">
@@ -486,6 +485,7 @@ def mfo_page(o, offers, generated):
       <div class="m-box"><h2>Умови кредиту {esc(name)}</h2>{kv}</div>
       <div class="m-box"><h2>Як перевірити {esc(name)}</h2>{verify}{group}<h2 style="margin-top:22px">Якщо {esc(name)} відмовила</h2><p>Кожна МФО має власний скоринг, тому відмова в одній компанії не означає відмову в іншій. Подай заявку в 2–3 МФО зі схожими умовами — вони підібрані нижче. Не бери кілька позик одночасно, якщо не впевнений, що повернеш усі. Чому відмовляють і що змінити — у матеріалі <a href="/propozytsiyi/chomu-mfo-vidmovlyayut-v-kredyti/">чому МФО відмовляють у кредиті</a>.</p></div>
     </section>
+    <p class="m-note m-foot">🏷️ Партнерське посилання: TREBA CASH може отримати винагороду від кредитора, на ваші умови це не впливає. {legal_line}.</p>
   </div>
 {offers_section(similar(o, offers), f'Схожі на {name} пропозиції')}
   <div class="m-sticky">{cta(f'Отримати гроші в {esc(name)}', 'm-btn', 3)}</div>'''
@@ -512,20 +512,70 @@ def mfo_page(o, offers, generated):
                 robots='index, follow, max-image-preview:large' if BRAND_PAGES_INDEX else 'noindex, follow')
 
 
+def top3_today(offers):
+    """ТОП-3 за EPC з ТОП-20 менеджера PDL на поточний місяць (VITRINE_TOP20); тих, кого немає у фіді, пропускаємо."""
+    by = {o['name']: o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN}
+    ranked = sorted((n for n in VITRINE_TOP20 if n in by), key=lambda n: -VITRINE_TOP20[n][0])
+    return [by[n] for n in ranked[:3]]
+
+
 def mfo_index(offers, generated):
     rows = ''.join(f'<tr><td><a href="/mfo/{o["slug"]}/">{esc(o["name"])}</a></td><td>до {fmt(o["sum"])} ₴</td><td>до {o["term"]} дн.</td>'
                    f'<td>{"від " + pct(o["dmin"]) + "%" if o["dmax"] else "—"}</td><td>{esc(o.get("legal") or "—")}</td></tr>' for o in offers)
-    body = f'''  <div class="container"><div class="intro-wide">
-    <p class="lead">Каталог {len(offers)} МФО, з якими працює TREBA CASH: максимальна сума, строк, мінімальна денна ставка та юридична особа кредитора. Натисни на назву, щоб побачити повні умови, приклад розрахунку та реквізити.</p>
-  </div></div>
+    top = top3_today(offers)
+    promo_n = sum(1 for o in offers if str(o.get('hasZeroBadge')).lower() == 'true')
+    max_sum = max(o['sum'] for o in offers)
+
+    def top_card(o, i):
+        ref = esc(o['ref'])
+        dr = f'від {pct(o["dmin"])}% на день' if o['dmax'] else 'уточнюється'
+        return (f'<div class="c-top"><div class="c-rank">{i}</div>'
+                f'<div class="c-logo"><img src="{esc(o["logo"])}" alt="{esc(o["name"])}" width="150" height="60" onerror="this.style.display=\'none\'"></div>'
+                f'<div class="c-badge">{esc(badge(o))}</div>'
+                f'<ul class="c-facts"><li>Сума <b>до {fmt(o["sum"])} ₴</b></li><li>Строк <b>до {o["term"]} днів</b></li><li>Ставка <b>{dr}</b></li></ul>'
+                f'<a class="c-btn" href="{ref}" data-offer="{esc(o["name"])}" data-pos="{i}" target="_blank" rel="sponsored nofollow noopener noreferrer">Отримати гроші</a>'
+                f'<a class="c-more" href="/mfo/{o["slug"]}/">Умови {esc(o["name"])}</a></div>')
+    top_html = ''.join(top_card(o, i) for i, o in enumerate(top, 1))
+    css = '''<style>
+  .c-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .c-hero{background:linear-gradient(135deg,#fff,#eefaf2);border:1px solid rgba(39,174,96,.18);border-radius:28px;padding:34px 40px;margin:28px 0;box-shadow:0 14px 40px rgba(30,39,46,.08);display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center}
+  .c-hero h2{margin:0 0 10px;font-size:28px}.c-hero p{margin:0;color:#4a5b54;line-height:1.6;font-size:17px}
+  .c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .c-stat{background:#fff;border-radius:18px;padding:16px 10px;text-align:center;border:1px solid rgba(39,174,96,.16)}
+  .c-stat b{display:block;font-size:26px;color:#1e8449}.c-stat small{color:#5b6b64}
+  .c-h{font-size:26px;margin:34px 0 6px}.c-sub{color:#5b6b64;margin:0 0 18px}
+  .c-tops{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:14px 0 46px}
+  .c-top{position:relative;background:#fff;border:2px solid #f5a623;border-radius:24px;padding:26px 22px 22px;box-shadow:0 14px 34px rgba(245,166,35,.16);text-align:center}
+  .c-rank{position:absolute;top:-16px;left:20px;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f7941d,#ffab40);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .c-logo{height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}.c-logo img{max-height:60px;max-width:170px;object-fit:contain}
+  .c-badge{display:inline-block;background:#fff7e6;color:#8a5a00;border:1px solid #f5a623;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
+  .c-facts{list-style:none;margin:0 0 16px;padding:0;text-align:left}.c-facts li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.1)}
+  .c-btn{display:block;background:linear-gradient(135deg,#f7941d,#ffab40);color:#fff;font-weight:800;padding:14px;border-radius:14px;text-decoration:none;box-shadow:0 8px 20px rgba(247,148,29,.3)}
+  .c-more{display:inline-block;margin-top:10px;font-size:14px}
+  .c-note{font-size:12.5px;color:#6b7a73;margin:26px 0 0;line-height:1.5}
+  @media(max-width:900px){.c-hero{grid-template-columns:1fr;padding:24px 18px}.c-tops{grid-template-columns:1fr}.c-wrap{padding:0 14px}}
+</style>'''
+    body = f'''{css}
+  <div class="c-wrap">
+    <section class="c-hero">
+      <div><h2>Знайди МФО під свою суму та строк</h2>
+        <p>Каталог {len(offers)} МФО, з якими працює TREBA CASH: сума до {fmt(max_sum)} ₴, перша позика в багатьох під акційну ставку. Обери компанію, порівняй умови й подай заявку в 2–3 МФО, щоб збільшити шанс отримати гроші.</p></div>
+      <div class="c-stats"><div class="c-stat"><b>{len(offers)}</b><small>МФО в каталозі</small></div><div class="c-stat"><b>{promo_n}</b><small>з акцією для нових</small></div><div class="c-stat"><b>до {fmt(max_sum)} ₴</b><small>максимум</small></div></div>
+    </section>
+    <h2 class="c-h">🔥 ТОП-3 пропозиції сьогодні</h2>
+    <p class="c-sub">Три МФО з найвищим EPC у ТОП-20 партнерської мережі за поточний місяць. Скільки саме схвалять, вирішує скоринг кредитора.</p>
+    <div class="c-tops">{top_html}</div>
+  </div>
+  {offers_section(offers, 'Усі МФО каталогу', 'Натисни «Отримати гроші» або відкрий картку, щоб побачити повні умови та реквізити. Дані оновлюються щодня.')}
   <div class="article-wrap"><article class="article">
-    <h2>Усі МФО каталогу</h2>
+    <h2>Таблиця МФО: умови та кредитори</h2>
     <div class="table-wrap"><table class="mfo-table"><thead><tr><th>МФО</th><th>Сума</th><th>Строк</th><th>Ставка на день</th><th>Кредитор</th></tr></thead><tbody>{rows}</tbody></table></div>
-    <p>Дані з фіду партнерської мережі станом на {esc(generated[:10])}. Кілька брендів можуть належати одній юридичній особі — про це в матеріалі <a href="/reytynhy/skilky-mfo-v-ukrayini-brendy-i-yurydychni-osoby/">хто стоїть за брендами МФО</a>.</p>
+    <p>Дані з фіду партнерської мережі станом на {esc(generated[:10])}. Кілька брендів можуть належати одній юридичній особі — про це в матеріалі <a href="/reytynhy/skilky-mfo-v-ukrayini-brendy-i-yurydychni-osoby/">хто стоїть за брендами МФО</a>. Перед заявкою перевір кредитора на сторінці <a href="/perevirka-mfo-reyestr-nbu/">перевірки за реєстром НБУ</a>.</p>
+    <p class="c-note">🏷️ Партнерські посилання: TREBA CASH може отримати винагороду від кредитора, на ваші умови це не впливає. Порядок ТОП-3 визначає EPC партнерської мережі, а не оцінка якості кредитора.</p>
   </article></div>'''
-    return page('/mfo/', 'Каталог МФО: умови, ставки та кредитор кожного бренду | TREBA CASH',
-                f'Каталог {len(offers)} МФО: максимальна сума, строк, денна ставка та юридична особа кредитора. Повні умови й реквізити кожної компанії.',
-                f'Усі МФО каталогу TREBA CASH: умови та кредитори', 'Таблиця оновлюється щодня з даних партнерської мережі.',
+    return page('/mfo/', 'Каталог МФО: кредит онлайн на картку, умови та ставки | TREBA CASH',
+                f'Каталог {len(offers)} МФО: ТОП-3 пропозиції сьогодні, максимальна сума, строк, денна ставка та юридична особа кредитора. Повні умови й реквізити.',
+                'Кредит онлайн на картку: каталог МФО України', 'ТОП-3 пропозиції, умови та кредитори. Оновлюється щодня.',
                 [('Головна', '/'), ('Усі МФО', None)], body, label='Каталог', robots='index, follow, max-image-preview:large')
 
 
