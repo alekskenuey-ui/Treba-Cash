@@ -1058,7 +1058,7 @@ def build_sitemap(state):
         else:
             lm = old.get(loc, mod.group(1) if mod else TODAY.isoformat())
         state[path] = h
-        prio = '1.0' if path == '/' else '0.9' if path.count('/') == 2 else '0.7'
+        prio = '1.0' if (path == '/' or (path.startswith('/mfo/') and path.count('/') == 3)) else '0.9' if path.count('/') == 2 else '0.7'
         urls.append((path, lm, prio))
     urls.sort(key=lambda x: (x[0] != '/', x[0].count('/'), x[0]))
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
