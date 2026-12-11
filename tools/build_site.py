@@ -248,8 +248,9 @@ def ld_json(path, title, h1, desc, crumbs, faqs, kind='WebPage', date=None):
                                                                ensure_ascii=False, indent=2) + '\n</script>'
 
 
-def page(path, title, desc, h1, sub, crumbs, main_html, faqs=(), robots='index, follow, max-image-preview:large', label=''):
+def page(path, title, desc, h1, sub, crumbs, main_html, faqs=(), robots='index, follow, max-image-preview:large', label='', og_image=None):
     head_top, style, assets, body_top, footer = shell_parts()
+    og = SITE + (og_image or '/assets/og-image.jpg')
     url = SITE + path
     meta = f'''<meta name="robots" content="{robots}">
 <meta name="theme-color" content="#27ae60">
@@ -261,7 +262,10 @@ def page(path, title, desc, h1, sub, crumbs, main_html, faqs=(), robots='index, 
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="{SITE}/assets/og-image.jpg">
+<meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{og}">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:site_name" content="TREBA CASH">
 <meta name="twitter:card" content="summary_large_image">
@@ -546,6 +550,7 @@ def mfo_page(o, offers, generated):
     return page(f'/mfo/{o["slug"]}/', title, desc, f'{name}: кредит онлайн до {fmt(o["sum"])} ₴ на карту',
                 f'Умови, ставка{" та акція для нових клієнтів" if promo else ""}, реквізити кредитора. Оновлено {esc(generated[:10])}', [('Головна', '/'), ('Усі МФО', '/mfo/'), (name, None)],
                 body, faqs, label='Кредит онлайн',
+                og_image=(f'/og/{o["slug"]}.png' if os.path.exists(os.path.join(ROOT, 'og', o['slug'] + '.png')) else None),
                 robots='index, follow, max-image-preview:large' if BRAND_PAGES_INDEX else 'noindex, follow')
 
 
