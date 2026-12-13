@@ -1094,6 +1094,45 @@ def build_sitemap(state):
     return len(urls)
 
 
+
+# ------------------------------------------------------------------ запасні мітки на посиланнях PDL
+# Сторінки, на які йде реклама або які захищені: їх не чіпаємо
+NO_TAG = PROTECTED + ('kredyt-onlayn/',)
+PDL_A = re.compile(r'(<a\b[^>]*?href=")(https://tds\.pdl-profit\.com[^"]*)("[^>]*>)')
+
+
+def _static_slug(path):
+    # той самий формат, що pageSlug() в assets/js/utm.js
+    return (path.strip('/').replace('/', '_') or 'home')[:60]
+
+
+def _static_campaign(path):
+    if path == '':
+        return 'home'
+    top = path.split('/')[0]
+    if path == 'mfo/':
+        return 'mfo_catalog'
+    return {'mfo': 'brand_page', 'blog': 'blog', 'propozytsiyi': 'proposal'}.get(top, 'page')
+
+
+def tag_pdl_links(path, s):
+    """Дописує запасні мітки в href на tds.pdl-profit.com: utm_source=raw, utm_medium=static,
+    utm_campaign=<тип сторінки>, subid2=<сторінка>. Живий клік перезаписує їх у assets/js/utm.js,
+    тому мітка raw/static лишається тільки на кліках, де скрипт не спрацював (боти, краулери)."""
+    if path.startswith(NO_TAG):
+        return s
+    extra = (('utm_source', 'raw'), ('utm_medium', 'static'),
+             ('utm_campaign', _static_campaign(path)), ('subid2', _static_slug(path)))
+
+    def fix(m):
+        url = html.unescape(m.group(2))
+        base, _, q = url.partition('?')
+        if 'utm_source=' in q:
+            return m.group(0)
+        add = '&'.join(f'{k}={v}' for k, v in extra if f'{k}=' not in q)
+        return m.group(1) + html.escape(f'{base}?{q}&{add}' if q else f'{base}?{add}', quote=True) + m.group(3)
+    return PDL_A.sub(fix, s)
+
 # ------------------------------------------------------------------ main
 def main():
     generated, offers = load_offers()
@@ -1132,6 +1171,18 @@ def main():
         n = bump_year(n)
         n = premium(n)
         changed += wr(rel, n)
+    # 2б. запасні мітки на посиланнях PDL (усі сторінки, крім NO_TAG)
+    for dp, dn, fn in os.walk(ROOT):
+        if '.git' in dp or 'index.html' not in fn:
+            continue
+        rel = os.path.relpath(os.path.join(dp, 'index.html'), ROOT).replace(os.sep, '/')
+        path = '' if rel == 'index.html' else rel[:-len('index.html')]
+        if path.startswith(NO_TAG):
+            continue
+        s0 = rd(rel)
+        s1 = tag_pdl_links(path, s0)
+        if s1 != s0:
+            changed += wr(rel, s1)
     # 3. sitemap
     state = {}
     if os.path.exists(STATE_FILE):
