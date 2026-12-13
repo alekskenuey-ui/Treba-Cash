@@ -77,6 +77,11 @@
     // Тому в посилання на PDL пишемо лише параметри з білого списку PDL.
     var ALLOWED = /^(subid([2-9]|10)?|utm_(source|medium|campaign|term|creative|adgroup|device|adposition)|gclid)$/;
     function put(k, v) { if (v && ALLOWED.test(k) && !u.searchParams.has(k)) u.searchParams.set(k, v); }
+    // Запасні мітки з HTML (utm_source=raw, utm_medium=static) ставить збірка сайту для кліків без JS.
+    // Живий клік перезаписує їх справжнім джерелом і сторінкою.
+    if (u.searchParams.get('utm_source') === 'raw') {
+      ['utm_source', 'utm_medium', 'utm_campaign', 'subid2'].forEach(function (k) { u.searchParams.delete(k); });
+    }
     // PDL-Profit приймає лише: subid…subid10, utm_source, utm_medium, utm_campaign, utm_term,
     // utm_creative, utm_adgroup, utm_device, utm_adposition, gclid. utm_content він не зберігає,
     // тому сторінки та позицію передаємо в subid (subid3 і utm_device вже ставить GTM — їх не чіпаємо).
