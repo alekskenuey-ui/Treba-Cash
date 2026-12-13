@@ -1097,8 +1097,10 @@ def build_sitemap(state):
 
 # ------------------------------------------------------------------ запасні мітки на посиланнях PDL
 # Сторінки, на які йде реклама або які захищені: їх не чіпаємо
-NO_TAG = PROTECTED + ('kredyt-onlayn/',)
-PDL_A = re.compile(r'(<a\b[^>]*?href=")(https://tds\.pdl-profit\.com[^"]*)("[^>]*>)')
+NO_TAG = PROTECTED
+# Посилання на оферы в HTML: пряме tds.pdl-profit.com?offerid=… або вже проміжне /go/mfo/?o=… (з фіду)
+PDL_A = re.compile(r'(<a\b[^>]*?href=")((?:https://tds\.pdl-profit\.com/?\?offerid=\d+|/go/mfo/\?o=\d+)[^"]*)("[^>]*>)')
+GO_SRC = re.compile(r'^(?:https://tds\.pdl-profit\.com/?\?offerid=|/go/mfo/\?o=)(\d+)')
 
 
 def _static_slug(path):
@@ -1116,9 +1118,11 @@ def _static_campaign(path):
 
 
 def tag_pdl_links(path, s):
-    """Дописує запасні мітки в href на tds.pdl-profit.com: utm_source=raw, utm_medium=static,
-    utm_campaign=<тип сторінки>, subid2=<сторінка>. Живий клік перезаписує їх у assets/js/utm.js,
-    тому мітка raw/static лишається тільки на кліках, де скрипт не спрацював (боти, краулери)."""
+    """Кнопки оферів у HTML ведуть на нашу проміжну адресу /go/mfo/?o=<offerid> із запасними мітками
+    utm_source=raw, utm_medium=static, utm_campaign=<тип сторінки>, subid2=<сторінка>.
+    Прямого посилання на tds.pdl-profit.com у HTML немає, тому роботи, що збирають посилання без JS,
+    до PDL не доходять (/go/mfo/ закрита в robots.txt і редіректить лише скриптом).
+    Живий клік assets/js/utm.js одразу перетворює на посилання PDL зі справжніми мітками."""
     if path.startswith(NO_TAG):
         return s
     extra = (('utm_source', 'raw'), ('utm_medium', 'static'),
@@ -1126,11 +1130,15 @@ def tag_pdl_links(path, s):
 
     def fix(m):
         url = html.unescape(m.group(2))
-        base, _, q = url.partition('?')
-        if 'utm_source=' in q:
+        g = GO_SRC.match(url)
+        if not g:
             return m.group(0)
-        add = '&'.join(f'{k}={v}' for k, v in extra if f'{k}=' not in q)
-        return m.group(1) + html.escape(f'{base}?{q}&{add}' if q else f'{base}?{add}', quote=True) + m.group(3)
+        _, _, q = url.partition('?')
+        keep = [kv for kv in q.split('&') if kv and not kv.startswith(('offerid=', 'affid=', 'o='))]
+        have = {kv.split('=', 1)[0] for kv in keep}
+        keep += [f'{k}={v}' for k, v in extra if k not in have]
+        new = f'/go/mfo/?o={g.group(1)}' + ''.join('&' + kv for kv in keep)
+        return m.group(1) + html.escape(new, quote=True) + m.group(3)
     return PDL_A.sub(fix, s)
 
 # ------------------------------------------------------------------ main

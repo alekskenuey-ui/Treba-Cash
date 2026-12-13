@@ -72,6 +72,16 @@
     if (!a || !a.href) return;
     var u;
     try { u = new URL(a.href, location.href); } catch (e) { return; }
+    // /go/mfo/?o=<offerid>&… — наша проміжна адреса (у HTML і фіді немає прямих посилань на PDL, щоб їх не збирали роботи).
+    // Живий клік одразу веде на PDL: збираємо справжнє посилання й переносимо мітки з проміжної адреси.
+    var viaGo = false;
+    if (u.hostname === location.hostname && /^\/go\/mfo\/?$/.test(u.pathname) && /^\d{2,6}$/.test(u.searchParams.get('o') || '')) {
+      var t = new URL('https://tds.pdl-profit.com/');
+      t.search = '?offerid=' + u.searchParams.get('o') + '&affid=62311';
+      u.searchParams.forEach(function (v, k) { if (k !== 'o') t.searchParams.set(k, v); });
+      u = t;
+      viaGo = true;
+    }
     if (!PARTNER.test(u.hostname)) return;
     // TDS PDL віддає 404 на невідомі параметри (перевірено 06.12.2026: utm_matchtype → 404, клік не рахується).
     // Тому в посилання на PDL пишемо лише параметри з білого списку PDL.
@@ -94,6 +104,15 @@
     put('subid4', attr.utm_content);                  // utm_content з реклами (оголошення/креатив)
     put('subid5', a.getAttribute('data-pos') || (a.closest && a.closest('[data-pos]') ? a.closest('[data-pos]').getAttribute('data-pos') : ''));  // позиція оферу
     CLICK_IDS.forEach(function (k) { put(k, attr[k]); });
+    if (viaGo) {
+      // GA4.js від PDL дописує subid3 (ID потоку GA4) і utm_device (GA client id) лише в посилання tds.pdl-profit.com,
+      // присутні на сторінці. Посилання /go/mfo/ він не бачить, тому ставимо ці мітки так само, як він.
+      // За ними PDL зв'язує апрув із GA4 → конверсія purchase у Google Ads.
+      var mEl = document.querySelector('[data-ga-measure-id]');
+      if (mEl && mEl.getAttribute('data-ga-measure-id')) put('subid3', mEl.getAttribute('data-ga-measure-id'));
+      var ga = document.cookie.match(/(?:^|;\s*)_ga=([^;]*)/);
+      if (ga) put('utm_device', ga[1].split('.').slice(-2).join('.'));
+    }
     var ex = attr.extra || {};
     for (var k in ex) put(k, ex[k]);
     u.searchParams.delete('utm_content');

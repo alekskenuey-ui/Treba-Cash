@@ -194,6 +194,17 @@ def determine_badge(sum_val, term_val):
 FORCED_GOLD_BADGE = {"FreshCash": "Перша позика під 0.1%*"}
 
 
+# Пряме посилання PDL (tds.pdl-profit.com?offerid=…&affid=62311) у фіді не публікуємо: його збирають роботи
+# й ходять по ньому без міток (уніки з нулем заявок). У фід пишемо проміжну адресу /go/mfo/?o=<offerid>;
+# assets/js/utm.js при кліку підміняє її на справжнє посилання PDL з мітками, а /go/mfo/ — запасний редірект.
+GO_PDL = re.compile(r"^https://tds\.pdl-profit\.com/?\?offerid=(\d+)&affid=62311$")
+
+
+def go_link(url):
+    m = GO_PDL.match(url or "")
+    return f"/go/mfo/?o={m.group(1)}" if m else url
+
+
 def transform_offer(offer, requisites):
     """Конвертує один офер з формату API у формат нашого сайту."""
     name = clean_name(offer.get("name", ""))
@@ -223,7 +234,7 @@ def transform_offer(offer, requisites):
         "id": offer.get("id"),
         "name": name,
         "logo": offer.get("image"),  # пряме посилання з API, свій хостинг не потрібен
-        "ref": offer.get("url"),
+        "ref": go_link(offer.get("url")),
         "sum": first_credit_sum,
         "term": term,
         "rateMin": rate_min if rate_min is not None else 0,

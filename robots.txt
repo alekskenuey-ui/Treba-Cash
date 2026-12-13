@@ -11,6 +11,8 @@ Allow: /mfo-kz-live-data.json
 Allow: /mfo-live-data-mx.json
 Allow: /requisites-kz.json
 Allow: /requisites-mx.json
+# Проміжні переходи на МФО (/go/mfo/?o=…) — службові, не для роботів
+Disallow: /go/mfo/
 
 # Sitemap
 Sitemap: https://trebacash.site/sitemap.xml
