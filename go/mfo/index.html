@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer-when-downgrade">
+  <title>Переходимо до МФО…</title>
+  <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.5 Manrope,system-ui,sans-serif;background:#0f2a1f;color:#e8f3ec;text-align:center;padding:24px}a{color:#9be3b5}</style>
+  <script>
+    /*
+     * /go/mfo/?o=<offerid>&… — проміжна адреса для кнопок «Отримати гроші».
+     * Навіщо: у HTML і у фіді mfo-live-data.json більше немає прямих посилань на tds.pdl-profit.com,
+     * тому роботи, які збирають посилання й не виконують JS, до PDL не доходять (раніше вони давали
+     * «уніки» без міток з нулем заявок). /go/mfo/ закрита в robots.txt.
+     * Живі кліки сюди зазвичай не потрапляють: assets/js/utm.js у момент натискання підміняє адресу
+     * на справжнє посилання PDL з мітками. Ця сторінка — запасний шлях (скрипт не завантажився тощо).
+     * У PDL передаємо лише параметри з білого списку: на невідомий параметр TDS віддає 404.
+     */
+    (function () {
+      var AFFID = '62311';
+      var ALLOWED = /^(subid([2-9]|10)?|utm_(source|medium|campaign|term|creative|adgroup|device|adposition)|gclid)$/;
+      var q = new URLSearchParams(location.search);
+      var o = q.get('o') || '';
+      if (!/^\d{2,6}$/.test(o)) { location.replace('/kredyt-onlayn/'); return; }
+      var u = new URL('https://tds.pdl-profit.com/');
+      u.search = '?offerid=' + o + '&affid=' + AFFID;
+      q.forEach(function (v, k) { if (v && ALLOWED.test(k) && !u.searchParams.has(k)) u.searchParams.set(k, v.slice(0, 200)); });
+      if (!u.searchParams.has('utm_source')) {
+        u.searchParams.set('utm_source', 'raw');
+        u.searchParams.set('utm_medium', 'go');
+        var ref = '';
+        try { ref = new URL(document.referrer).pathname.replace(/^\/|\/$/g, '').replace(/\//g, '_').slice(0, 60); } catch (e) {}
+        if (ref && !u.searchParams.has('subid2')) u.searchParams.set('subid2', ref);
+      }
+      // як у GA4.js від PDL: utm_device = GA client id (з нього PDL зв'язує апрув із GA4 / Google Ads)
+      if (!u.searchParams.has('utm_device')) {
+        var m = document.cookie.match(/(?:^|;\s*)_ga=([^;]*)/);
+        if (m) u.searchParams.set('utm_device', m[1].split('.').slice(-2).join('.'));
+      }
+      location.replace(u.toString());
+    })();
+  </script>
+</head>
+<body>
+  <p>Переходимо на сайт МФО…<br><a href="/kredyt-onlayn/">Повернутися до порівняння</a></p>
+</body>
+</html>
