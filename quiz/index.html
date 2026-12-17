@@ -2667,6 +2667,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       pushDL('quiz_complete', {
         segment: state.segment,
+        experience: state.answers.experience,
+        employment: state.answers.status,
+        sum_bucket: getSumBucket(state.answers.sum),
         strategy: state.strategy,
         matched_tier: state.matchedTier,
         total_offers: state.allScored.length,
