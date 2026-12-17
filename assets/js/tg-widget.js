@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var BOT_URL = 'https://t.me/trebacash_bot';
-  var SKIP = ['/privacy-policy/', '/terms/', '/contact/', '/about/', '/quiz/', '/porivnyannya-mfo/'];
+  var SKIP = ['/privacy-policy/', '/terms/', '/contact/', '/about/', '/quiz/', '/pidbir-pozyky/', '/porivnyannya-mfo/'];
   var p = location.pathname.replace(/index\.html$/, '');
   if (SKIP.indexOf(p) !== -1) return;
 
