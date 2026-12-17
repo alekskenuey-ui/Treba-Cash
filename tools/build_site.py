@@ -34,7 +34,7 @@ STATE_FILE = os.path.join(ROOT, 'tools', 'build-state.json')
 
 # Сторінки, які скрипт не змінює (рекламні лендинги, тест, інші країни)
 PROTECTED = ('porivnyannya-mfo/', 'porivnyannya-mfo-fb/', 'porivnyannya-mfo-kz/', 'porivnyannya-mfo-mx/',
-             'test/', 'go/', 'quiz-fb/', 'quiz-tg-fb/', 'quiz-to-fb/')
+             'test/', 'go/', 'quiz/', 'pidbir-pozyky/', 'quiz-form-fb/', 'quiz-fb/', 'quiz-tg-fb/', 'quiz-to-fb/')
 CARDS_DEFAULT = 12
 # Фільтр карток для сторінок «за сумою»: мінімальний ліміт МФО
 SUM_FILTER = {'propozytsiyi/kredyt-na-5000-grn/': 5000, 'propozytsiyi/kredyt-na-10000-grn/': 10000,
