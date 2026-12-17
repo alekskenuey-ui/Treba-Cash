@@ -1718,6 +1718,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // Мінімум власних уніків за 60 днів, щоб брати НАШІ EPC/CR замість мережевих (epcNet/crNet)
     ownStatsMinUniqs: 50,
 
+    // «Новий» запит: якщо ключ (utm_term) містить «нов…»/«new», у топі-3 перші два слоти
+    // віддаємо новим брендам. Новими вважаємо ті, що на вітрині мають індекс давності >= 38
+    // (MFO_SENIORITY у /porivnyannya-mfo/). Оновлюйте цей список разом із вітриною.
+    newIntentRegex: /нов|new/i,
+    newBrandNames: ['minibank', 'finstep.space', 'freshcash', 'ranok', 'pango', 'ariba', 'freestyle credit', 'rocketmoney', 'amigo', 'lehko'],
+
     // Офери, які не показуємо в рекламному трафіку (як TC_AD_HIDDEN на основній вітрині)
     hiddenOffers: { ids: [2230, 3967, 2236], names: ['mybiz', 'minibank', 'bizpozyka'] },
 
@@ -2274,6 +2280,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           promoBonus,
           modelBonus,
           duplicatePenalty,
+          isNewBrand: QUIZ_CONFIG.newBrandNames.indexOf(String(offer.name || '').trim().toLowerCase()) !== -1,
           finalScore
         };
       });
@@ -2303,11 +2310,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         return chosen;
       };
 
+      // «Новий» запит (utm_term містить «нов…»/«new»): слоти 1-2 — найкращі нові бренди за finalScore
+      const term = (getIncomingAttribution().utm_term || '');
+      const newIntent = QUIZ_CONFIG.newIntentRegex.test(term);
+      if (newIntent) {
+        ['#1 Новий · найкращий збіг', '#2 Новий на ринку'].forEach((label) => {
+          const fresh = pool.filter(o => o.isNewBrand && !usedGroups.has(o.brandGroup));
+          const withSt = fresh.filter(o => o.hasStats);
+          const list = withSt.length ? withSt : fresh;
+          if (list.length) pick(list, label);
+        });
+      }
+
       // Слот 1: найкращий за finalScore з реальною статистикою
-      const s1Candidates = pool.filter(o => o.hasStats);
-      pick(s1Candidates.length ? s1Candidates : pool, '#1 Найкращий збіг');
+      if (!top3.length) {
+        const s1Candidates = pool.filter(o => o.hasStats);
+        pick(s1Candidates.length ? s1Candidates : pool, '#1 Найкращий збіг');
+      }
 
       // Слот 2: контрастний (epc_focus -> max crNorm, інакше -> max epcNorm), унікальна brandGroup
+      if (top3.length < 2) {
       let s2Candidates = pool.filter(o => !usedGroups.has(o.brandGroup) && o.fitScore >= 0.65 && o.hasStats);
       if (!s2Candidates.length) s2Candidates = pool.filter(o => !usedGroups.has(o.brandGroup) && o.hasStats);
       if (!s2Candidates.length) s2Candidates = pool.filter(o => !usedGroups.has(o.brandGroup));
@@ -2318,6 +2340,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       } else {
         s2Candidates.sort((a, b) => (b.epcNorm - a.epcNorm) || (b.finalScore - a.finalScore));
         pick(s2Candidates, '#2 Вигідна альтернатива');
+      }
       }
 
       // Слот 3: альтернатива (для many_open — спершу не топ-бренди)
@@ -2341,7 +2364,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         pick(rem, `#${top3.length + 1} Варіант`);
       }
 
-      return { userScore, segment, strategy, strategyForced: forced, matchedTier, top3, allScored: scored };
+      return { userScore, segment, strategy, strategyForced: forced, matchedTier, top3, allScored: scored, newIntent };
     }
   };
 
