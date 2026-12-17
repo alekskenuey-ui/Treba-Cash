@@ -1917,7 +1917,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   function getIncomingAttribution() {
     const sp = new URLSearchParams(window.location.search);
-    const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_adgroup', 'utm_creative', 'gclid', 'fbclid'];
+    const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_adgroup', 'utm_creative', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
     const out = {};
     keys.forEach((k) => { out[k] = sp.get(k) || ''; });
     return out;
@@ -2427,6 +2427,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       utm_creative: attr.utm_creative,
       gclid: attr.gclid,
       fbclid: attr.fbclid,
+      gbraid: attr.gbraid,
+      wbraid: attr.wbraid,
       device: getDeviceType(),
       referrer: document.referrer || '',
       page_url: window.location.href
