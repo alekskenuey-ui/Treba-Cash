@@ -822,54 +822,78 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .form-error.show { display: block; }
   /* ===== EMAIL UNDER RESULTS ===== */
   .email-promo {
-    margin: 18px 0 6px;
-    padding: 18px 16px 16px;
+    margin: 4px 0 16px;
+    padding: 12px 14px 11px;
     border-radius: var(--radius-sm);
     background: linear-gradient(135deg, #f0fbf4 0%, #fffbea 100%);
     border: 2px solid var(--green-border);
-    box-shadow: 0 8px 22px rgba(39, 174, 96, 0.10);
+    box-shadow: 0 6px 18px rgba(39, 174, 96, 0.10);
   }
   .email-promo-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    gap: 5px;
+    font-size: 11.5px;
     font-weight: 800;
     color: #7d5b00;
     background: #fff3c4;
     border: 1px solid rgba(241, 196, 15, 0.55);
-    padding: 5px 11px;
+    padding: 3px 10px;
     border-radius: 999px;
-    margin-bottom: 10px;
+    margin-bottom: 7px;
   }
   .email-promo-title {
-    font-family: 'Unbounded', sans-serif;
-    font-size: clamp(16px, 4.2vw, 19px);
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(15px, 4vw, 17px);
     font-weight: 900;
     line-height: 1.3;
     color: var(--text);
-    margin-bottom: 8px;
-  }
-  .email-promo-lead {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   .email-promo-perks {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    margin: 0 0 14px;
+    gap: 3px 12px;
+    margin: 0 0 10px;
     padding: 0;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--green-dark);
   }
   .email-promo-perks li::before { content: '✓ '; }
-  .email-promo .btn-main { margin-top: 12px; }
+  .email-row { display: flex; gap: 8px; align-items: stretch; }
+  .email-field { position: relative; flex: 1; min-width: 0; }
+  .email-float {
+    position: absolute;
+    top: -8px;
+    left: 11px;
+    z-index: 1;
+    padding: 0 5px;
+    background: #fbfdf6;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .email-promo .email-input { padding: 11px 10px; font-size: 14px; height: 100%; }
+  .btn-email {
+    flex-shrink: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(95deg, var(--green), var(--green-light));
+    border: none;
+    border-radius: 12px;
+    padding: 0 11px;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(39, 174, 96, 0.30);
+    white-space: nowrap;
+  }
+  .consent-compact { margin-top: 8px; font-size: 11px; line-height: 1.4; gap: 8px; }
+  .consent-compact input[type="checkbox"] { width: 16px; height: 16px; }
+  .email-promo .typo-hint { margin-top: 6px; }
+  .email-promo .form-error { margin-top: 6px; }
   .email-done {
     font-size: 14px;
     font-weight: 800;
@@ -1049,18 +1073,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     width: fit-content;
     max-width: 100%;
     font-family: 'Manrope', sans-serif;
-    font-size: 16px;
+    font-size: 13.5px;
     font-weight: 900;
     letter-spacing: -0.2px;
-    line-height: 1.25;
-    padding: 9px 14px 10px;
-    border-radius: 16px;
+    line-height: 1.3;
+    padding: 7px 12px;
+    border-radius: 14px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
   }
   .offer-card.slot-1 .offer-ribbon { background: var(--green); color: #fff; border-color: var(--green); }
   .offer-card.slot-2 .offer-ribbon { background: #e06c00; color: #fff; border-color: #e06c00; }
   .offer-card.slot-3 .offer-ribbon { background: #ffd43b; color: #4a3500; border-color: #f2c200; }
-  .ribbon-perk { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 800; letter-spacing: 0; opacity: 0.95; }
+  .ribbon-perk { display: inline; font-weight: 800; letter-spacing: 0; }
+  .ribbon-perk::before { content: ' | '; opacity: 0.65; }
   /* Колір слота: легкий фон картки, рамка та кнопка — у тон бейджа */
   .offer-card.slot-2 {
     border: 2px solid #e06c00;
@@ -1228,27 +1253,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     margin-top: 20px;
   }
   .btn-expand {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 4px;
+    width: 100%;
     font-family: 'Manrope', sans-serif;
-    font-size: 14.5px;
-    font-weight: 800;
-    color: var(--green-dark);
-    background: #ecfdf3;
-    border: 2px solid rgba(39, 174, 96, 0.35);
-    border-radius: 14px;
-    padding: 13px 24px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  .btn-expand:hover {
-    background: var(--green);
-    border-color: var(--green);
     color: #fff;
-    box-shadow: 0 6px 18px rgba(39, 174, 96, 0.24);
+    background: linear-gradient(135deg, #0d5f68 0%, #138a92 100%);
+    border: 2px solid #0d5f68;
+    border-radius: 16px;
+    padding: 16px 14px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(13, 95, 104, 0.30);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
   }
+  .btn-expand-title { font-size: 15.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.25; }
+  .btn-expand-sub { font-size: 13px; font-weight: 700; opacity: 0.92; }
+  .btn-expand:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 14px 30px rgba(13, 95, 104, 0.38); }
   .all-offers-panel {
     display: none;
     margin-top: 22px;
@@ -1714,42 +1737,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
 
-      <!-- HIGHLIGHTED TOP-3 -->
-      <div class="offers-grid" id="topOffersGrid"></div>
-
-      <!-- EMAIL UNDER RESULTS (необов'язково; клік по офері від email не залежить) -->
+      <!-- EMAIL: компактно над картками (необов'язково; клік по офері від email не залежить) -->
       <div class="email-promo" id="emailPromo">
-        <div class="email-promo-badge">🔔 Нові акції МФО — раніше за інших</div>
+        <div class="email-promo-badge">🔥 Акції 0,01% на пошту</div>
         <h3 class="email-promo-title" id="t6">Забирайте добірку на пошту — і не пропустіть акції 0,01%*</h3>
-        <p class="email-promo-lead">Надішлемо найвигідніші пропозиції та нові МФО, щойно з’являються акції для нових клієнтів.</p>
         <ul class="email-promo-perks">
           <li>Без телефону й документів</li>
           <li>Лише актуальні умови</li>
           <li>Відписка в 1 клік</li>
         </ul>
-
         <div id="emailFormWrap">
-          <label class="input-label" for="leadEmail">Ваш email</label>
-          <input type="email" id="leadEmail" class="email-input" placeholder="name@gmail.com" autocomplete="email" inputmode="email">
+          <div class="email-row">
+            <div class="email-field">
+              <label class="email-float" for="leadEmail">Ваш email</label>
+              <input type="email" id="leadEmail" class="email-input" placeholder="email@gmail.com" autocomplete="email" inputmode="email">
+            </div>
+            <button type="button" class="btn-email" id="btnSubmitEmail">Забрати добірку →</button>
+          </div>
           <div class="typo-hint" id="typoHint"></div>
-
-          <label class="consent-row" for="emailConsent">
+          <label class="consent-row consent-compact" for="emailConsent">
             <input type="checkbox" id="emailConsent">
-            <span>Я даю згоду на отримання інформаційних розсилок і на використання мого email для показу персоналізованої реклами (Google), та погоджуюсь із <a href="/privacy-policy/" target="_blank" rel="noopener">Політикою конфіденційності</a> та <a href="/terms/" target="_blank" rel="noopener">Умовами використання</a>.</span>
+            <span>Згоден на розсилку та використання email для персоналізованої реклами (Google). <a href="/privacy-policy/" target="_blank" rel="noopener">Політика</a> · <a href="/terms/" target="_blank" rel="noopener">Умови</a></span>
           </label>
           <p class="form-error" id="emailError" role="alert"></p>
-
-          <button type="button" class="btn-main" id="btnSubmitEmail">📩 Надіслати мені добірку</button>
         </div>
         <div class="email-done" id="emailDone" role="status" style="display:none;">
           ✅ Готово! Перший лист уже в дорозі — зазирніть у «Вхідні» або «Промоакції».
         </div>
       </div>
 
+      <!-- HIGHLIGHTED TOP-3 -->
+      <div class="offers-grid" id="topOffersGrid"></div>
+
       <!-- EXPAND ALL ON THE SAME PAGE -->
       <div class="expand-wrap" id="expandWrap">
         <button type="button" class="btn-expand" id="btnExpandAll" aria-expanded="false">
-          🔎 Показати ще <span id="moreCount">0</span> пропозицій — раптом вигідніше ↓
+          <span class="btn-expand-title">🔍 Показати повну вітрину (+<span id="moreCount">0</span>)</span>
+          <span class="btn-expand-sub">Знайдіть найкращі умови — раптом вигідніше ↓</span>
         </button>
       </div>
 
@@ -2965,7 +2989,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         : (offer.maxSum >= 50000 ? `до ${Math.round(offer.maxSum).toLocaleString('uk-UA')} ₴` : 'швидкий розгляд заявки');
     } else if (isTop && position === 3 && offer.isNewBrand) perk = 'новинка на ринку';
     const ribbonHtml = slotLabel
-      ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? `<span class="ribbon-perk">✓ ${esc(perk)}</span>` : ''}</span>`
+      ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? `<span class="ribbon-perk">${esc(perk)}</span>` : ''}</span>`
       : '';
 
     const tagsHtml = tags.map(t => `<span class="otag ${t.cls}">${esc(t.text)}</span>`).join('');
@@ -3105,7 +3129,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     expandWrap.style.display = remainingCount > 0 ? 'block' : 'none';
     panel.classList.toggle('open', state.expanded);
     btnExpand.setAttribute('aria-expanded', String(state.expanded));
-    btnExpand.style.display = state.expanded ? 'none' : 'inline-flex';
+    btnExpand.style.display = state.expanded ? 'none' : 'flex';
 
     // Sync filter chips
     document.querySelectorAll('#filterBar .fchip').forEach(ch => {
@@ -3130,7 +3154,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     state.expanded = false;
     document.getElementById('allOffersPanel').classList.remove('open');
     const btn = document.getElementById('btnExpandAll');
-    btn.style.display = 'inline-flex';
+    btn.style.display = 'flex';
     btn.setAttribute('aria-expanded', 'false');
     document.getElementById('topOffersGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
