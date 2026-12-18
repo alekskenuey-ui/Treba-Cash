@@ -1048,16 +1048,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     display: block;
     width: fit-content;
     max-width: 100%;
-    font-size: 12px;
-    line-height: 1.35;
-    padding: 6px 12px;
-    border-radius: 14px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    line-height: 1.25;
+    padding: 9px 14px 10px;
+    border-radius: 16px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
   }
   .offer-card.slot-1 .offer-ribbon { background: var(--green); color: #fff; border-color: var(--green); }
   .offer-card.slot-2 .offer-ribbon { background: #e06c00; color: #fff; border-color: #e06c00; }
   .offer-card.slot-3 .offer-ribbon { background: #ffd43b; color: #4a3500; border-color: #f2c200; }
-  .ribbon-perk { font-weight: 900; }
+  .ribbon-perk { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 800; letter-spacing: 0; opacity: 0.95; }
   /* Колір слота: легкий фон картки, рамка та кнопка — у тон бейджа */
   .offer-card.slot-2 {
     border: 2px solid #e06c00;
@@ -2961,7 +2964,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         : (offer.maxSum >= 50000 ? `до ${Math.round(offer.maxSum).toLocaleString('uk-UA')} ₴` : 'швидкий розгляд заявки');
     } else if (isTop && position === 3 && offer.isNewBrand) perk = 'новинка на ринку';
     const ribbonHtml = slotLabel
-      ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? ` · <span class="ribbon-perk">${esc(perk)}</span>` : ''}</span>`
+      ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? `<span class="ribbon-perk">✓ ${esc(perk)}</span>` : ''}</span>`
       : '';
 
     const tagsHtml = tags.map(t => `<span class="otag ${t.cls}">${esc(t.text)}</span>`).join('');
