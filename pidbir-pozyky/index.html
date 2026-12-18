@@ -1120,6 +1120,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .offer-card.slot-3 .offer-cta:hover { box-shadow: 0 5px 0 #b38600, 0 14px 24px rgba(242, 194, 0, .44); }
   .offer-card.slot-3 .offer-cta:active { box-shadow: 0 1px 0 #b38600, 0 4px 10px rgba(242, 194, 0, .3); }
+  /* легкий 3D-об'єм карток: нижня «товщина» у кольорі слота + м'яка тінь */
+  .offer-card.slot-1, .offer-card.is-slot1 { box-shadow: 0 3px 0 #1f8f4e, 0 10px 20px rgba(39, 174, 96, .18), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  .offer-card.slot-2 { box-shadow: 0 3px 0 #b35500, 0 10px 20px rgba(224, 108, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .offer-card.slot-3 { box-shadow: 0 3px 0 #c9a000, 0 10px 20px rgba(242, 194, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .offer-card.slot-1:hover, .offer-card.is-slot1:hover { box-shadow: 0 4px 0 #1f8f4e, 0 14px 26px rgba(39, 174, 96, .24), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  .offer-card.slot-2:hover { box-shadow: 0 4px 0 #b35500, 0 14px 26px rgba(224, 108, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .offer-card.slot-3:hover { box-shadow: 0 4px 0 #c9a000, 0 14px 26px rgba(242, 194, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .6); }
   .results-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1554,6 +1561,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     /* Картки оферів */
     .offers-grid { gap: 8px !important; }
     .offer-card { padding: 8px 10px 8px !important; gap: 5px !important; border-radius: 12px !important; }
+    .offer-card.slot-1, .offer-card.is-slot1 { box-shadow: 0 3px 0 #1f8f4e, 0 6px 12px rgba(39, 174, 96, .18), inset 0 1px 0 rgba(255, 255, 255, .55) !important; }
+    .offer-card.slot-2 { box-shadow: 0 3px 0 #b35500, 0 6px 12px rgba(224, 108, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
+    .offer-card.slot-3 { box-shadow: 0 3px 0 #c9a000, 0 6px 12px rgba(242, 194, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .6) !important; }
     .offer-card .offer-ribbon,
     .offer-card.slot-1 .offer-ribbon,
     .offer-card.slot-2 .offer-ribbon,
