@@ -827,7 +827,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     border-radius: var(--radius-sm);
     background: linear-gradient(135deg, #f0fbf4 0%, #fffbea 100%);
     border: 2px solid var(--green-border);
-    box-shadow: 0 4px 14px rgba(39, 174, 96, 0.10);
+    box-shadow: 0 3px 0 #8cc9a3, 0 8px 16px rgba(39, 174, 96, .14), inset 0 1px 0 rgba(255, 255, 255, .8);
   }
   .email-promo-badge {
     display: inline-flex;
@@ -884,14 +884,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     font-size: 13px;
     font-weight: 800;
     color: #fff;
-    background: linear-gradient(95deg, #1d6fd6, #3b8ef0);
+    background: linear-gradient(135deg, #3b8ef0 0%, #1d6fd6 100%);
     border: none;
     border-radius: 10px;
     padding: 0 12px;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(29, 111, 214, 0.25);
+    margin-bottom: 4px;
+    box-shadow: 0 4px 0 #14489a, 0 8px 14px rgba(29, 111, 214, .28);
+    transform: translateY(0);
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
     white-space: nowrap;
   }
+  .btn-email:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #14489a, 0 12px 20px rgba(29, 111, 214, .34); filter: brightness(1.04); }
+  .btn-email:active { transform: translateY(3px); box-shadow: 0 1px 0 #14489a, 0 3px 8px rgba(29, 111, 214, .25); }
   .consent-compact { margin-top: 5px; font-size: 9.5px; line-height: 1.2; gap: 6px; }
   .consent-compact input[type="checkbox"] { width: 15px; height: 15px; margin-top: 0; }
   .email-promo .typo-hint { margin-top: 5px; padding: 4px 8px; font-size: 11.5px; }
@@ -1097,9 +1102,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .offer-card.slot-2:hover { border-color: #e06c00; box-shadow: 0 14px 30px rgba(224, 108, 0, 0.22); }
   .offer-card.slot-2 .offer-cta {
-    background: linear-gradient(95deg, #e06c00, #f58a1f);
-    box-shadow: 0 5px 16px rgba(224, 108, 0, 0.30);
+    background: linear-gradient(135deg, #f58a1f 0%, #e06c00 100%);
+    box-shadow: 0 4px 0 #a14b00, 0 10px 18px rgba(224, 108, 0, .30);
   }
+  .offer-card.slot-2 .offer-cta:hover { box-shadow: 0 5px 0 #a14b00, 0 14px 24px rgba(224, 108, 0, .36); }
+  .offer-card.slot-2 .offer-cta:active { box-shadow: 0 1px 0 #a14b00, 0 4px 10px rgba(224, 108, 0, .25); }
   .offer-card.slot-3 {
     border: 2px solid #f2c200;
     background: rgba(255, 212, 59, 0.40);
@@ -1107,10 +1114,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .offer-card.slot-3:hover { border-color: #f2c200; box-shadow: 0 14px 30px rgba(242, 194, 0, 0.28); }
   .offer-card.slot-3 .offer-cta {
-    background: linear-gradient(95deg, #ffd43b, #ffc400);
+    background: linear-gradient(135deg, #ffd43b 0%, #ffc400 100%);
     color: #4a3500;
-    box-shadow: 0 5px 16px rgba(242, 194, 0, 0.38);
+    box-shadow: 0 4px 0 #b38600, 0 10px 18px rgba(242, 194, 0, .38);
   }
+  .offer-card.slot-3 .offer-cta:hover { box-shadow: 0 5px 0 #b38600, 0 14px 24px rgba(242, 194, 0, .44); }
+  .offer-card.slot-3 .offer-cta:active { box-shadow: 0 1px 0 #b38600, 0 4px 10px rgba(242, 194, 0, .3); }
+  /* легкий 3D-об'єм карток: нижня «товщина» у кольорі слота + м'яка тінь */
+  .offer-card.slot-1, .offer-card.is-slot1 { box-shadow: 0 3px 0 #1f8f4e, 0 10px 20px rgba(39, 174, 96, .18), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  .offer-card.slot-2 { box-shadow: 0 3px 0 #b35500, 0 10px 20px rgba(224, 108, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .offer-card.slot-3 { box-shadow: 0 3px 0 #c9a000, 0 10px 20px rgba(242, 194, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .offer-card.slot-1:hover, .offer-card.is-slot1:hover { box-shadow: 0 4px 0 #1f8f4e, 0 14px 26px rgba(39, 174, 96, .24), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  .offer-card.slot-2:hover { box-shadow: 0 4px 0 #b35500, 0 14px 26px rgba(224, 108, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .offer-card.slot-3:hover { box-shadow: 0 4px 0 #c9a000, 0 14px 26px rgba(242, 194, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .6); }
   .results-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1219,22 +1235,33 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .metric-val.green { color: var(--green-dark); }
 
+  /* 3D-кнопка як на /porivnyannya-mfo/: «товщина» знизу + темніший блок зі стрілкою праворуч */
   .offer-cta {
-    display: inline-flex;
+    position: relative;
+    overflow: hidden;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
     width: 100%;
     margin-top: auto;
-    background: linear-gradient(95deg, var(--green), var(--green-light));
+    margin-bottom: 4px;
+    padding: 15px 58px 15px 16px;
+    font: 900 15.5px/1 'Manrope', sans-serif;
+    letter-spacing: .01em;
     color: #fff;
     text-decoration: none;
-    font-weight: 800;
-    font-size: 14px;
-    padding: 12px 16px;
     border-radius: 12px;
-    box-shadow: 0 5px 16px rgba(39, 174, 96, 0.28);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    box-shadow: 0 4px 0 #1b7a43, 0 10px 18px rgba(39, 174, 96, .28);
+    transform: translateY(0);
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .offer-cta:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #1b7a43, 0 14px 24px rgba(39, 174, 96, .34); filter: brightness(1.04); }
+  .offer-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #1b7a43, 0 4px 10px rgba(39, 174, 96, .25); }
+  .offer-cta .btn-arrow {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 46px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .16); font-size: 18px; pointer-events: none;
   }
   .offer-cta-note {
     margin: 8px 2px 0;
@@ -1243,11 +1270,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     color: var(--text-muted);
     text-align: center;
     line-height: 1.4;
-  }
-  .offer-cta:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(39, 174, 96, 0.36);
-    filter: brightness(1.04);
   }
 
   /* ===== EXPAND MORE SECTION ===== */
@@ -1527,18 +1549,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .btn-edit-link { font-size: 11.5px !important; }
 
     /* Компактна плашка Email */
-    .email-promo { padding: 8px 10px !important; margin: 0 0 8px !important; border-radius: 10px !important; border-width: 1.5px !important; box-shadow: none !important; }
+    .email-promo { padding: 8px 10px !important; margin: 0 0 8px !important; border-radius: 10px !important; border-width: 1.5px !important; box-shadow: 0 3px 0 #8cc9a3, 0 6px 12px rgba(39, 174, 96, .14), inset 0 1px 0 rgba(255, 255, 255, .8) !important; }
     .email-promo-title { font-size: 12.5px !important; margin: 0 0 2px !important; white-space: normal !important; }
     .email-promo-perks { font-size: 9.5px !important; gap: 2px 6px !important; margin-bottom: 5px !important; }
     .email-row { gap: 6px !important; }
     .email-promo .email-input, .btn-email { height: 34px !important; font-size: 12px !important; border-radius: 8px !important; }
-    .btn-email { padding: 0 11px !important; box-shadow: none !important; }
+    .btn-email { padding: 0 11px !important; box-shadow: 0 3px 0 #14489a, 0 5px 10px rgba(29, 111, 214, .25) !important; }
     .consent-compact { font-size: 9.5px !important; line-height: 1.15 !important; margin-top: 4px !important; gap: 5px !important; }
     .consent-compact input[type="checkbox"] { width: 14px !important; height: 14px !important; }
 
     /* Картки оферів */
     .offers-grid { gap: 8px !important; }
     .offer-card { padding: 8px 10px 8px !important; gap: 5px !important; border-radius: 12px !important; }
+    .offer-card.slot-1, .offer-card.is-slot1 { box-shadow: 0 3px 0 #1f8f4e, 0 6px 12px rgba(39, 174, 96, .18), inset 0 1px 0 rgba(255, 255, 255, .55) !important; }
+    .offer-card.slot-2 { box-shadow: 0 3px 0 #b35500, 0 6px 12px rgba(224, 108, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .45) !important; }
+    .offer-card.slot-3 { box-shadow: 0 3px 0 #c9a000, 0 6px 12px rgba(242, 194, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .6) !important; }
     .offer-card .offer-ribbon,
     .offer-card.slot-1 .offer-ribbon,
     .offer-card.slot-2 .offer-ribbon,
@@ -1556,7 +1581,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .offer-metrics { padding: 5px 6px !important; border-radius: 8px !important; }
     .metric-label { font-size: 9px !important; margin-bottom: 1px !important; }
     .metric-val { font-size: 11px !important; }
-    .offer-cta { height: 36px !important; font-size: 13px !important; padding: 0 12px !important; border-radius: 9px !important; }
+    .offer-cta { min-height: 38px !important; font-size: 13.5px !important; padding: 11px 46px 11px 10px !important; border-radius: 10px !important; }
+    .offer-cta .btn-arrow { width: 36px !important; font-size: 16px !important; }
     .offer-cta-note { font-size: 9px !important; line-height: 1.25 !important; margin: 3px 2px 0 !important; }
 
     /* Нижня кнопка повної вітрини */
@@ -3069,7 +3095,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <a class="offer-cta" href="${esc(url)}" data-pos="${esc(zone === 'top3' ? 'qz' + position : 'qzall' + position)}" ${isDemo ? '' : 'target="_blank" rel="noopener noreferrer sponsored"'}>
-        ${isTop ? '💳 Отримати гроші на карту' : 'Отримати позику'} →
+        ${isTop ? '💳 Отримати гроші на карту' : 'Отримати позику'}<span class="btn-arrow" aria-hidden="true">→</span>
       </a>
       ${offer.isPromo001 ? '<p class="offer-cta-note">*0,01% — для нових клієнтів; умови уточнюйте на сайті сервісу</p>' : ''}
     `;
