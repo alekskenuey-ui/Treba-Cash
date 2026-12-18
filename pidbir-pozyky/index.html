@@ -822,8 +822,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .form-error.show { display: block; }
   /* ===== EMAIL UNDER RESULTS ===== */
   .email-promo {
-    margin: 2px 0 12px;
-    padding: 12px 14px;
+    margin: 0 0 10px;
+    padding: 10px 12px;
     border-radius: var(--radius-sm);
     background: linear-gradient(135deg, #f0fbf4 0%, #fffbea 100%);
     border: 2px solid var(--green-border);
@@ -845,21 +845,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .email-promo-title {
     font-family: 'Manrope', sans-serif;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 900;
     line-height: 1.25;
+    white-space: nowrap;
     color: var(--text);
     margin: 0 0 6px;
   }
   .email-promo-perks {
     list-style: none;
     display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 6px;
-    margin: 0 0 8px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 2px 8px;
+    margin: 0 0 7px;
     padding: 0;
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: -0.2px;
     font-weight: 800;
     line-height: 1.2;
     color: var(--green-dark);
@@ -890,7 +892,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     box-shadow: 0 4px 12px rgba(39, 174, 96, 0.30);
     white-space: nowrap;
   }
-  .consent-compact { margin-top: 6px; font-size: 10.5px; line-height: 1.25; gap: 7px; }
+  .consent-compact { margin-top: 5px; font-size: 9.5px; line-height: 1.2; gap: 6px; }
   .consent-compact input[type="checkbox"] { width: 15px; height: 15px; margin-top: 0; }
   .email-promo .typo-hint { margin-top: 5px; padding: 4px 8px; font-size: 11.5px; }
   .email-promo .form-error { margin-top: 4px; font-size: 11.5px; }
@@ -998,9 +1000,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   .results-header {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 6px;
   }
-  .results-header .step-title { margin-bottom: 6px; }
+  .results-header .step-title { margin-bottom: 4px; }
   .results-header p {
     font-size: 14px;
     font-weight: 600;
@@ -1114,7 +1116,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin-top: 2px;
+    margin: 0;
   }
   .btn-edit-link {
     font-family: 'Manrope', sans-serif;
@@ -1123,7 +1125,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     color: var(--green-dark);
     background: none;
     border: none;
-    padding: 4px 0;
+    padding: 0;
     text-decoration: underline;
     cursor: pointer;
   }
@@ -1741,11 +1743,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- EMAIL: компактно над картками (необов'язково; клік по офері від email не залежить) -->
       <div class="email-promo" id="emailPromo">
         <div class="email-promo-badge">🔥 Акції 0,01% на пошту</div>
-        <h3 class="email-promo-title" id="t6">Забирайте добірку на пошту — і не пропустіть акції 0,01%*</h3>
+        <h3 class="email-promo-title" id="t6">Добірка + акції 0,01%* на пошту</h3>
         <ul class="email-promo-perks">
           <li>Без документів</li>
-          <li>Актуальні умови</li>
-          <li>Відписка в 1 клік</li>
+          <li>Актуально</li>
+          <li>Відписка 1 клік</li>
         </ul>
         <div id="emailFormWrap">
           <div class="email-row">
