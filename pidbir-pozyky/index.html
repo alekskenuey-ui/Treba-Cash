@@ -1846,6 +1846,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     emailSent: false,
     pendingBeaconPayload: null,
     lastSheetPayload: null,
+    lastOffer: null,
     dataLayerLog: [],
     runToken: 0,
     startedTracked: false
@@ -2429,6 +2430,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       fbclid: attr.fbclid,
       gbraid: attr.gbraid,
       wbraid: attr.wbraid,
+      offer_id: eventType === 'offer_click' && state.lastOffer ? state.lastOffer.id : '',
+      offer_name: eventType === 'offer_click' && state.lastOffer ? state.lastOffer.name : '',
       device: getDeviceType(),
       referrer: document.referrer || '',
       page_url: window.location.href
@@ -2875,6 +2878,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         strategy: state.strategy,
         segment: state.segment
       });
+      if (!isDemo) {
+        // Клік по офері → рядок сесії в quiz_google (offer_clicks / clicked_offers / last_offer_click). Без PII.
+        state.lastOffer = { id: offer.id, name: offer.name };
+        sendToSheet('offer_click');
+      }
       if (isDemo) {
         e.preventDefault();
         showToast('Демо-офер: підключіть живий фід PDL-Profit у QUIZ_CONFIG.feedUrl');
