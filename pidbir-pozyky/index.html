@@ -884,14 +884,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     font-size: 13px;
     font-weight: 800;
     color: #fff;
-    background: linear-gradient(95deg, #1d6fd6, #3b8ef0);
+    background: linear-gradient(135deg, #3b8ef0 0%, #1d6fd6 100%);
     border: none;
     border-radius: 10px;
     padding: 0 12px;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(29, 111, 214, 0.25);
+    margin-bottom: 4px;
+    box-shadow: 0 4px 0 #14489a, 0 8px 14px rgba(29, 111, 214, .28);
+    transform: translateY(0);
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
     white-space: nowrap;
   }
+  .btn-email:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #14489a, 0 12px 20px rgba(29, 111, 214, .34); filter: brightness(1.04); }
+  .btn-email:active { transform: translateY(3px); box-shadow: 0 1px 0 #14489a, 0 3px 8px rgba(29, 111, 214, .25); }
   .consent-compact { margin-top: 5px; font-size: 9.5px; line-height: 1.2; gap: 6px; }
   .consent-compact input[type="checkbox"] { width: 15px; height: 15px; margin-top: 0; }
   .email-promo .typo-hint { margin-top: 5px; padding: 4px 8px; font-size: 11.5px; }
@@ -1542,7 +1547,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .email-promo-perks { font-size: 9.5px !important; gap: 2px 6px !important; margin-bottom: 5px !important; }
     .email-row { gap: 6px !important; }
     .email-promo .email-input, .btn-email { height: 34px !important; font-size: 12px !important; border-radius: 8px !important; }
-    .btn-email { padding: 0 11px !important; box-shadow: none !important; }
+    .btn-email { padding: 0 11px !important; box-shadow: 0 3px 0 #14489a, 0 5px 10px rgba(29, 111, 214, .25) !important; }
     .consent-compact { font-size: 9.5px !important; line-height: 1.15 !important; margin-top: 4px !important; gap: 5px !important; }
     .consent-compact input[type="checkbox"] { width: 14px !important; height: 14px !important; }
 
