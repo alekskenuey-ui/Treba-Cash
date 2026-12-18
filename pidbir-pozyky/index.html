@@ -820,6 +820,68 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     color: var(--danger);
   }
   .form-error.show { display: block; }
+  /* ===== EMAIL UNDER RESULTS ===== */
+  .email-promo {
+    margin: 18px 0 6px;
+    padding: 18px 16px 16px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, #f0fbf4 0%, #fffbea 100%);
+    border: 2px solid var(--green-border);
+    box-shadow: 0 8px 22px rgba(39, 174, 96, 0.10);
+  }
+  .email-promo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #7d5b00;
+    background: #fff3c4;
+    border: 1px solid rgba(241, 196, 15, 0.55);
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .email-promo-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(16px, 4.2vw, 19px);
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .email-promo-lead {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .email-promo-perks {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 14px;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--green-dark);
+  }
+  .email-promo-perks li::before { content: '✓ '; }
+  .email-promo .btn-main { margin-top: 12px; }
+  .email-done {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--green-dark);
+    background: #ecfdf3;
+    border: 1.5px solid rgba(39, 174, 96, 0.45);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    line-height: 1.45;
+  }
+
   .email-note {
     text-align: center;
     font-size: 11.5px;
@@ -953,7 +1015,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .offer-card.is-slot1 {
     border: 2px solid var(--green);
-    background: linear-gradient(180deg, #f3fdf7 0%, #ffffff 42%);
+    background: rgba(39, 174, 96, 0.28);
     box-shadow: 0 10px 26px rgba(39, 174, 96, 0.16);
   }
   .offer-ribbon {
@@ -978,6 +1040,63 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     background: #fff8d6;
     color: #7d5b00;
     border-color: rgba(241, 196, 15, 0.55);
+  }
+  /* Заливні бейджі ТОП-3: №1 зелений, №2 помаранчевий, №3 жовтий */
+  .offer-card.slot-1 .offer-ribbon,
+  .offer-card.slot-2 .offer-ribbon,
+  .offer-card.slot-3 .offer-ribbon {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 6px 12px;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+  }
+  .offer-card.slot-1 .offer-ribbon { background: var(--green); color: #fff; border-color: var(--green); }
+  .offer-card.slot-2 .offer-ribbon { background: #e06c00; color: #fff; border-color: #e06c00; }
+  .offer-card.slot-3 .offer-ribbon { background: #ffd43b; color: #4a3500; border-color: #f2c200; }
+  .ribbon-perk { font-weight: 900; }
+  /* Колір слота: легкий фон картки, рамка та кнопка — у тон бейджа */
+  .offer-card.slot-2 {
+    border: 2px solid #e06c00;
+    background: rgba(224, 108, 0, 0.30);
+    box-shadow: 0 10px 26px rgba(224, 108, 0, 0.14);
+  }
+  .offer-card.slot-2:hover { border-color: #e06c00; box-shadow: 0 14px 30px rgba(224, 108, 0, 0.22); }
+  .offer-card.slot-2 .offer-cta {
+    background: linear-gradient(95deg, #e06c00, #f58a1f);
+    box-shadow: 0 5px 16px rgba(224, 108, 0, 0.30);
+  }
+  .offer-card.slot-3 {
+    border: 2px solid #f2c200;
+    background: rgba(255, 212, 59, 0.40);
+    box-shadow: 0 10px 26px rgba(242, 194, 0, 0.18);
+  }
+  .offer-card.slot-3:hover { border-color: #f2c200; box-shadow: 0 14px 30px rgba(242, 194, 0, 0.28); }
+  .offer-card.slot-3 .offer-cta {
+    background: linear-gradient(95deg, #ffd43b, #ffc400);
+    color: #4a3500;
+    box-shadow: 0 5px 16px rgba(242, 194, 0, 0.38);
+  }
+  .results-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 2px;
+  }
+  .btn-edit-link {
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--green-dark);
+    background: none;
+    border: none;
+    padding: 4px 0;
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   .offer-head {
@@ -1084,6 +1203,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     border-radius: 12px;
     box-shadow: 0 5px 16px rgba(39, 174, 96, 0.28);
     transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+  .offer-cta-note {
+    margin: 8px 2px 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.4;
   }
   .offer-cta:hover {
     transform: translateY(-1px);
@@ -1568,29 +1695,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
-    <!-- STEP 6: OPTIONAL EMAIL BEFORE RESULTS -->
-    <section class="step" id="step6" aria-labelledby="t6">
-      <div class="email-teaser" id="emailTeaser">🎉 Знайдено актуальні варіанти під ваш запит</div>
-      <h2 class="step-title" id="t6">Куди надсилати нові акції під 0,01%? 📩</h2>
-      <p class="step-lead">За бажанням залиште email — пришлемо свіжі пропозиції, яких ще не було у вашій добірці. Або просто пропустіть цей крок.</p>
-
-      <div class="email-card-box">
-        <label class="input-label" for="leadEmail">Ваш email (необов’язково)</label>
-        <input type="email" id="leadEmail" class="email-input" placeholder="name@gmail.com" autocomplete="email" inputmode="email">
-        <div class="typo-hint" id="typoHint"></div>
-
-        <label class="consent-row" for="emailConsent">
-          <input type="checkbox" id="emailConsent">
-          <span>Я даю згоду на отримання інформаційних розсилок і на використання мого email для показу персоналізованої реклами (Google), та погоджуюсь із <a href="/privacy-policy/" target="_blank" rel="noopener">Політикою конфіденційності</a> та <a href="/terms/" target="_blank" rel="noopener">Умовами використання</a>.</span>
-        </label>
-        <p class="form-error" id="emailError" role="alert"></p>
-      </div>
-
-      <button type="button" class="btn-main" id="btnSubmitEmail">📩 Зберегти й показати мої варіанти</button>
-      <button type="button" class="btn-skip" id="btnSkipEmail">Пропустити й одразу дивитися варіанти →</button>
-      <p class="email-note">Без спаму, без телефону та документів. Відписатися можна в 1 клік.</p>
-    </section>
-
     <!-- STEP 7: SINGLE-PAGE RESULTS -->
     <section class="step" id="step7" aria-labelledby="t7">
       <div class="feed-notice" id="feedNotice" role="status">
@@ -1598,26 +1702,50 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button type="button" class="btn-refresh" id="btnRefreshFeed">🔄 Оновити пропозиції</button>
       </div>
 
-      <div class="results-top-bar">
-        <div class="params-summary" id="paramsSummary">
-          <span id="summaryText">5 000 грн · 15 днів</span>
-          <span class="params-badge" id="summaryBadge">✓ Підібрано під вас</span>
-        </div>
-        <button type="button" class="btn-edit-params" id="btnEditParams">✏️ Змінити параметри</button>
-      </div>
-
       <div class="results-header">
-        <h2 class="step-title" id="t7">Ваші ТОП-3 пропозиції готові 🎉</h2>
-        <p id="resultsSubtitle">Ми відібрали три різні сервіси за вашими параметрами — радимо порівняти умови перед поданням заявки.</p>
+        <h2 class="step-title" id="t7">💸 Ваші 3 найкращі позики</h2>
+        <div class="results-meta">
+          <span class="params-badge" id="summaryBadge" style="display:none;"></span>
+          <button type="button" class="btn-edit-link" id="btnEditParams">✏️ Змінити суму чи термін</button>
+        </div>
       </div>
 
       <!-- HIGHLIGHTED TOP-3 -->
       <div class="offers-grid" id="topOffersGrid"></div>
 
+      <!-- EMAIL UNDER RESULTS (необов'язково; клік по офері від email не залежить) -->
+      <div class="email-promo" id="emailPromo">
+        <div class="email-promo-badge">🔔 Нові акції МФО — раніше за інших</div>
+        <h3 class="email-promo-title" id="t6">Забирайте добірку на пошту — і не пропустіть акції 0,01%*</h3>
+        <p class="email-promo-lead">Надішлемо найвигідніші пропозиції та нові МФО, щойно з’являються акції для нових клієнтів.</p>
+        <ul class="email-promo-perks">
+          <li>Без телефону й документів</li>
+          <li>Лише актуальні умови</li>
+          <li>Відписка в 1 клік</li>
+        </ul>
+
+        <div id="emailFormWrap">
+          <label class="input-label" for="leadEmail">Ваш email</label>
+          <input type="email" id="leadEmail" class="email-input" placeholder="name@gmail.com" autocomplete="email" inputmode="email">
+          <div class="typo-hint" id="typoHint"></div>
+
+          <label class="consent-row" for="emailConsent">
+            <input type="checkbox" id="emailConsent">
+            <span>Я даю згоду на отримання інформаційних розсилок і на використання мого email для показу персоналізованої реклами (Google), та погоджуюсь із <a href="/privacy-policy/" target="_blank" rel="noopener">Політикою конфіденційності</a> та <a href="/terms/" target="_blank" rel="noopener">Умовами використання</a>.</span>
+          </label>
+          <p class="form-error" id="emailError" role="alert"></p>
+
+          <button type="button" class="btn-main" id="btnSubmitEmail">📩 Надіслати мені добірку</button>
+        </div>
+        <div class="email-done" id="emailDone" role="status" style="display:none;">
+          ✅ Готово! Перший лист уже в дорозі — зазирніть у «Вхідні» або «Промоакції».
+        </div>
+      </div>
+
       <!-- EXPAND ALL ON THE SAME PAGE -->
       <div class="expand-wrap" id="expandWrap">
         <button type="button" class="btn-expand" id="btnExpandAll" aria-expanded="false">
-          Показати ще <span id="moreCount">0</span> пропозицій ↓
+          🔎 Показати ще <span id="moreCount">0</span> пропозицій — раптом вигідніше ↓
         </button>
       </div>
 
@@ -2315,7 +2443,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const term = (getIncomingAttribution().utm_term || '');
       const newIntent = QUIZ_CONFIG.newIntentRegex.test(term);
       if (newIntent) {
-        ['#1 Новий · найкращий збіг', '#2 Новий на ринку'].forEach((label) => {
+        ['🏆 №1 · Новий і найкращий для вас', '🆕 №2 · Новий на ринку'].forEach((label) => {
           const fresh = pool.filter(o => o.isNewBrand && !usedGroups.has(o.brandGroup));
           const withSt = fresh.filter(o => o.hasStats);
           const list = withSt.length ? withSt : fresh;
@@ -2326,7 +2454,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       // Слот 1: найкращий за finalScore з реальною статистикою
       if (!top3.length) {
         const s1Candidates = pool.filter(o => o.hasStats);
-        pick(s1Candidates.length ? s1Candidates : pool, '#1 Найкращий збіг');
+        pick(s1Candidates.length ? s1Candidates : pool, '🏆 №1 · Найкращий для вас');
       }
 
       // Слот 2: контрастний (epc_focus -> max crNorm, інакше -> max epcNorm), унікальна brandGroup
@@ -2337,10 +2465,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       if (strategy === 'epc_focus') {
         s2Candidates.sort((a, b) => (b.crNorm - a.crNorm) || (b.finalScore - a.finalScore));
-        pick(s2Candidates, '#2 Високий шанс');
+        pick(s2Candidates, '💰 №2 · Вигідна альтернатива');
       } else {
         s2Candidates.sort((a, b) => (b.epcNorm - a.epcNorm) || (b.finalScore - a.finalScore));
-        pick(s2Candidates, '#2 Вигідна альтернатива');
+        pick(s2Candidates, '💰 №2 · Вигідна альтернатива');
       }
       }
 
@@ -2356,7 +2484,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!s3Candidates.length) {
         s3Candidates = scored.filter(o => !usedIds.has(o.id));
       }
-      pick(s3Candidates, answers.experience === 'many_open' ? '#3 Свіжий варіант' : '#3 Альтернатива');
+      // Слот 3: завжди новий бренд ринку (з тих, що підходять під суму), інакше — запасний варіант
+      const s3New = pool.filter(o => o.isNewBrand && !usedGroups.has(o.brandGroup));
+      if (s3New.length) pick(s3New, '🔥 №3 · Свіжий варіант');
+      else pick(s3Candidates, '⚡ №3 · Ще один сильний варіант');
 
       // Якщо унікальних груп < 3, добираємо з решти
       while (top3.length < Math.min(3, scored.length)) {
@@ -2687,12 +2818,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       state.expanded = false;
 
       // Оновлюємо тізер на екрані Email
-      const hasPromo = state.top3.some(o => o.isPromo001) || state.allScored.some(o => o.isPromo001);
-      const teaser = document.getElementById('emailTeaser');
-      teaser.textContent = hasPromo
-        ? `🎉 Знайдено ${state.allScored.length} пропозицій · є акції 0,01%`
-        : `🎉 Знайдено ${state.allScored.length} пропозицій під ваш запит`;
-
       pushDL('quiz_complete', {
         segment: state.segment,
         experience: state.answers.experience,
@@ -2704,15 +2829,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         user_score: state.userScore
       });
 
-      // Надсилаємо первинний рядок у Google Таблицю ДО показу email-форми,
-      // щоб відповіді збереглися, навіть якщо користувач закриє вкладку
+      // Первинний рядок у Google Таблицю — одразу після підбору (email за бажанням заповнюється під результатами)
       sendToSheet('quiz_complete');
 
-      goStep(6);
+      showResultsScreen();
     });
   }
 
-  // --- Step 6: Optional Email ---
+  // --- Email під результатами (необов'язково) ---
   const emailInput = document.getElementById('leadEmail');
   const emailConsent = document.getElementById('emailConsent');
   const emailError = document.getElementById('emailError');
@@ -2754,7 +2878,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     clearEmailError();
     const emailVal = emailInput.value.trim().toLowerCase();
     if (!emailVal) {
-      emailError.textContent = 'Введіть email або натисніть зелену кнопку «Пропустити» нижче.';
+      emailError.textContent = 'Введіть email, щоб ми могли надіслати добірку.';
       emailError.classList.add('show');
       emailInput.classList.add('invalid');
       emailInput.focus();
@@ -2785,13 +2909,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
 
     sendToSheet('email_update');
-    showResultsScreen();
-  });
-
-  document.getElementById('btnSkipEmail').addEventListener('click', () => {
-    clearEmailError();
-    pushDL('quiz_email_skip', { segment: state.segment, strategy: state.strategy });
-    showResultsScreen();
+    document.getElementById('emailFormWrap').style.display = 'none';
+    document.getElementById('emailDone').style.display = 'block';
   });
 
   // --- Step 7: Render Cards & Expandable Showcase ---
@@ -2811,7 +2930,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
     if (!offer.isTopBrand && state.answers.experience === 'many_open') {
       tags.push({ text: 'Свіжий сервіс', cls: 'fit' });
-    } else if (offer.hasStats && offer.crNorm >= 0.7 && tags.length < 3) {
+    } else if (offer.hasStats && offer.crNorm >= 0.7 && tags.length < 3 && !String(offer.slotLabel || '').includes('Високий шанс')) {
       tags.push({ text: 'Високий шанс', cls: 'fit' });
     }
     return tags.slice(0, 3);
@@ -2820,8 +2939,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function createOfferCard(offer, zone, position, slotLabel = '') {
     const url = buildOfferUrl(offer);
     const isDemo = url.startsWith('#demo-');
-    const tags = getOfferBadges(offer);
-    const isSlot1 = zone === 'top3' && position === 1;
+    const isTop = zone === 'top3';
+    const isSlot1 = isTop && position === 1;
+    const dupTag = isSlot1 ? 'Високий шанс' : (isTop && position === 3 ? 'Свіжий сервіс' : '');
+    const tags = getOfferBadges(offer).filter(t => !dupTag || t.text !== dupTag);
 
     const rateText = offer.firstLoanRate !== null
       ? (offer.isPromo001 || offer.firstLoanRate <= 0.01 ? 'від 0,01%/день' : `від ${String(offer.firstLoanRate).replace('.', ',')}%/день`)
@@ -2832,14 +2953,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       ? `<img src="${esc(offer.logo)}" alt="${esc(offer.name)}" data-init="${esc(initTxt)}" loading="lazy" onerror="this.parentElement.textContent=this.dataset.init||'';">`
       : esc(initTxt);
 
+    // Хвіст бейджа (стимул до кліку) — лише для ТОП-3 і лише з реальних даних оферу
+    let perk = '';
+    if (isTop && position === 1) perk = 'Високий шанс схвалення';
+    else if (isTop && position === 2) {
+      perk = offer.isPromo001 ? 'перший займ під 0,01%*'
+        : (offer.maxSum >= 50000 ? `до ${Math.round(offer.maxSum).toLocaleString('uk-UA')} ₴` : 'швидкий розгляд заявки');
+    } else if (isTop && position === 3 && offer.isNewBrand) perk = 'новинка на ринку';
     const ribbonHtml = slotLabel
-      ? `<span class="offer-ribbon ${offer.isPromo001 && !isSlot1 ? 'gold' : ''}">${esc(slotLabel)}</span>`
+      ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? ` · <span class="ribbon-perk">${esc(perk)}</span>` : ''}</span>`
       : '';
 
     const tagsHtml = tags.map(t => `<span class="otag ${t.cls}">${esc(t.text)}</span>`).join('');
 
     const card = document.createElement('article');
-    card.className = 'offer-card' + (isSlot1 ? ' is-slot1' : '');
+    card.className = 'offer-card' + (isSlot1 ? ' is-slot1' : '') + (isTop && position <= 3 ? ` slot-${position}` : '');
     card.innerHTML = `
       ${ribbonHtml}
       <div class="offer-head">
@@ -2864,8 +2992,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <a class="offer-cta" href="${esc(url)}" data-pos="${esc(zone === 'top3' ? 'qz' + position : 'qzall' + position)}" ${isDemo ? '' : 'target="_blank" rel="noopener noreferrer sponsored"'}>
-        Переглянути умови →
+        ${isTop ? '💳 Отримати гроші на карту' : 'Отримати позику'} →
       </a>
+      ${offer.isPromo001 ? '<p class="offer-cta-note">*0,01% — для нових клієнтів; умови уточнюйте на сайті сервісу</p>' : ''}
     `;
 
     const link = card.querySelector('.offer-cta');
@@ -2931,14 +3060,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
 
   function renderResults() {
-    // Summary bar
-    const summaryText = `${fmtAmt(state.answers.sum)} · ${fmtDays(state.answers.term)} · ${EXP_LABELS[state.answers.experience] || ''}`;
-    document.getElementById('summaryText').textContent = summaryText;
-
+    // Заголовок: сума і термін із відповідей; бейдж — лише для особливих випадків досвіду
     const badge = document.getElementById('summaryBadge');
-    badge.textContent = state.answers.experience === 'many_open'
-      ? '🔄 Акцент на свіжих сервісах'
-      : (state.answers.experience === 'delays' ? '🤝 Лояльніший підбір' : '✓ Підібрано під вас');
+    const expBadge = state.answers.experience === 'many_open' ? '🔄 Акцент на свіжих сервісах'
+      : (state.answers.experience === 'delays' ? '🤝 Лояльніший підбір' : '');
+    badge.textContent = expBadge;
+    badge.style.display = expBadge ? 'inline-flex' : 'none';
 
     // Feed status notice
     const notice = document.getElementById('feedNotice');
@@ -2954,15 +3081,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       notice.classList.remove('show');
     }
 
-    // Subtitle
-    const sub = document.getElementById('resultsSubtitle');
-    if (state.matchedTier >= 3) {
-      sub.textContent = 'На повну суму варіантів небагато, тому ми додали найближчі доступні ліміти — порівняйте умови перед заявкою.';
-    } else if (state.matchedTier === 2) {
-      sub.textContent = 'Показали сервіси під вашу суму, включно з варіантами з пролонгацією терміну.';
-    } else {
-      sub.textContent = 'Ми відібрали три різні сервіси за вашими параметрами — радимо порівняти умови перед поданням заявки.';
-    }
+    // Персональний заголовок із сумою й терміном
+    document.getElementById('t7').textContent = `💸 ${fmtAmt(state.answers.sum)} на ${fmtDays(state.answers.term)} — ваші 3 найкращі позики`;
 
     // TOP-3
     const topGrid = document.getElementById('topOffersGrid');
