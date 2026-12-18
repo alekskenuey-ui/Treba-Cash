@@ -820,6 +820,68 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     color: var(--danger);
   }
   .form-error.show { display: block; }
+  /* ===== EMAIL UNDER RESULTS ===== */
+  .email-promo {
+    margin: 18px 0 6px;
+    padding: 18px 16px 16px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, #f0fbf4 0%, #fffbea 100%);
+    border: 2px solid var(--green-border);
+    box-shadow: 0 8px 22px rgba(39, 174, 96, 0.10);
+  }
+  .email-promo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #7d5b00;
+    background: #fff3c4;
+    border: 1px solid rgba(241, 196, 15, 0.55);
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .email-promo-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(16px, 4.2vw, 19px);
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .email-promo-lead {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .email-promo-perks {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 14px;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--green-dark);
+  }
+  .email-promo-perks li::before { content: '✓ '; }
+  .email-promo .btn-main { margin-top: 12px; }
+  .email-done {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--green-dark);
+    background: #ecfdf3;
+    border: 1.5px solid rgba(39, 174, 96, 0.45);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    line-height: 1.45;
+  }
+
   .email-note {
     text-align: center;
     font-size: 11.5px;
@@ -1568,29 +1630,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
-    <!-- STEP 6: OPTIONAL EMAIL BEFORE RESULTS -->
-    <section class="step" id="step6" aria-labelledby="t6">
-      <div class="email-teaser" id="emailTeaser">🎉 Знайдено актуальні варіанти під ваш запит</div>
-      <h2 class="step-title" id="t6">Куди надсилати нові акції під 0,01%? 📩</h2>
-      <p class="step-lead">За бажанням залиште email — пришлемо свіжі пропозиції, яких ще не було у вашій добірці. Або просто пропустіть цей крок.</p>
-
-      <div class="email-card-box">
-        <label class="input-label" for="leadEmail">Ваш email (необов’язково)</label>
-        <input type="email" id="leadEmail" class="email-input" placeholder="name@gmail.com" autocomplete="email" inputmode="email">
-        <div class="typo-hint" id="typoHint"></div>
-
-        <label class="consent-row" for="emailConsent">
-          <input type="checkbox" id="emailConsent">
-          <span>Я даю згоду на отримання інформаційних розсилок і на використання мого email для показу персоналізованої реклами (Google), та погоджуюсь із <a href="/privacy-policy/" target="_blank" rel="noopener">Політикою конфіденційності</a> та <a href="/terms/" target="_blank" rel="noopener">Умовами використання</a>.</span>
-        </label>
-        <p class="form-error" id="emailError" role="alert"></p>
-      </div>
-
-      <button type="button" class="btn-main" id="btnSubmitEmail">📩 Зберегти й показати мої варіанти</button>
-      <button type="button" class="btn-skip" id="btnSkipEmail">Пропустити й одразу дивитися варіанти →</button>
-      <p class="email-note">Без спаму, без телефону та документів. Відписатися можна в 1 клік.</p>
-    </section>
-
     <!-- STEP 7: SINGLE-PAGE RESULTS -->
     <section class="step" id="step7" aria-labelledby="t7">
       <div class="feed-notice" id="feedNotice" role="status">
@@ -1613,6 +1652,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- HIGHLIGHTED TOP-3 -->
       <div class="offers-grid" id="topOffersGrid"></div>
+
+      <!-- EMAIL UNDER RESULTS (необов'язково; клік по офері від email не залежить) -->
+      <div class="email-promo" id="emailPromo">
+        <div class="email-promo-badge">🔔 Нові акції МФО — раніше за інших</div>
+        <h3 class="email-promo-title" id="t6">Забирайте добірку на пошту — і не пропустіть акції 0,01%*</h3>
+        <p class="email-promo-lead">Надішлемо найвигідніші пропозиції та нові МФО, щойно з’являються акції для нових клієнтів.</p>
+        <ul class="email-promo-perks">
+          <li>Без телефону й документів</li>
+          <li>Лише актуальні умови</li>
+          <li>Відписка в 1 клік</li>
+        </ul>
+
+        <div id="emailFormWrap">
+          <label class="input-label" for="leadEmail">Ваш email</label>
+          <input type="email" id="leadEmail" class="email-input" placeholder="name@gmail.com" autocomplete="email" inputmode="email">
+          <div class="typo-hint" id="typoHint"></div>
+
+          <label class="consent-row" for="emailConsent">
+            <input type="checkbox" id="emailConsent">
+            <span>Я даю згоду на отримання інформаційних розсилок і на використання мого email для показу персоналізованої реклами (Google), та погоджуюсь із <a href="/privacy-policy/" target="_blank" rel="noopener">Політикою конфіденційності</a> та <a href="/terms/" target="_blank" rel="noopener">Умовами використання</a>.</span>
+          </label>
+          <p class="form-error" id="emailError" role="alert"></p>
+
+          <button type="button" class="btn-main" id="btnSubmitEmail">📩 Надіслати мені добірку</button>
+        </div>
+        <div class="email-done" id="emailDone" role="status" style="display:none;">
+          ✅ Готово! Перший лист уже в дорозі — зазирніть у «Вхідні» або «Промоакції».
+        </div>
+      </div>
 
       <!-- EXPAND ALL ON THE SAME PAGE -->
       <div class="expand-wrap" id="expandWrap">
@@ -2684,12 +2752,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       state.expanded = false;
 
       // Оновлюємо тізер на екрані Email
-      const hasPromo = state.top3.some(o => o.isPromo001) || state.allScored.some(o => o.isPromo001);
-      const teaser = document.getElementById('emailTeaser');
-      teaser.textContent = hasPromo
-        ? `🎉 Знайдено ${state.allScored.length} пропозицій · є акції 0,01%`
-        : `🎉 Знайдено ${state.allScored.length} пропозицій під ваш запит`;
-
       pushDL('quiz_complete', {
         segment: state.segment,
         experience: state.answers.experience,
@@ -2701,15 +2763,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         user_score: state.userScore
       });
 
-      // Надсилаємо первинний рядок у Google Таблицю ДО показу email-форми,
-      // щоб відповіді збереглися, навіть якщо користувач закриє вкладку
+      // Первинний рядок у Google Таблицю — одразу після підбору (email за бажанням заповнюється під результатами)
       sendToSheet('quiz_complete');
 
-      goStep(6);
+      showResultsScreen();
     });
   }
 
-  // --- Step 6: Optional Email ---
+  // --- Email під результатами (необов'язково) ---
   const emailInput = document.getElementById('leadEmail');
   const emailConsent = document.getElementById('emailConsent');
   const emailError = document.getElementById('emailError');
@@ -2751,7 +2812,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     clearEmailError();
     const emailVal = emailInput.value.trim().toLowerCase();
     if (!emailVal) {
-      emailError.textContent = 'Введіть email або натисніть зелену кнопку «Пропустити» нижче.';
+      emailError.textContent = 'Введіть email, щоб ми могли надіслати добірку.';
       emailError.classList.add('show');
       emailInput.classList.add('invalid');
       emailInput.focus();
@@ -2782,13 +2843,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
 
     sendToSheet('email_update');
-    showResultsScreen();
-  });
-
-  document.getElementById('btnSkipEmail').addEventListener('click', () => {
-    clearEmailError();
-    pushDL('quiz_email_skip', { segment: state.segment, strategy: state.strategy });
-    showResultsScreen();
+    document.getElementById('emailFormWrap').style.display = 'none';
+    document.getElementById('emailDone').style.display = 'block';
   });
 
   // --- Step 7: Render Cards & Expandable Showcase ---
