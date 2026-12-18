@@ -1041,6 +1041,41 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     color: #7d5b00;
     border-color: rgba(241, 196, 15, 0.55);
   }
+  /* Заливні бейджі ТОП-3: №1 зелений, №2 помаранчевий, №3 жовтий */
+  .offer-card.slot-1 .offer-ribbon,
+  .offer-card.slot-2 .offer-ribbon,
+  .offer-card.slot-3 .offer-ribbon {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 6px 12px;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+  }
+  .offer-card.slot-1 .offer-ribbon { background: var(--green); color: #fff; border-color: var(--green); }
+  .offer-card.slot-2 .offer-ribbon { background: #e06c00; color: #fff; border-color: #e06c00; }
+  .offer-card.slot-3 .offer-ribbon { background: #ffd43b; color: #4a3500; border-color: #f2c200; }
+  .ribbon-perk { font-weight: 900; }
+  .results-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 2px;
+  }
+  .btn-edit-link {
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--green-dark);
+    background: none;
+    border: none;
+    padding: 4px 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
 
   .offer-head {
     display: flex;
@@ -1645,17 +1680,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button type="button" class="btn-refresh" id="btnRefreshFeed">🔄 Оновити пропозиції</button>
       </div>
 
-      <div class="results-top-bar">
-        <div class="params-summary" id="paramsSummary">
-          <span id="summaryText">5 000 грн · 15 днів</span>
-          <span class="params-badge" id="summaryBadge">✓ Підібрано під вас</span>
-        </div>
-        <button type="button" class="btn-edit-params" id="btnEditParams">✏️ Інша сума чи термін</button>
-      </div>
-
       <div class="results-header">
-        <h2 class="step-title" id="t7">Ваші ТОП-3 пропозиції готові 🎉</h2>
-        <p id="resultsSubtitle">Ми відібрали три різні сервіси за вашими параметрами — радимо порівняти умови перед поданням заявки.</p>
+        <h2 class="step-title" id="t7">💸 Ваші 3 найкращі позики</h2>
+        <div class="results-meta">
+          <span class="params-badge" id="summaryBadge" style="display:none;"></span>
+          <button type="button" class="btn-edit-link" id="btnEditParams">✏️ Змінити суму чи термін</button>
+        </div>
       </div>
 
       <!-- HIGHLIGHTED TOP-3 -->
@@ -2412,7 +2442,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       if (strategy === 'epc_focus') {
         s2Candidates.sort((a, b) => (b.crNorm - a.crNorm) || (b.finalScore - a.finalScore));
-        pick(s2Candidates, '✅ №2 · Високий шанс схвалення');
+        pick(s2Candidates, '💰 №2 · Вигідна альтернатива');
       } else {
         s2Candidates.sort((a, b) => (b.epcNorm - a.epcNorm) || (b.finalScore - a.finalScore));
         pick(s2Candidates, '💰 №2 · Вигідна альтернатива');
@@ -2431,7 +2461,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!s3Candidates.length) {
         s3Candidates = scored.filter(o => !usedIds.has(o.id));
       }
-      pick(s3Candidates, answers.experience === 'many_open' ? '🔥 №3 · Свіжий варіант' : '⚡ №3 · Ще один сильний варіант');
+      // Слот 3: завжди новий бренд ринку (з тих, що підходять під суму), інакше — запасний варіант
+      const s3New = pool.filter(o => o.isNewBrand && !usedGroups.has(o.brandGroup));
+      if (s3New.length) pick(s3New, '🔥 №3 · Свіжий варіант');
+      else pick(s3Candidates, '⚡ №3 · Ще один сильний варіант');
 
       // Якщо унікальних груп < 3, добираємо з решти
       while (top3.length < Math.min(3, scored.length)) {
@@ -2881,8 +2914,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function createOfferCard(offer, zone, position, slotLabel = '') {
     const url = buildOfferUrl(offer);
     const isDemo = url.startsWith('#demo-');
-    const tags = getOfferBadges(offer);
-    const isSlot1 = zone === 'top3' && position === 1;
+    const isTop = zone === 'top3';
+    const isSlot1 = isTop && position === 1;
+    const dupTag = isSlot1 ? 'Високий шанс' : (isTop && position === 3 ? 'Свіжий сервіс' : '');
+    const tags = getOfferBadges(offer).filter(t => !dupTag || t.text !== dupTag);
 
     const rateText = offer.firstLoanRate !== null
       ? (offer.isPromo001 || offer.firstLoanRate <= 0.01 ? 'від 0,01%/день' : `від ${String(offer.firstLoanRate).replace('.', ',')}%/день`)
@@ -2893,14 +2928,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       ? `<img src="${esc(offer.logo)}" alt="${esc(offer.name)}" data-init="${esc(initTxt)}" loading="lazy" onerror="this.parentElement.textContent=this.dataset.init||'';">`
       : esc(initTxt);
 
+    // Хвіст бейджа (стимул до кліку) — лише для ТОП-3 і лише з реальних даних оферу
+    let perk = '';
+    if (isTop && position === 1) perk = 'Високий шанс схвалення';
+    else if (isTop && position === 2) {
+      perk = offer.isPromo001 ? 'перший займ під 0,01%*'
+        : (offer.maxSum >= 50000 ? `до ${Math.round(offer.maxSum).toLocaleString('uk-UA')} ₴` : 'швидкий розгляд заявки');
+    } else if (isTop && position === 3 && offer.isNewBrand) perk = 'новинка на ринку';
     const ribbonHtml = slotLabel
-      ? `<span class="offer-ribbon ${offer.isPromo001 && !isSlot1 ? 'gold' : ''}">${esc(slotLabel)}</span>`
+      ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? ` · <span class="ribbon-perk">${esc(perk)}</span>` : ''}</span>`
       : '';
 
     const tagsHtml = tags.map(t => `<span class="otag ${t.cls}">${esc(t.text)}</span>`).join('');
 
     const card = document.createElement('article');
-    card.className = 'offer-card' + (isSlot1 ? ' is-slot1' : '');
+    card.className = 'offer-card' + (isSlot1 ? ' is-slot1' : '') + (isTop && position <= 3 ? ` slot-${position}` : '');
     card.innerHTML = `
       ${ribbonHtml}
       <div class="offer-head">
@@ -2925,7 +2967,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <a class="offer-cta" href="${esc(url)}" data-pos="${esc(zone === 'top3' ? 'qz' + position : 'qzall' + position)}" ${isDemo ? '' : 'target="_blank" rel="noopener noreferrer sponsored"'}>
-        Подати заявку в ${esc(offer.name)} →
+        ${isTop ? '💳 Отримати гроші на карту' : 'Отримати позику'} →
       </a>
       ${offer.isPromo001 ? '<p class="offer-cta-note">*0,01% — для нових клієнтів; умови уточнюйте на сайті сервісу</p>' : ''}
     `;
@@ -2987,19 +3029,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     emptyMsg.style.display = (exact.length + alt.length === 0) ? 'block' : 'none';
   }
 
-  function hasPromo001Visible(st) {
-    return st.top3.some(o => o.isPromo001);
-  }
-
   function renderResults() {
-    // Summary bar
-    const summaryText = `${fmtAmt(state.answers.sum)} · ${fmtDays(state.answers.term)} · ${EXP_LABELS[state.answers.experience] || ''}`;
-    document.getElementById('summaryText').textContent = summaryText;
-
+    // Заголовок: сума і термін із відповідей; бейдж — лише для особливих випадків досвіду
     const badge = document.getElementById('summaryBadge');
-    badge.textContent = state.answers.experience === 'many_open'
-      ? '🔄 Акцент на свіжих сервісах'
-      : (state.answers.experience === 'delays' ? '🤝 Лояльніший підбір' : '🎯 Підібрано саме під вас');
+    const expBadge = state.answers.experience === 'many_open' ? '🔄 Акцент на свіжих сервісах'
+      : (state.answers.experience === 'delays' ? '🤝 Лояльніший підбір' : '');
+    badge.textContent = expBadge;
+    badge.style.display = expBadge ? 'inline-flex' : 'none';
 
     // Feed status notice
     const notice = document.getElementById('feedNotice');
@@ -3015,21 +3051,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       notice.classList.remove('show');
     }
 
-    // Заголовок і підзаголовок: персональні, з сумою/терміном із відповідей
-    document.getElementById('t7').textContent = `🎯 ${fmtAmt(state.answers.sum)} на ${fmtDays(state.answers.term)} — ваші 3 найкращі варіанти`;
-    const sub = document.getElementById('resultsSubtitle');
-    if (state.matchedTier >= 3) {
-      sub.textContent = 'Точно на вашу суму варіантів небагато, тож ми додали найближчі ліміти. Порівняйте й подайте заявку онлайн там, де вигідніше.';
-    } else if (state.matchedTier === 2) {
-      sub.textContent = 'Підібрали сервіси під вашу суму, включно з варіантами з пролонгацією. Заявка онлайн, без візиту в офіс — обирайте й подавайте.';
-    } else if (state.answers.experience === 'delays') {
-      sub.textContent = 'Підібрали сервіси з лояльнішим підходом до клієнтів зі складною історією. Заявка онлайн, без візиту в офіс.';
-    } else if (state.answers.experience === 'many_open') {
-      sub.textContent = 'Акцент на свіжих сервісах для тих, хто вже користувався позиками. Заявка онлайн, без візиту в офіс.';
-    } else {
-      sub.textContent = 'Підібрали 3 сервіси за вашою сумою, терміном і досвідом. Заявка онлайн, без візиту в офіс — подайте там, де вигідніше.';
-    }
-    if (hasPromo001Visible(state)) sub.textContent += ' Акції 0,01%* діють для нових клієнтів.';
+    // Персональний заголовок із сумою й терміном
+    document.getElementById('t7').textContent = `💸 ${fmtAmt(state.answers.sum)} на ${fmtDays(state.answers.term)} — ваші 3 найкращі позики`;
 
     // TOP-3
     const topGrid = document.getElementById('topOffersGrid');
