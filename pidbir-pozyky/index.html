@@ -1058,6 +1058,28 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .offer-card.slot-2 .offer-ribbon { background: #e06c00; color: #fff; border-color: #e06c00; }
   .offer-card.slot-3 .offer-ribbon { background: #ffd43b; color: #4a3500; border-color: #f2c200; }
   .ribbon-perk { font-weight: 900; }
+  /* Колір слота: легкий фон картки, рамка та кнопка — у тон бейджа */
+  .offer-card.slot-2 {
+    border: 2px solid #e06c00;
+    background: linear-gradient(180deg, rgba(224, 108, 0, 0.09) 0%, #ffffff 48%);
+    box-shadow: 0 10px 26px rgba(224, 108, 0, 0.14);
+  }
+  .offer-card.slot-2:hover { border-color: #e06c00; box-shadow: 0 14px 30px rgba(224, 108, 0, 0.22); }
+  .offer-card.slot-2 .offer-cta {
+    background: linear-gradient(95deg, #e06c00, #f58a1f);
+    box-shadow: 0 5px 16px rgba(224, 108, 0, 0.30);
+  }
+  .offer-card.slot-3 {
+    border: 2px solid #f2c200;
+    background: linear-gradient(180deg, rgba(255, 212, 59, 0.20) 0%, #ffffff 48%);
+    box-shadow: 0 10px 26px rgba(242, 194, 0, 0.18);
+  }
+  .offer-card.slot-3:hover { border-color: #f2c200; box-shadow: 0 14px 30px rgba(242, 194, 0, 0.28); }
+  .offer-card.slot-3 .offer-cta {
+    background: linear-gradient(95deg, #ffd43b, #ffc400);
+    color: #4a3500;
+    box-shadow: 0 5px 16px rgba(242, 194, 0, 0.38);
+  }
   .results-meta {
     display: flex;
     flex-wrap: wrap;
