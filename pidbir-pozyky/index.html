@@ -1358,6 +1358,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     border-radius: 12px;
   }
 
+  /* Умови кредитування — помітний блок під квізом (політика Google «Кредитування фізичних осіб») */
+  .terms-note {
+    max-width: 560px;
+    margin: 16px auto 0;
+    padding: 14px 18px;
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    background: #f4fbf6;
+    color: #1f2d27;
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: left;
+  }
+  .terms-note h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+  .terms-note p { margin: 0 0 6px; }
+  .terms-note p:last-child { margin-bottom: 0; }
+
   .fine-print {
     font-size: 11px;
     color: var(--text-muted);
@@ -1896,6 +1913,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="fine-print">Інформація на сторінці має ознайомчий характер і не є публічною офертою чи гарантією видачі коштів. Остаточні умови кредитування визначаються відповідною фінансовою установою.</p>
     </section>
   </div>
+  <!-- УМОВИ КРЕДИТУВАННЯ: видно на всіх кроках квізу -->
+  <section class="terms-note" id="terms-note" aria-labelledby="terms-note-title">
+    <h2 id="terms-note-title">Строки та вартість кредиту</h2>
+    <p><strong>Строк повернення:</strong> від 62 днів (з урахуванням безкоштовної або планової пролонгації) до 365 днів. <strong>Максимальна річна відсоткова ставка (APR)</strong> може становити до 620%. Для нових клієнтів діє акція від 0,01% на день.</p>
+    <p><strong>Приклад:</strong> позика 5 000 грн на 90 днів під 0,01% на день — відсотки 45 грн, до повернення 5 045 грн.</p>
+    <p>TREBA CASH не є кредитором і не гарантує схвалення — рішення ухвалює фінансова установа. Усі партнери — ліцензовані установи України. Невиконання зобов'язань може призвести до нарахування пені та погіршення кредитної історії.</p>
+  </section>
 </main>
 
 <!-- FOOTER -->
