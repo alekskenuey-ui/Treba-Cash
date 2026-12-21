@@ -3093,7 +3093,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const next = (state.top3 || []).find(o => !appliedIds.has(String(o.id)));
     const n = appliedIds.size;
     if (next) {
-      box.innerHTML = `<p>✓ ${esc(lastOffer.name)} відкрито в новій вкладці. <b>Порада:</b> подайте ще в ${n >= 2 ? 'одну' : '1–2'} компанії з добірки — так шансів отримати гроші сьогодні більше, бо кожна МФО вирішує окремо.</p>
+      box.innerHTML = `<p>✓ ${esc(lastOffer.name)} відкрито в новій вкладці. <b>Порада:</b> подайте ще в ${n >= 2 ? 'одну компанію' : '1–2 компанії'} з добірки — так шансів отримати гроші сьогодні більше, бо кожна МФО вирішує окремо.</p>
         <button type="button" class="apply-more-btn" id="applyMoreBtn">Подати ще в ${esc(next.name)} <span aria-hidden="true">→</span></button>`;
       box.hidden = false;
       document.getElementById('applyMoreBtn').addEventListener('click', () => {
