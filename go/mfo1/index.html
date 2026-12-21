@@ -81,7 +81,7 @@
         if (!response.ok) throw new Error('HTTP ' + response.status);
 
         const data = await response.json();
-        const allOffers = Array.isArray(data.offers) ? data.offers : [];
+        const allOffers = (Array.isArray(data.offers) ? data.offers : []).filter(o => Number(o && o.id) !== 3055 && String(o && o.name || '').trim().toLowerCase() !== 'loanplus'); // Loanplus прихований 21.12.2026
 
         // ВАЖЛИВО: тут немає slice(0,14) — беремо нові сервіси з усього актуального фіду.
         const newServiceOffers = allOffers.filter(isNewOffer);

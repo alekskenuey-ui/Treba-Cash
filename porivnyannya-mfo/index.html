@@ -1107,8 +1107,9 @@ div.top3-row-logo{background:var(--bg,#f4f9f6);}
 /* Офери, яких не показуємо на лендингу:
    - Mybiz (2230): правила PDL забороняють будь-яку контекстну рекламу (перевірено 18.11.2026);
    - Minibank (3967) і Bizpozyka (2236): порада менеджера PDL 01.12.2026 — зняти
-     (Minibank 0 апрувів із ~230 уніків у листопаді; Bizpozyka без статусів). */
-window.TC_AD_HIDDEN = { ids: [2230, 3967, 2236], names: ['mybiz', 'minibank', 'bizpozyka'] };
+     (Minibank 0 апрувів із ~230 уніків у листопаді; Bizpozyka без статусів);
+   - Loanplus (3055): рішення власника 21.12.2026 — з 22.11 15 заявок з реклами, 12 відхилено, 1 апрув (235 ₴). */
+window.TC_AD_HIDDEN = { ids: [2230, 3967, 2236, 3055], names: ['mybiz', 'minibank', 'bizpozyka', 'loanplus'] };
 window.tcAdFilter = function (list) {
   var h = window.TC_AD_HIDDEN;
   return (list || []).filter(function (o) {
@@ -2028,6 +2029,24 @@ const VITRYNA_RAISED_K = new Set(Object.keys(VITRYNA_RAISED).map(vKey));
 window.isRaisedOffer = (m) => VITRYNA_RAISED_K.has(vKey(m && m.name));
 const top20Val = (m, i) => { const v = VITRYNA_TOP20_K.get(vKey(m && m.name)); return v ? v[i] : null; };
 
+/* Рекламний трафік (gclid/gbraid/wbraid або utm_source=google): угорі — офери, що реально апрувлять
+   наших людей з реклами (рішення власника 21.12.2026; PDL 22.11–20.12: Credos 4/4 апрувів, ШвидкоГроші 2,
+   FinClick, Rocketmoney, Finbert — по 1). Діє в «ТОП від TREBACASH» і «Рекомендовано клієнтами»; у «Новіші спочатку»
+   не діє, бо Credos і ШвидкоГроші — не нові МФО (назва вкладки має бути чесною). */
+const AD_CONVERTERS = ['Credos', 'ШвидкоГроші', 'FinClick', 'Rocketmoney', 'Finbert'];
+const IS_AD_TRAFFIC = (function () {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    return q.has('gclid') || q.has('gbraid') || q.has('wbraid') || (q.get('utm_source') || '').toLowerCase() === 'google';
+  } catch (e) { return false; }
+})();
+function pinAdConverters(arr) {
+  if (!IS_AD_TRAFFIC || (state.sort !== 'epc-desc' && state.sort !== 'cr-desc')) return arr;
+  const rank = new Map(AD_CONVERTERS.map((n, i) => [vKey(n), i]));
+  const pinned = arr.filter(m => rank.has(vKey(m && m.name))).sort((a, b) => rank.get(vKey(a.name)) - rank.get(vKey(b.name)));
+  return [...pinned, ...arr.filter(m => !rank.has(vKey(m && m.name)))];
+}
+
 function sortData(data) {
   const arr = [...data];
   const seniorityVal = (m) => {
@@ -2143,7 +2162,7 @@ function renderGrid() {
     data = data.filter(m => m.hasZeroBadge);
   }
 
-  data = sortData(data);
+  data = pinAdConverters(sortData(data));
 
   const promoNote = state.onlyPromo ? ' з акційними умовами' : (calcFilterActive ? ' за вашими критеріями' : '');
   resultsCount.innerHTML = `Знайдено <b>${data.length}</b> ${declOfNum(data.length)}${promoNote}`;

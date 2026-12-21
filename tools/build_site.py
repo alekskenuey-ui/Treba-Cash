@@ -781,7 +781,7 @@ VITRINE_PATH = '/kredyt-onlayn/'
 
 
 VITRINE_TOP_N = 10
-VITRINE_HIDDEN = {2230, 3967, 2236}  # Mybiz, Minibank, Bizpozyka — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
+VITRINE_HIDDEN = {2230, 3967, 2236, 3055}  # Mybiz, Minibank, Bizpozyka, Loanplus (21.12.2026) — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
 # Добірки /kredyt-onlayn/ без повторів (рішення власника 10.12.2026):
 # у кожній вкладці спершу 2 офери з ТОП-20 менеджера PDL, далі 3 з підвищеною ставкою; кожен офер — лише в одній вкладці.
 # Офери з підвищеною ставкою PDL (ставка, ₴)
@@ -801,14 +801,25 @@ VITRINE_SENIORITY = {'Minibank': 48, 'Finstep.Space': 47, 'FreshCash': 46, 'Rano
 # У порядку підвищених вони йдуть після тих, що є в ТОП-20 (ті — за таблицею менеджера). Рішення власника 10.12.2026.
 VITRINE_RAISED_EXTRA = {'Loanplus': (22.44, 4.69), 'SlonCredit': (44.28, 2.08), 'Firstcredit': (23.09, 3.88),
                         'Prostocredit': (8.78, 0.76)}
+# Офери, що реально апрувлять наш рекламний трафік (PDL 22.11–20.12; рішення власника 21.12.2026) —
+# угорі вкладок «Рекомендовані» і «Популярні». У «Нові на ринку» не ставимо: Credos і ШвидкоГроші не нові.
+VITRINE_AD_CONVERTERS = ['Credos', 'ШвидкоГроші', 'FinClick', 'Rocketmoney', 'Finbert']
+
+
+def pin_converters(lst):
+    rank = {n: i for i, n in enumerate(VITRINE_AD_CONVERTERS)}
+    pinned = sorted([o for o in lst if o['name'] in rank], key=lambda o: rank[o['name']])
+    return pinned + [o for o in lst if o['name'] not in rank]
+
+
 def vitrine_tops(offers):
     """Три вкладки (рішення власника 10.12.2026), по 10 оферів серед усіх оферів партнерки (без прихованих):
     Рекомендовані — за EPC мережі PDL, Популярні — за CR мережі, Нові на ринку — за новизною (MFO_SENIORITY).
     Офери з ТОП-20 менеджера та з підвищеною ставкою позначаються на картці (vitrine_mark)."""
     pool = [o for o in offers if int(o.get('id') or 0) not in VITRINE_HIDDEN]
     n = VITRINE_TOP_N
-    rec = sorted(pool, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0)))[:n]
-    pop = sorted(pool, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0)))[:n]
+    rec = pin_converters(sorted(pool, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0))))[:n]
+    pop = pin_converters(sorted(pool, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0))))[:n]
     new = sorted(pool, key=lambda o: -VITRINE_SENIORITY.get(o['name'], -1))[:n]
     return [('rekomendovani', 'Рекомендовані', rec), ('populyarni', 'Популярні', pop), ('novi', 'Нові на ринку', new)]
 
