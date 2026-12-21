@@ -1107,8 +1107,9 @@ div.top3-row-logo{background:var(--bg,#f4f9f6);}
 /* Офери, яких не показуємо на лендингу:
    - Mybiz (2230): правила PDL забороняють будь-яку контекстну рекламу (перевірено 18.11.2026);
    - Minibank (3967) і Bizpozyka (2236): порада менеджера PDL 01.12.2026 — зняти
-     (Minibank 0 апрувів із ~230 уніків у листопаді; Bizpozyka без статусів). */
-window.TC_AD_HIDDEN = { ids: [2230, 3967, 2236], names: ['mybiz', 'minibank', 'bizpozyka'] };
+     (Minibank 0 апрувів із ~230 уніків у листопаді; Bizpozyka без статусів);
+   - Loanplus (3055): рішення власника 21.12.2026 — з 22.11 15 заявок з реклами, 12 відхилено, 1 апрув (235 ₴). */
+window.TC_AD_HIDDEN = { ids: [2230, 3967, 2236, 3055], names: ['mybiz', 'minibank', 'bizpozyka', 'loanplus'] };
 window.tcAdFilter = function (list) {
   var h = window.TC_AD_HIDDEN;
   return (list || []).filter(function (o) {

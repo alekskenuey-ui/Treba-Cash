@@ -781,7 +781,7 @@ VITRINE_PATH = '/kredyt-onlayn/'
 
 
 VITRINE_TOP_N = 10
-VITRINE_HIDDEN = {2230, 3967, 2236}  # Mybiz, Minibank, Bizpozyka — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
+VITRINE_HIDDEN = {2230, 3967, 2236, 3055}  # Mybiz, Minibank, Bizpozyka, Loanplus (21.12.2026) — приховані (як TC_AD_HIDDEN на /porivnyannya-mfo/)
 # Добірки /kredyt-onlayn/ без повторів (рішення власника 10.12.2026):
 # у кожній вкладці спершу 2 офери з ТОП-20 менеджера PDL, далі 3 з підвищеною ставкою; кожен офер — лише в одній вкладці.
 # Офери з підвищеною ставкою PDL (ставка, ₴)

@@ -33,7 +33,7 @@
         });
 
         const data = await response.json();
-        const allOffers = data.offers || [];
+        const allOffers = (data.offers || []).filter(o => Number(o && o.id) !== 3055 && String(o && o.name || '').trim().toLowerCase() !== 'loanplus'); // Loanplus прихований 21.12.2026
 
         // ТІЛЬКИ ОФЕРИ ЗІ ШВИДКИМ РІШЕННЯМ
         // Відбираємо офери, де badge прямо містить
