@@ -1604,6 +1604,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .apply-more .apply-more-btn { display:flex; width:100%; justify-content:center; align-items:center; gap:8px; padding: 13px 16px; border: 0; border-radius: 12px; cursor: pointer;
     font: inherit; font-weight: 800; font-size: 16px; color: #fff; background: linear-gradient(180deg, var(--green-light), var(--green)); box-shadow: 0 4px 0 var(--green-dark); }
   .apply-more .apply-more-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
+  .apply-more .nudge-email { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--green-border); }
+  .apply-more .nudge-email-title { font-weight: 700; margin: 0 0 8px; }
+  .intent-note { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff8e6; border: 1px solid #f3d27a; font-size: 15px; line-height: 1.45; color: #4a3b10; }
 </style>
 <script src="/assets/js/utm.js" defer></script>
 <link rel="stylesheet" href="/assets/css/premium.css">
@@ -2947,6 +2950,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       state.matchedTier = result.matchedTier;
       state.top3 = result.top3;
       state.allScored = result.allScored;
+      state.newIntent = !!result.newIntent;
       state.sessionId = genSessionId();
       state.quizCompleteSent = true;
       state.emailSent = false;
@@ -3010,29 +3014,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     launchConfetti();
   }
 
-  document.getElementById('btnSubmitEmail').addEventListener('click', () => {
-    clearEmailError();
-    const emailVal = emailInput.value.trim().toLowerCase();
-    if (!emailVal) {
-      emailError.textContent = 'Введіть email, щоб ми могли надіслати добірку.';
-      emailError.classList.add('show');
-      emailInput.classList.add('invalid');
-      emailInput.focus();
-      return;
-    }
+  // Спільна перевірка й відправка email (блок над картками і підказка після кліку по оферу)
+  function submitLeadEmail(inputEl, consentEl, errorEl, place) {
+    const fail = (msg, focus) => {
+      errorEl.textContent = msg;
+      errorEl.classList.add('show');
+      if (focus) { inputEl.classList.add('invalid'); inputEl.focus(); }
+      return false;
+    };
+    errorEl.textContent = ''; errorEl.classList.remove('show'); inputEl.classList.remove('invalid');
+    const emailVal = inputEl.value.trim().toLowerCase();
+    if (!emailVal) return fail('Введіть email, щоб ми могли надіслати добірку.', true);
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!emailRegex.test(emailVal)) {
-      emailError.textContent = 'Схоже, у форматі email є помилка — перевірте, будь ласка.';
-      emailError.classList.add('show');
-      emailInput.classList.add('invalid');
-      emailInput.focus();
-      return;
-    }
-    if (!emailConsent.checked) {
-      emailError.textContent = 'Позначте згоду на отримання розсилки, щоб ми могли зберегти email.';
-      emailError.classList.add('show');
-      return;
-    }
+    if (!emailRegex.test(emailVal)) return fail('Схоже, у форматі email є помилка — перевірте, будь ласка.', true);
+    if (!consentEl.checked) return fail('Позначте згоду на отримання розсилки, щоб ми могли зберегти email.', false);
 
     state.email = emailVal;
     state.emailConsent = true;
@@ -3041,12 +3036,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     pushDL('quiz_email_submit', {
       has_email: true,
       segment: state.segment,
-      strategy: state.strategy
+      strategy: state.strategy,
+      email_place: place
     });
 
     sendToSheet('email_update');
     document.getElementById('emailFormWrap').style.display = 'none';
     document.getElementById('emailDone').style.display = 'block';
+    return true;
+  }
+
+  document.getElementById('btnSubmitEmail').addEventListener('click', () => {
+    clearEmailError();
+    submitLeadEmail(emailInput, emailConsent, emailError, 'promo');
   });
 
   // --- Step 7: Render Cards & Expandable Showcase ---
@@ -3094,7 +3096,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const n = appliedIds.size;
     if (next) {
       box.innerHTML = `<p>✓ ${esc(lastOffer.name)} відкрито в новій вкладці. <b>Порада:</b> подайте ще в ${n >= 2 ? 'одну компанію' : '1–2 компанії'} з добірки — так шансів отримати гроші сьогодні більше, бо кожна МФО вирішує окремо.</p>
-        <button type="button" class="apply-more-btn" id="applyMoreBtn">Подати ще в ${esc(next.name)} <span aria-hidden="true">→</span></button>`;
+        <button type="button" class="apply-more-btn" id="applyMoreBtn">Подати ще в ${esc(next.name)} <span aria-hidden="true">→</span></button>${nudgeEmailHtml()}`;
       box.hidden = false;
       document.getElementById('applyMoreBtn').addEventListener('click', () => {
         pushDL('quiz_apply_more_click', { next_offer: next.name, applied_count: appliedIds.size });
@@ -3107,12 +3109,39 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     } else {
       const more = Math.max(0, (state.allScored || []).length - (state.top3 || []).length);
       box.innerHTML = `<p>✓ Ви відкрили всі 3 пропозиції. ${more ? 'Якщо десь відмовлять — нижче ще ' + more + ' варіантів під вашу суму.' : ''}</p>` +
-        (more && !state.expanded ? '<button type="button" class="apply-more-btn" id="applyMoreAll">Показати ще варіанти <span aria-hidden="true">↓</span></button>' : '');
+        (more && !state.expanded ? '<button type="button" class="apply-more-btn" id="applyMoreAll">Показати ще варіанти <span aria-hidden="true">↓</span></button>' : '') + nudgeEmailHtml();
       box.hidden = false;
       const b = document.getElementById('applyMoreAll');
       if (b) b.addEventListener('click', () => { pushDL('quiz_apply_more_all', {}); document.getElementById('btnExpandAll').click(); });
     }
+    bindNudgeEmail();
     pushDL('quiz_apply_more_shown', { applied_count: appliedIds.size });
+  }
+  // Email у момент повернення з вкладки МФО: «якщо відмовлять — надішлемо нові варіанти»
+  function nudgeEmailHtml() {
+    if (state.emailSent) return '';
+    return `<div class="nudge-email">
+      <p class="nudge-email-title">📩 Якщо десь відмовлять — надішлемо нові варіанти під ${esc(fmtAmt(state.answers.sum))} на пошту</p>
+      <div class="email-row">
+        <div class="email-field"><input type="email" id="nudgeEmail" class="email-input" placeholder="Ваш email" aria-label="Ваш email" autocomplete="email" inputmode="email"></div>
+        <button type="button" class="btn-email" id="nudgeEmailBtn">Надіслати</button>
+      </div>
+      <label class="consent-row consent-compact" for="nudgeConsent"><input type="checkbox" id="nudgeConsent">
+        <span>Згоден на розсилку, <a href="/privacy-policy/" target="_blank" rel="noopener">Політику</a> та <a href="/terms/" target="_blank" rel="noopener">Умови</a></span></label>
+      <p class="form-error" id="nudgeEmailError" role="alert"></p>
+    </div>`;
+  }
+  function bindNudgeEmail() {
+    const btn = document.getElementById('nudgeEmailBtn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const ok = submitLeadEmail(document.getElementById('nudgeEmail'), document.getElementById('nudgeConsent'),
+        document.getElementById('nudgeEmailError'), 'after_offer');
+      if (ok) {
+        const wrap = btn.closest('.nudge-email');
+        if (wrap) wrap.innerHTML = '<p class="nudge-email-title">✅ Готово! Перший лист уже в дорозі — зазирніть у «Вхідні» або «Промоакції».</p>';
+      }
+    });
   }
   // Коли людина повертається з вкладки МФО — показуємо підказку в центрі екрана
   document.addEventListener('visibilitychange', () => {
@@ -3269,7 +3298,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
 
     // Персональний заголовок із сумою й терміном
-    document.getElementById('t7').textContent = `💸 ${fmtAmt(state.answers.sum)} на ${fmtDays(state.answers.term)} — ваші 3 найкращі позики`;
+    // Заголовок під запит із реклами (рішення власника 21.12.2026): «нові мфо» → акцент на нових, що вже схвалюють
+    const t7 = document.getElementById('t7');
+    if (state.newIntent) {
+      t7.textContent = `🆕 Нові МФО, які вже схвалюють: ваш ТОП-3 на ${fmtAmt(state.answers.sum)}`;
+    } else if (state.answers.experience === 'delays') {
+      t7.textContent = `🤝 ${fmtAmt(state.answers.sum)} на ${fmtDays(state.answers.term)} — 3 сервіси з лояльнішим розглядом`;
+    } else {
+      t7.textContent = `💸 ${fmtAmt(state.answers.sum)} на ${fmtDays(state.answers.term)} — ваші 3 найкращі позики`;
+    }
+    // Для тих, у кого були прострочки — коротка порада над картками
+    let note = document.getElementById('intentNote');
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 'intentNote';
+      note.className = 'intent-note';
+      const grid = document.getElementById('topOffersGrid');
+      grid.parentNode.insertBefore(note, grid);
+    }
+    if (state.answers.experience === 'delays') {
+      note.innerHTML = '<b>Були прострочки?</b> Шанс отримати гроші є: кожна МФО оцінює заявку по-своєму. Подайте в 2–3 сервіси з добірки одразу — так відповідь «так» сьогодні значно ймовірніша.';
+      note.style.display = 'block';
+    } else {
+      note.style.display = 'none';
+    }
 
     // TOP-3
     const topGrid = document.getElementById('topOffersGrid');
