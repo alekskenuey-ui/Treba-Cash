@@ -1591,6 +1591,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .btn-expand-title { font-size: 13.5px !important; }
     .btn-expand-sub { font-size: 11.5px !important; }
   }
+
+  /* Підказка «подайте ще одну заявку» після кліку по оферу (21.12.2026) */
+  .offer-card.is-applied { border-color: var(--green-border); }
+  .offer-card.is-applied .offer-cta { opacity: .72; }
+  .offer-card .applied-mark { display:inline-flex; align-items:center; gap:4px; margin-top:8px; font-size:13px; font-weight:700; color: var(--green-dark); }
+  .offer-card.pulse { animation: qzPulse 1.2s ease-out 2; }
+  @keyframes qzPulse { 0% { box-shadow: 0 0 0 0 rgba(39,174,96,.55); } 100% { box-shadow: 0 0 0 14px rgba(39,174,96,0); } }
+  .apply-more { margin: 14px 0 4px; padding: 14px 16px; border-radius: 14px; background: var(--green-soft); border: 1px solid var(--green-border); }
+  .apply-more p { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: #1f2d27; }
+  .apply-more p b { color: var(--green-dark); }
+  .apply-more .apply-more-btn { display:flex; width:100%; justify-content:center; align-items:center; gap:8px; padding: 13px 16px; border: 0; border-radius: 12px; cursor: pointer;
+    font: inherit; font-weight: 800; font-size: 16px; color: #fff; background: linear-gradient(180deg, var(--green-light), var(--green)); box-shadow: 0 4px 0 var(--green-dark); }
+  .apply-more .apply-more-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
 </style>
 <script src="/assets/js/utm.js" defer></script>
 <link rel="stylesheet" href="/assets/css/premium.css">
@@ -1843,6 +1856,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- HIGHLIGHTED TOP-3 -->
       <div class="offers-grid" id="topOffersGrid"></div>
+      <div class="apply-more" id="applyMoreNudge" role="status" aria-live="polite" hidden></div>
 
       <!-- EXPAND ALL ON THE SAME PAGE -->
       <div class="expand-wrap" id="expandWrap">
@@ -1947,13 +1961,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     debugMode: /(^|[?&])debug=1(&|$)/.test(location.search),
 
     // Мінімум власних уніків за 60 днів, щоб брати НАШІ EPC/CR замість мережевих (epcNet/crNet)
+    // (лишився для сумісності; з 21.12.2026 скоринг — згладжений, див. ownStatsPriorWeight)
     ownStatsMinUniqs: 50,
+    // Згладжений EPC/CR (рішення власника 21.12.2026, мета — прибуток, а не кліки):
+    // EPC = (наша виплата + K × EPC мережі) / (наші уніки + K); CR — так само з апрувами.
+    // Новий офер стартує з мережевих цифр, а кожен наш унік без апруву тягне його вниз.
+    ownStatsPriorWeight: 25,
 
     // «Новий» запит: якщо ключ (utm_term) містить «нов…»/«new», у топі-3 перші два слоти
     // віддаємо новим брендам. Новими вважаємо ті, що на вітрині мають індекс давності >= 38
     // (MFO_SENIORITY у /porivnyannya-mfo/). Оновлюйте цей список разом із вітриною.
     newIntentRegex: /нов|new/i,
-    newBrandNames: ['minibank', 'finstep.space', 'freshcash', 'ranok', 'pango', 'ariba', 'freestyle credit', 'rocketmoney', 'amigo', 'lehko'],
+    newBrandNames: ['minibank', 'finstep.space', 'freshcash', 'ranok', 'pango', 'ariba', 'freestyle credit', 'rocketmoney', 'amigo', 'lehko', 'finclick'],
+    // У слоти «нових» (№1–2 для «нов…»-запитів і №3 «Свіжий варіант») беремо лише нові бренди,
+    // що вже мали хоч один апрув на нашому трафіку за 60 днів (рішення власника 21.12.2026).
+    newBrandMinOwnApproved: 1,
 
     // Офери, які не показуємо в рекламному трафіку (як TC_AD_HIDDEN на основній вітрині)
     hiddenOffers: { ids: [2230, 3967, 2236, 3055], names: ['mybiz', 'minibank', 'bizpozyka', 'loanplus'] }, // Loanplus — рішення власника 21.12.2026
@@ -2227,13 +2249,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   // Статистика офера: власна (stats60 з нашого кабінету PDL), якщо уніків достатньо, інакше мережева (epcNet / crNet у %).
   function pickStats(raw) {
     const s60 = raw.stats60 || null;
-    const uniqs = s60 ? toNum(s60.uniqs) : null;
-    if (uniqs !== null && uniqs >= QUIZ_CONFIG.ownStatsMinUniqs) {
-      const approved = toNum(s60.approved) || 0;
-      const payout = toNum(s60.payout) || 0;
-      if (approved > 0) {
-        return { epc: payout / uniqs, cr: approved / uniqs, statsSource: 'own60' };
-      }
+    const uniqs = s60 ? (toNum(s60.uniqs) || 0) : 0;
+    const approved = s60 ? (toNum(s60.approved) || 0) : 0;
+    const payout = s60 ? (toNum(s60.payout) || 0) : 0;
+    const netE = toNum(raw.epcNet);
+    const netC = toNum(raw.crNet);
+    if (uniqs > 0 && netE !== null && netE >= 0 && netC !== null && netC >= 0) {
+      const K = QUIZ_CONFIG.ownStatsPriorWeight;
+      return {
+        epc: (payout + K * netE) / (uniqs + K),
+        cr: (approved + K * (netC / 100)) / (uniqs + K),
+        statsSource: 'own60_smoothed', ownUniqs: uniqs, ownApproved: approved
+      };
+    }
+    if (uniqs >= QUIZ_CONFIG.ownStatsMinUniqs && approved > 0) {
+      return { epc: payout / uniqs, cr: approved / uniqs, statsSource: 'own60', ownUniqs: uniqs, ownApproved: approved };
     }
     if (raw.epcNet !== undefined || raw.crNet !== undefined) {
       const e = toNum(raw.epcNet);
@@ -2304,6 +2334,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       minSum: Math.min(minSum, maxSum), maxSum,
       minTerm: Math.min(minTerm, maxTerm), maxTerm,
       epc: st.epc, cr: st.cr, statsSource: st.statsSource,
+      ownUniqs: st.ownUniqs || 0, ownApproved: st.ownApproved || 0,
       firstLoanRate: rateVal,
       isPromo001,
       payoutModel,
@@ -2513,6 +2544,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           modelBonus,
           duplicatePenalty,
           isNewBrand: QUIZ_CONFIG.newBrandNames.indexOf(String(offer.name || '').trim().toLowerCase()) !== -1,
+          isProvenNew: QUIZ_CONFIG.newBrandNames.indexOf(String(offer.name || '').trim().toLowerCase()) !== -1
+            && (offer.ownApproved || 0) >= QUIZ_CONFIG.newBrandMinOwnApproved,
           finalScore
         };
       });
@@ -2547,7 +2580,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const newIntent = QUIZ_CONFIG.newIntentRegex.test(term);
       if (newIntent) {
         ['🏆 №1 · Новий і найкращий для вас', '🆕 №2 · Новий на ринку'].forEach((label) => {
-          const fresh = pool.filter(o => o.isNewBrand && !usedGroups.has(o.brandGroup));
+          const fresh = pool.filter(o => o.isProvenNew && !usedGroups.has(o.brandGroup));
           const withSt = fresh.filter(o => o.hasStats);
           const list = withSt.length ? withSt : fresh;
           if (list.length) pick(list, label);
@@ -2588,7 +2621,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         s3Candidates = scored.filter(o => !usedIds.has(o.id));
       }
       // Слот 3: завжди новий бренд ринку (з тих, що підходять під суму), інакше — запасний варіант
-      const s3New = pool.filter(o => o.isNewBrand && !usedGroups.has(o.brandGroup));
+      const s3New = pool.filter(o => o.isProvenNew && !usedGroups.has(o.brandGroup));
       if (s3New.length) pick(s3New, '🔥 №3 · Свіжий варіант');
       else pick(s3Candidates, '⚡ №3 · Ще один сильний варіант');
 
@@ -3039,6 +3072,56 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     return tags.slice(0, 3);
   }
 
+  /* «Подайте ще одну заявку» (рішення власника 21.12.2026): після кліку по оферу картка позначається,
+     а під ТОП-3 з'являється підказка з кнопкою на наступний ще не відкритий офер. Мета — 2–3 заявки
+     з однієї сесії замість однієї (МФО часто відмовляють, кожна додаткова заявка — шанс на апрув). */
+  const appliedIds = new Set();
+  function markApplied(card, offer) {
+    appliedIds.add(String(offer.id));
+    if (!card.classList.contains('is-applied')) {
+      card.classList.add('is-applied');
+      const m = document.createElement('div');
+      m.className = 'applied-mark';
+      m.textContent = '✓ Заявку відкрито';
+      card.appendChild(m);
+    }
+    updateApplyMoreNudge(offer);
+  }
+  function updateApplyMoreNudge(lastOffer) {
+    const box = document.getElementById('applyMoreNudge');
+    if (!box) return;
+    const next = (state.top3 || []).find(o => !appliedIds.has(String(o.id)));
+    const n = appliedIds.size;
+    if (next) {
+      box.innerHTML = `<p>✓ ${esc(lastOffer.name)} відкрито в новій вкладці. <b>Порада:</b> подайте ще в ${n >= 2 ? 'одну' : '1–2'} компанії з добірки — так шансів отримати гроші сьогодні більше, бо кожна МФО вирішує окремо.</p>
+        <button type="button" class="apply-more-btn" id="applyMoreBtn">Подати ще в ${esc(next.name)} <span aria-hidden="true">→</span></button>`;
+      box.hidden = false;
+      document.getElementById('applyMoreBtn').addEventListener('click', () => {
+        pushDL('quiz_apply_more_click', { next_offer: next.name, applied_count: appliedIds.size });
+        const cards = document.querySelectorAll('#topOffersGrid .offer-card');
+        const idx = (state.top3 || []).findIndex(o => String(o.id) === String(next.id));
+        const target = cards[idx];
+        const a = target && target.querySelector('.offer-cta');
+        if (a) { target.classList.add('pulse'); a.click(); }
+      });
+    } else {
+      const more = Math.max(0, (state.allScored || []).length - (state.top3 || []).length);
+      box.innerHTML = `<p>✓ Ви відкрили всі 3 пропозиції. ${more ? 'Якщо десь відмовлять — нижче ще ' + more + ' варіантів під вашу суму.' : ''}</p>` +
+        (more && !state.expanded ? '<button type="button" class="apply-more-btn" id="applyMoreAll">Показати ще варіанти <span aria-hidden="true">↓</span></button>' : '');
+      box.hidden = false;
+      const b = document.getElementById('applyMoreAll');
+      if (b) b.addEventListener('click', () => { pushDL('quiz_apply_more_all', {}); document.getElementById('btnExpandAll').click(); });
+    }
+    pushDL('quiz_apply_more_shown', { applied_count: appliedIds.size });
+  }
+  // Коли людина повертається з вкладки МФО — показуємо підказку в центрі екрана
+  document.addEventListener('visibilitychange', () => {
+    const box = document.getElementById('applyMoreNudge');
+    if (document.visibilityState === 'visible' && box && !box.hidden) {
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+  });
+
   function createOfferCard(offer, zone, position, slotLabel = '') {
     const url = buildOfferUrl(offer);
     const isDemo = url.startsWith('#demo-');
@@ -3062,7 +3145,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     else if (isTop && position === 2) {
       perk = offer.isPromo001 ? 'перший займ 0,01%*'
         : (offer.maxSum >= 50000 ? `до ${Math.round(offer.maxSum).toLocaleString('uk-UA')} ₴` : 'швидкий розгляд');
-    } else if (isTop && position === 3 && offer.isNewBrand) perk = 'новинка';
+    } else if (isTop && position === 3 && offer.isProvenNew) perk = 'новинка';
     const ribbonHtml = slotLabel
       ? `<span class="offer-ribbon ${!isTop && offer.isPromo001 ? 'gold' : ''}">${esc(slotLabel)}${perk ? `<span class="ribbon-perk">${esc(perk)}</span>` : ''}</span>`
       : '';
@@ -3114,6 +3197,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         // Клік по офері → рядок сесії в quiz_google (offer_clicks / clicked_offers / last_offer_click). Без PII.
         state.lastOffer = { id: offer.id, name: offer.name };
         sendToSheet('offer_click');
+        markApplied(card, offer);
       }
       if (isDemo) {
         e.preventDefault();
@@ -3191,7 +3275,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const topGrid = document.getElementById('topOffersGrid');
     topGrid.innerHTML = '';
     state.top3.forEach((offer, idx) => {
-      topGrid.appendChild(createOfferCard(offer, 'top3', idx + 1, offer.slotLabel));
+      const c = createOfferCard(offer, 'top3', idx + 1, offer.slotLabel);
+      if (appliedIds.has(String(offer.id))) {
+        c.classList.add('is-applied');
+        const m = document.createElement('div'); m.className = 'applied-mark'; m.textContent = '✓ Заявку відкрито'; c.appendChild(m);
+      }
+      topGrid.appendChild(c);
     });
 
     // Expand toggle
