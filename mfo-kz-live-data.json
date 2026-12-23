@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T13:24:59.235499+00:00",
-  "count": 13,
+  "generatedAt": "2026-12-23T13:01:54.452437+00:00",
+  "count": 12,
   "offers": [
     {
       "id": 1159,
@@ -22,8 +22,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%",
-      "epc": 2.29,
-      "cr": 0.95
+      "epc": 2.36,
+      "cr": 0.98
     },
     {
       "id": 1456,
@@ -45,8 +45,8 @@
       "phone": null,
       "email": "support@kviku.kz",
       "apiTitle": "Мгновенный микрокредит на карту",
-      "epc": 30.91,
-      "cr": 1.97
+      "epc": 31.49,
+      "cr": 2.01
     },
     {
       "id": 1723,
@@ -68,8 +68,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%!",
-      "epc": 12.74,
-      "cr": 8.16
+      "epc": 14.18,
+      "cr": 9.09
     },
     {
       "id": 1834,
@@ -91,8 +91,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Ставка от 0.01%!",
-      "epc": 20.19,
-      "cr": 3.24
+      "epc": 22.7,
+      "cr": 3.64
     },
     {
       "id": 1916,
@@ -114,8 +114,8 @@
       "phone": "+7 (778) 096 96 96",
       "email": "help@tengeda.kz",
       "apiTitle": "Деньги под рукой!",
-      "epc": 1.21,
-      "cr": 0.52
+      "epc": 1.16,
+      "cr": 0.5
     },
     {
       "id": 2454,
@@ -137,8 +137,8 @@
       "phone": "+7 (771) 933 33 33",
       "email": "info@creditbar.kz",
       "apiTitle": "Новый сервис!",
-      "epc": 0.98,
-      "cr": 0.63
+      "epc": 1.26,
+      "cr": 0.81
     },
     {
       "id": 2552,
@@ -160,8 +160,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Новый сервис!",
-      "epc": 17.05,
-      "cr": 2.73
+      "epc": 16.62,
+      "cr": 2.67
     },
     {
       "id": 2600,
@@ -183,8 +183,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Быстрое одобрение",
-      "epc": 7.88,
-      "cr": 1.21
+      "epc": 7.78,
+      "cr": 1.19
     },
     {
       "id": 3615,
@@ -206,8 +206,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Промокод LIME70",
-      "epc": 1.81,
-      "cr": 0.12
+      "epc": 2.65,
+      "cr": 0.17
     },
     {
       "id": 3923,
@@ -229,8 +229,8 @@
       "phone": "8 (800) 004-08-49",
       "email": "info@megazaim.com",
       "apiTitle": "Без документов и поручителей",
-      "epc": 6.0,
-      "cr": 0.62
+      "epc": 7.17,
+      "cr": 0.74
     },
     {
       "id": 3979,
@@ -275,31 +275,8 @@
       "phone": null,
       "email": null,
       "apiTitle": "Решение за 5 минут!",
-      "epc": 19.48,
-      "cr": 1.13
-    },
-    {
-      "id": 4045,
-      "name": "Aicredit",
-      "logo": "https://pdl-profit.com/uploads/2026-11-18/file_6afd79acba6ba.png",
-      "ref": "https://tds.pdl-profit.com?offerid=4045&affid=62311",
-      "sum": 10000,
-      "term": 45,
-      "rateMin": 109.5,
-      "rateMax": 109.5,
-      "badge": "Длительный срок возврата",
-      "badgeColor": "purple",
-      "hasZeroBadge": true,
-      "goldBadgeText": "Первый займ под 0.3%*",
-      "legal": null,
-      "bin": null,
-      "license": null,
-      "address": null,
-      "phone": null,
-      "email": null,
-      "apiTitle": "Новый оффер!",
-      "epc": 11.62,
-      "cr": 3.57
+      "epc": 19.53,
+      "cr": 1.15
     }
   ]
 }
