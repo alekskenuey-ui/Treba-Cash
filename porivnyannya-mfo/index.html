@@ -2028,12 +2028,19 @@ const VITRYNA_TOP20_K = new Map(Object.entries(VITRYNA_TOP20).map(([k, v]) => [v
 const VITRYNA_RAISED_K = new Set(Object.keys(VITRYNA_RAISED).map(vKey));
 window.isRaisedOffer = (m) => VITRYNA_RAISED_K.has(vKey(m && m.name));
 const top20Val = (m, i) => { const v = VITRYNA_TOP20_K.get(vKey(m && m.name)); return v ? v[i] : null; };
+/* EPC менеджера пораховано за старими ставками. Для «ТОП від TREBACASH» перераховуємо його на наші підвищені:
+   EPC × нова ставка / стара (24.12.2026). На картках це число не показується. */
+const VITRYNA_OLD_RATE = { 'CreditKasa': 1600, 'ТвояПозика': 1975, 'ШвидкоГроші': 1020, 'Creditplus': 1020, 'Moneyveo': 670 };
+const RAISE_FACTOR_K = new Map(Object.entries(VITRYNA_OLD_RATE).map(([n, old]) => [vKey(n), VITRYNA_RAISED[n] / old]));
+const top20Epc = (m) => { const v = top20Val(m, 0); return v === null ? null : v * (RAISE_FACTOR_K.get(vKey(m && m.name)) || 1); };
 
 /* Рекламний трафік (gclid/gbraid/wbraid або utm_source=google): угорі — офери, що реально апрувлять
    наших людей з реклами (рішення власника 21.12.2026; PDL 22.11–20.12: Credos 4/4 апрувів, ШвидкоГроші 2,
    FinClick, Rocketmoney, Finbert — по 1). Діє в «ТОП від TREBACASH» і «Рекомендовано клієнтами»; у «Новіші спочатку»
-   не діє, бо Credos і ШвидкоГроші — не нові МФО (назва вкладки має бути чесною). */
+   Credos, ШвидкоГроші і Finbert не піднімаємо, бо вони не нові (назва вкладки має бути чесною): там діє AD_CONVERTERS_NEW. */
 const AD_CONVERTERS = ['Credos', 'ШвидкоГроші', 'FinClick', 'Rocketmoney', 'Finbert'];
+/* «Новіші спочатку» для реклами: одразу після Ranok — новіші МФО, що апрувлять наш трафік (рішення власника 24.12.2026). */
+const AD_CONVERTERS_NEW = ['FinClick', 'Rocketmoney'];
 const IS_AD_TRAFFIC = (function () {
   try {
     const q = new URLSearchParams(window.location.search);
@@ -2064,8 +2071,10 @@ function sortData(data) {
       // Рішення власника 10.12.2026: новизна на ринку — головний критерій (MFO_SENIORITY, більший = новіший).
       // Ranok — завжди першим (добре конвертив раніше); далі ТОП-20 менеджера + офери з підвищеною ставкою
       // (відзнака ⭐ лишається, але вгору примусово не ставимо); далі всі інші — теж за новизною.
-      const grp = (m) => m.name === 'Ranok' ? 0 : ((window.isRaisedOffer(m) || top20Val(m, 0) !== null) ? 1 : 2);
-      return arr.sort((a, b) => (grp(a) - grp(b)) || (seniorityVal(b) - seniorityVal(a)));
+      // Рекламний трафік: одразу після Ranok — AD_CONVERTERS_NEW (24.12.2026).
+      const adPos = (m) => IS_AD_TRAFFIC ? AD_CONVERTERS_NEW.indexOf(m.name) : -1;
+      const grp = (m) => m.name === 'Ranok' ? 0 : (adPos(m) >= 0 ? 1 : ((window.isRaisedOffer(m) || top20Val(m, 0) !== null) ? 2 : 3));
+      return arr.sort((a, b) => (grp(a) - grp(b)) || (adPos(a) - adPos(b)) || (seniorityVal(b) - seniorityVal(a)));
     }
     case 'date-old': return arr.sort((a, b) => seniorityVal(a) - seniorityVal(b)); // найстаріші (ранг 1) — спочатку
     case 'cr-desc':
@@ -2080,7 +2089,8 @@ function sortData(data) {
       return arr.sort((a, b) => {
         const ga = grp(a), gb = grp(b);
         if (ga !== gb) return ga - gb;
-        if (ga === 0) return (top20Val(b, main) - top20Val(a, main)) || (top20Val(b, alt) - top20Val(a, alt));
+        const t20 = (m, i) => i === 0 ? top20Epc(m) : top20Val(m, 1);
+        if (ga === 0) return (t20(b, main) - t20(a, main)) || (t20(b, alt) - t20(a, alt));
         return (net(b) - net(a)) || (netAlt(b) - netAlt(a));
       });
     }

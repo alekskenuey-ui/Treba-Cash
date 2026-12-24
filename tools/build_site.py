@@ -804,10 +804,12 @@ VITRINE_RAISED_EXTRA = {'Loanplus': (22.44, 4.69), 'SlonCredit': (44.28, 2.08), 
 # Офери, що реально апрувлять наш рекламний трафік (PDL 22.11–20.12; рішення власника 21.12.2026) —
 # угорі вкладок «Рекомендовані» і «Популярні». У «Нові на ринку» не ставимо: Credos і ШвидкоГроші не нові.
 VITRINE_AD_CONVERTERS = ['Credos', 'ШвидкоГроші', 'FinClick', 'Rocketmoney', 'Finbert']
+# «Нові на ринку»: спершу новіші МФО, що апрувлять наш рекламний трафік (рішення власника 24.12.2026), далі — за новизною.
+VITRINE_AD_CONVERTERS_NEW = ['FinClick', 'Rocketmoney']
 
 
-def pin_converters(lst):
-    rank = {n: i for i, n in enumerate(VITRINE_AD_CONVERTERS)}
+def pin_converters(lst, names=VITRINE_AD_CONVERTERS):
+    rank = {n: i for i, n in enumerate(names)}
     pinned = sorted([o for o in lst if o['name'] in rank], key=lambda o: rank[o['name']])
     return pinned + [o for o in lst if o['name'] not in rank]
 
@@ -820,7 +822,7 @@ def vitrine_tops(offers):
     n = VITRINE_TOP_N
     rec = pin_converters(sorted(pool, key=lambda o: (-float(o.get('epcNet') or 0), -float(o.get('crNet') or 0))))[:n]
     pop = pin_converters(sorted(pool, key=lambda o: (-float(o.get('crNet') or 0), -float(o.get('epcNet') or 0))))[:n]
-    new = sorted(pool, key=lambda o: -VITRINE_SENIORITY.get(o['name'], -1))[:n]
+    new = pin_converters(sorted(pool, key=lambda o: -VITRINE_SENIORITY.get(o['name'], -1)), VITRINE_AD_CONVERTERS_NEW)[:n]
     return [('rekomendovani', 'Рекомендовані', rec), ('populyarni', 'Популярні', pop), ('novi', 'Нові на ринку', new)]
 
 
