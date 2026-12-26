@@ -2047,9 +2047,27 @@ const IS_AD_TRAFFIC = (function () {
     return q.has('gclid') || q.has('gbraid') || q.has('wbraid') || (q.get('utm_source') || '').toLowerCase() === 'google';
   } catch (e) { return false; }
 })();
+/* Рекламний відвідувач за кордоном (26.12.2026, рішення власника). PDL за грудень, IP не з України: ШвидкоГроші й Firstcredit —
+   0 апрувів із 5 заявок; Credos, MyCredit, Prostocredit, Credit7 — 7 із 7. Перші два опускаємо в кінець, інші чотири — угору.
+   Країну визначаємо за часовим поясом пристрою. Кишинів рахуємо як Україну: телефони в Україні часом обирають саме його. */
+const AD_CONVERTERS_ABROAD = ['Credos', 'MyCredit', 'Prostocredit', 'Credit7', 'FinClick', 'Rocketmoney', 'Finbert'];
+const ABROAD_LAST_K = new Set(['ШвидкоГроші', 'Firstcredit'].map(vKey));
+const IS_ABROAD = (function () {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return /^[A-Z][A-Za-z]+\//.test(tz) && !/^Etc\//.test(tz)
+      && !/^Europe\/(Kyiv|Kiev|Uzhgorod|Zaporozhye|Simferopol|Chisinau)$/.test(tz);
+  } catch (e) { return false; }
+})();
 function pinAdConverters(arr) {
-  if (!IS_AD_TRAFFIC || (state.sort !== 'epc-desc' && state.sort !== 'cr-desc')) return arr;
-  const rank = new Map(AD_CONVERTERS.map((n, i) => [vKey(n), i]));
+  if (!IS_AD_TRAFFIC) return arr;
+  // «ТОП», «Рекомендовано», «Новіші»: за кордоном офери, що там не апрувлять, — у кінець. Сортування за сумою чи ставкою не чіпаємо.
+  if (IS_ABROAD && ['epc-desc', 'cr-desc', 'date-new'].includes(state.sort)) {
+    const last = (m) => ABROAD_LAST_K.has(vKey(m && m.name));
+    arr = [...arr.filter(m => !last(m)), ...arr.filter(last)];
+  }
+  if (state.sort !== 'epc-desc' && state.sort !== 'cr-desc') return arr;
+  const rank = new Map((IS_ABROAD ? AD_CONVERTERS_ABROAD : AD_CONVERTERS).map((n, i) => [vKey(n), i]));
   const pinned = arr.filter(m => rank.has(vKey(m && m.name))).sort((a, b) => rank.get(vKey(a.name)) - rank.get(vKey(b.name)));
   return [...pinned, ...arr.filter(m => !rank.has(vKey(m && m.name)))];
 }
