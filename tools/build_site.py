@@ -803,7 +803,9 @@ VITRINE_RAISED_EXTRA = {'Loanplus': (22.44, 4.69), 'SlonCredit': (44.28, 2.08), 
                         'Prostocredit': (8.78, 0.76)}
 # Офери, що реально апрувлять наш рекламний трафік (PDL 22.11–20.12; рішення власника 21.12.2026) —
 # угорі вкладок «Рекомендовані» і «Популярні». У «Нові на ринку» не ставимо: Credos і ШвидкоГроші не нові.
-VITRINE_AD_CONVERTERS = ['Credos', 'ШвидкоГроші', 'FinClick', 'Rocketmoney', 'Finbert']
+# 29.12.2026 (рішення власника): FinClick (1 500 ₴) першим, Credos із 1-го на 3-тє місце — з ним група «Рейтинг» давала
+# у середньому 448 ₴ за апрув проти 884 ₴ у «Нові МФО». Переглянути ~12.01.2027. За кордоном Credos лишається першим (VITRINE_JS).
+VITRINE_AD_CONVERTERS = ['FinClick', 'ШвидкоГроші', 'Credos', 'Rocketmoney', 'Finbert']
 # «Нові на ринку»: спершу новіші МФО, що апрувлять наш рекламний трафік (рішення власника 24.12.2026), далі — за новизною.
 VITRINE_AD_CONVERTERS_NEW = ['FinClick', 'Rocketmoney']
 
@@ -880,6 +882,16 @@ VITRINE_JS = r'''<script>
     var go=function(){var el=document.getElementById('pidbir'); if(el) el.scrollIntoView({block:'start'});};
     go(); window.addEventListener('load',go);
   }
+  // За кордоном (часовий пояс не український; Кишинів рахуємо як Україну) першим лишається Credos: там він апрувить найкраще
+  try{
+    var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+    if(/^[A-Z][A-Za-z]+\//.test(tz) && !/^Etc\//.test(tz) && !/^Europe\/(Kyiv|Kiev|Uzhgorod|Zaporozhye|Simferopol|Chisinau)$/.test(tz)){
+      ['rekomendovani','populyarni'].forEach(function(k){
+        var g=document.getElementById('grid-'+k), c=g&&g.querySelector('.v-card[data-name="Credos"]');
+        if(c) g.insertBefore(c,g.firstElementChild);
+      });
+    }
+  }catch(e){}
   var seen={}, cards=[].slice.call(document.querySelectorAll('.v-card')).filter(function(c){var k=c.dataset.name; if(seen[k]) return false; seen[k]=1; return true;});
   var ca=document.getElementById('c-sum'), cd=document.getElementById('c-days');
   function calc(){
