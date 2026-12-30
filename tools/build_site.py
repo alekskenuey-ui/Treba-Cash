@@ -164,6 +164,21 @@ def requisites_compact(cards):
             '<a href="https://kis.bank.gov.ua/" target="_blank" rel="noopener">реєстрі НБУ</a>.</p>\n    </section>')
 
 
+def limits_tables(s, offers):
+    """<!--LIMITS:від[-до]--> … <!--/LIMITS-->: таблиця лімітів і строків з фіду (оновлюється щодня)."""
+    def rep(m):
+        lo, hi = int(m.group(1)), int(m.group(2) or 0)
+        lst = [o for o in offers if o['sum'] >= lo and (not hi or o['sum'] <= hi)]
+        rows = ''.join(f'<tr><td><a href="/mfo/{o["slug"]}/">{esc(o["name"])}</a></td><td>до {fmt(o["sum"])} ₴</td>'
+                       f'<td>до {o["term"]} дн.</td></tr>' for o in lst)
+        body = ('<div class="table-wrap"><table class="calc-table"><thead><tr><th>МФО</th><th>Максимальна сума</th><th>Строк</th></tr></thead>'
+                f'<tbody>{rows}</tbody></table></div><p class="table-note">Максимальні ліміти за даними партнерської мережі, оновлюються щодня. '
+                'Суму для тебе визначає МФО після заявки.</p>') if lst else ''
+        tag = m.group(1) + (f'-{m.group(2)}' if m.group(2) else '')
+        return f'<!--LIMITS:{tag}-->{body}<!--/LIMITS-->'
+    return re.sub(r'<!--LIMITS:(\d+)(?:-(\d+))?-->.*?<!--/LIMITS-->', rep, s, flags=re.S)
+
+
 LOADER_HELPER = ('<script>function tcOffersFetch(u,o){var g=document.getElementById(\'offers-grid\');'
                  'return (g&&g.dataset.ssr)?new Promise(function(){}):fetch(u,o);}</script>')
 CARD_CSS = ('<style>.offer-info{display:block;text-align:center;font-size:12.5px;margin-top:8px;color:inherit;opacity:.75}'
@@ -1193,6 +1208,7 @@ def main():
         if 'http-equiv="refresh"' in s:
             continue
         n = ssr_page(path, s, offers)
+        n = limits_tables(n, offers)
         n = bump_year(n)
         n = premium(n)
         changed += wr(rel, n)
